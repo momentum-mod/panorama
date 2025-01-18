@@ -1,6 +1,6 @@
 import { PanelHandler } from 'util/module-helpers';
 import { RgbaTuple, tupleToRgbaString } from 'util/colors';
-import { GamemodeCategory, GamemodeCategoryToGamemode } from 'common/web/enums/gamemode.enum';
+import { Gamemode, GamemodeCategory, GamemodeCategoryToGamemode } from 'common/web/enums/gamemode.enum';
 import { CustomizerPropertyType, registerHUDCustomizerComponent } from 'common/hud-customizer';
 
 const Colors = {
@@ -69,7 +69,7 @@ class JumpTimingHandler {
 			name: $.Localize('#Customizer_Jump_Timing_Name'),
 			resizeX: true,
 			resizeY: false,
-			gamemode: GamemodeCategoryToGamemode.get(GamemodeCategory.CLIMB),
+			gamemode: [Gamemode.BHOP_STAMINA, ...GamemodeCategoryToGamemode.get(GamemodeCategory.CLIMB)],
 			events: [
 				{
 					event: 'JumpTimingDataUpdate',
