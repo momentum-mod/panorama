@@ -1,0 +1,27 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+
+	<scripts>
+		<include type="module" src="file://{scripts}/hud/crouch-slide.ts" />
+	</scripts>
+
+	<MomHudCrouchSlide>
+		<Panel id="CrouchSlideContainer" class="crouchslide crouchslide--hide">
+			<Panel id="CrouchSlideCircle" class="crouchslide__circle">
+				<Image id="CrouchSlideCircleBackground" class="crouchslide__ring crouchslide__ring--background" src="file://{images}/hud/meter-ring.svg" textureheight="100" />
+				<Image id="CrouchSlideCircleFill" class="crouchslide__ring" src="file://{images}/hud/meter-ring.svg" textureheight="100" />
+				<Panel id="CrouchSlideCircleMarker" class="crouchslide__marker crouchslide__marker--circle" />
+				<Label id="CrouchSlideCircleLabel" text="" class="crouchslide__label crouchslide__label--center" />
+			</Panel>
+			<Panel id="CrouchSlideBar" class="crouchslide__bar-container">
+				<Panel id="CrouchSlideBarBackground" class="crouchslide__bar">
+					<Panel id="CrouchSlideBarFill" class="crouchslide__bar-fill" />
+					<Panel id="CrouchSlideBarMarker" class="crouchslide__marker crouchslide__marker--bar" />
+				</Panel>
+				<Label id="CrouchSlideBarLabel" text="" class="crouchslide__label crouchslide__label--below" />
+			</Panel>
+		</Panel>
+	</MomHudCrouchSlide>
+</root>

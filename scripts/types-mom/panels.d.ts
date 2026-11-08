@@ -13,6 +13,7 @@ interface PanelTagNameMap {
 	MomHudTabMenu: MomHudTabMenu;
 	MomHudStatus: MomHudStatus;
 	MomHudConcCookTime: MomHudConcCookTime;
+	MomHudCrouchSlide: MomHudCrouchSlide;
 	MomHudConcEntities: MomHudConcEntities;
 	MomHudGhostEntities: MomHudGhostEntities;
 	MomHudGhostEntityPanel: MomHudGhostEntityPanel;
@@ -122,6 +123,8 @@ interface MomHudStatus extends AbstractHudPanel<'MomHudStatus'> {}
 interface MomHudConcCookTime extends AbstractHudPanel<'MomHudConcCookTime'> {
 	concTimerLabelEnabled: boolean;
 }
+
+interface MomHudCrouchSlide extends AbstractHudPanel<'MomHudCrouchSlide'> {}
 
 interface MomHudConcEntities extends AbstractHudPanel<'MomHudConcEntities'> {
 	readonly concEntPanelProgressBarEnabled: boolean;
