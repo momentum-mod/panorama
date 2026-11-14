@@ -3,6 +3,12 @@ export function isObject(item: any): item is Record<string, unknown> {
 	return item && typeof item === 'object' && !Array.isArray(item);
 }
 
+/** Reads structured data passed to a popup via a `data=<callbackHandle>` attribute. */
+export function readPopupData<T>(panel: GenericPanel, attr = 'data'): T | undefined {
+	const handle = panel.GetAttributeInt(attr, -1);
+	return handle === -1 ? undefined : (UiToolkitAPI.InvokeJSCallback(handle) as any);
+}
+
 /** Deep merge two Objects. */
 export function mergeDeep(target: Record<string, unknown>, source: Record<string, unknown>): object {
 	if (!(isObject(target) && isObject(source))) {

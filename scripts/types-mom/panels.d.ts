@@ -279,11 +279,11 @@ interface HudCustomizer extends AbstractPanel<'HudCustomizer'> {
 	/** Whether either shift key is held. */
 	isShiftDown(): boolean;
 
-	/** Saves the given object to cfg/hud/{path}.kv3. */
-	saveLayout(path: string, data: import('hud/customizer').HudLayout): boolean;
+	/** Saves the given KV3 object to cfg/hud/{path}.kv3. */
+	saveLayout(path: string, data: Record<string, any>): boolean;
 
 	/** Tries to load file from cfg/hud/{path}.kv3 */
-	loadLayout(path: string): import('hud/customizer').HudLayout | null;
+	loadLayout(path: string): Record<string, any> | null;
 
 	/** Tries to rename a layout file in cfg/hud/ */
 	renameLayout(oldPath: string, newPath: string): boolean;

@@ -1,6 +1,12 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 import { SpeedometerDispNames, SpeedometerType } from 'common/speedometer';
 import * as Enum from 'util/enum';
+import { readPopupData } from 'util/functions';
+
+export interface SpeedometerSelectPopupData {
+	speedometerNames: string[];
+	callback: (type: SpeedometerType, name: string) => void;
+}
 
 @PanelHandler()
 class SpeedometerSelectPopupHandler implements OnPanelLoad {
@@ -11,11 +17,11 @@ class SpeedometerSelectPopupHandler implements OnPanelLoad {
 	};
 
 	selected = 0;
-	speedometerNames: string[] = [];
+	data?: SpeedometerSelectPopupData;
 
 	onPanelLoad() {
 		this.panels.invalidName.visible = false;
-		this.speedometerNames = $.GetContextPanel().GetAttributeString('speedometerNames', '').split(',');
+		this.data = readPopupData<SpeedometerSelectPopupData>($.GetContextPanel());
 
 		for (const typeNum of Enum.fastValuesNumeric(SpeedometerType)) {
 			const speedometer = $.CreatePanel('Panel', this.panels.container, '');
@@ -40,21 +46,18 @@ class SpeedometerSelectPopupHandler implements OnPanelLoad {
 			return;
 		}
 
-		const callbackHandle = $.GetContextPanel().GetAttributeInt('callback', -1);
-
-		if (callbackHandle !== -1)
-			UiToolkitAPI.InvokeJSCallback(callbackHandle, this.selected, this.panels.textEntry.text);
+		const selected = this.selected;
+		const name = this.panels.textEntry.text;
+		const callback = this.data?.callback;
 		UiToolkitAPI.CloseAllVisiblePopups();
+		callback?.(selected, name);
 	}
 
 	validateSpeedometerNames() {
 		const text = this.panels.textEntry.text;
+		const existing = this.data?.speedometerNames ?? [];
 
-		return !(
-			text === '' ||
-			text.includes(',') ||
-			this.speedometerNames.some((name) => text.toUpperCase() === name.toUpperCase())
-		);
+		return !(text === '' || existing.some((name) => text.toUpperCase() === name.toUpperCase()));
 	}
 
 	invalidNameSubmitted() {
