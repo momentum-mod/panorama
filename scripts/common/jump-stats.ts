@@ -1,0 +1,200 @@
+import {
+	CustomizerComponentProperties,
+	CustomizerPropertyType,
+	getHudCustomizer,
+	registerHUDCustomizerComponent
+} from 'common/hud-customizer';
+import { Gamemode } from 'common/web/enums/gamemode.enum';
+
+/** Mirrors MomJumpType in C++ */
+export enum JumpType {
+	UNKNOWN = 0,
+	LONG_JUMP = 1
+}
+
+/** Mirrors MomStrafeKey in C++ */
+export enum StrafeKey {
+	NONE = 0,
+	LEFT = 1,
+	RIGHT = 2,
+	FORWARD = 3,
+	BACK = 4
+}
+
+export interface StrafeStats {
+	turnedRight: boolean;
+	/** Move key held for most of the strafe */
+	key: StrafeKey;
+	ticks: int32;
+	/** Fraction of ticks that gained speed, 0 to 1 */
+	sync: float;
+	gain: float;
+	loss: float;
+	maxSpeed: float;
+	/** Degrees of view yaw turned */
+	width: float;
+}
+
+export interface JumpStats {
+	type: JumpType;
+	/** Horizontal takeoff to landing plus the hull width */
+	distance: float;
+	prestrafe: float;
+	maxSpeed: float;
+	height: float;
+	/** Landing height minus takeoff height */
+	offset: float;
+	/** Seconds */
+	airtime: float;
+	/** Fraction of air ticks that gained speed, 0 to 1 */
+	sync: float;
+	crouchedTicks: int32;
+	deadAirTicks: int32;
+	/** All strafes, including any past the end of {@link strafes} */
+	strafeCount: int32;
+	/** -1 when not measured */
+	edge: float;
+	/** -1 when not measured */
+	landEdge: float;
+	/** 0 when not measured */
+	block: int32;
+	strafes: StrafeStats[];
+}
+
+export const JumpTypeNames: ReadonlyMap<JumpType, string> = new Map([[JumpType.LONG_JUMP, '#JumpStats_Type_LongJump']]);
+
+/** Shown while the HUD customizer is open */
+export const PREVIEW_JUMP_STATS: JumpStats = {
+	type: JumpType.LONG_JUMP,
+	distance: 258.673,
+	prestrafe: 274.8,
+	maxSpeed: 298.4,
+	height: 45.2,
+	offset: 0,
+	airtime: 0.73,
+	sync: 0.86,
+	crouchedTicks: 2,
+	deadAirTicks: 3,
+	strafeCount: 8,
+	edge: 0.633,
+	landEdge: 0.033,
+	block: 258,
+	strafes: []
+};
+
+interface JumpStatsFilters {
+	/** Seconds */
+	displayTime: number;
+	minPrestrafe: number;
+	minDistance: number;
+}
+
+/** Customizer checkbox that shows or hides the panels matching a selector */
+export function jumpStatsToggle(selector: `.${string}`) {
+	return {
+		type: CustomizerPropertyType.CHECKBOX as const,
+		targetPanel: selector,
+		callbackFunc: (panel: GenericPanel, value: boolean) => panel.SetHasClass('hide', !value)
+	};
+}
+
+/** A HUD component that shows each of the observed player's jumps for a while, then fades out */
+export abstract class JumpStatsComponent {
+	private readonly filters = {} as JumpStatsFilters;
+	private readonly container: GenericPanel;
+	private hideSchedule: uuid | undefined;
+
+	/** @param container Panel that receives the jump stats event and carries the `jumpstats-display` class */
+	constructor(container: GenericPanel) {
+		this.container = container;
+	}
+
+	/** Fills the component from a jump */
+	protected abstract render(stats: JumpStats): void;
+
+	/** Registers with the HUD customizer, adding the jump stats event and the preview shown while it's open */
+	protected register(properties: Pick<CustomizerComponentProperties, 'name' | 'dynamicStyles'>) {
+		registerHUDCustomizerComponent($.GetContextPanel(), {
+			...properties,
+			resizeX: false,
+			resizeY: false,
+			gamemode: Gamemode.CLIMB_16,
+			events: {
+				event: 'JumpStatsDataUpdate',
+				panel: this.container,
+				callbackFn: (stats) => this.onJumpStats(stats)
+			},
+			unhandledEvents: [
+				{ event: 'HudCustomizer_Opened', callbackFn: () => this.show(PREVIEW_JUMP_STATS) },
+				{ event: 'HudCustomizer_Closed', callbackFn: () => this.hide() }
+			]
+		});
+	}
+
+	/** Customizer settings for which jumps are shown and for how long */
+	protected filterSettings() {
+		const filters = this.filters;
+		return {
+			filters: {
+				name: $.Localize('#Customizer_Jump_Stats_Filters'),
+				type: CustomizerPropertyType.NONE as const,
+				expandable: true,
+				children: [{ styleID: 'displayTime' }, { styleID: 'minPrestrafe' }, { styleID: 'minDistance' }]
+			},
+			displayTime: {
+				name: $.Localize('#Customizer_Jump_Stats_DisplayTime'),
+				type: CustomizerPropertyType.NUMBER_ENTRY as const,
+				settingProps: { min: 1, max: 30 },
+				callbackFunc: (_: GenericPanel, value: number) => (filters.displayTime = value)
+			},
+			minPrestrafe: {
+				name: $.Localize('#Customizer_Jump_Stats_MinPrestrafe'),
+				type: CustomizerPropertyType.NUMBER_ENTRY as const,
+				settingProps: { min: 0, max: 1000 },
+				callbackFunc: (_: GenericPanel, value: number) => (filters.minPrestrafe = value)
+			},
+			minDistance: {
+				name: $.Localize('#Customizer_Jump_Stats_MinDistance'),
+				type: CustomizerPropertyType.NUMBER_ENTRY as const,
+				settingProps: { min: 0, max: 500 },
+				callbackFunc: (_: GenericPanel, value: number) => (filters.minDistance = value)
+			}
+		};
+	}
+
+	private onJumpStats(stats: JumpStats) {
+		// Compare what's displayed, so a prestrafe shown as 250.0 passes a 250 minimum
+		const passes =
+			JumpTypeNames.has(stats.type) &&
+			Number(stats.prestrafe.toFixed(1)) >= this.filters.minPrestrafe &&
+			Number(stats.distance.toFixed(3)) >= this.filters.minDistance;
+
+		if (passes && !getHudCustomizer()?.isOpen()) this.show(stats, this.filters.displayTime);
+	}
+
+	private show(stats: JumpStats, hideAfter?: number) {
+		this.render(stats);
+
+		this.cancelHide();
+		this.container.RemoveClass('jumpstats-display--hide');
+
+		if (hideAfter !== undefined) {
+			this.hideSchedule = $.Schedule(hideAfter, () => {
+				this.hideSchedule = undefined;
+				this.container.AddClass('jumpstats-display--hide');
+			});
+		}
+	}
+
+	private hide() {
+		this.cancelHide();
+		this.container.AddClass('jumpstats-display--hide');
+	}
+
+	private cancelHide() {
+		if (this.hideSchedule !== undefined) {
+			$.CancelScheduled(this.hideSchedule);
+			this.hideSchedule = undefined;
+		}
+	}
+}

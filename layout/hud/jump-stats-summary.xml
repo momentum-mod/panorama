@@ -1,0 +1,22 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+
+	<scripts>
+		<include type="module" src="file://{scripts}/hud/jump-stats-summary.ts" />
+	</scripts>
+
+	<MomHudJumpStatsSummary class="jumpstats-summary">
+		<Panel id="JumpStatsSummaryContainer" class="jumpstats-summary__container jumpstats-display jumpstats-display--hide">
+			<Label class="jumpstats-summary__line jumpstats-summary__line--type" text="{s:jump_type}" />
+			<Label class="jumpstats-summary__line jumpstats-summary__line--distance" text="#JumpStats_Summary_Distance" />
+			<Label class="jumpstats-summary__line jumpstats-summary__line--prestrafe" text="#JumpStats_Summary_Prestrafe" />
+			<Label class="jumpstats-summary__line jumpstats-summary__line--strafes" text="#JumpStats_Summary_Strafes" />
+			<Label class="jumpstats-summary__line jumpstats-summary__line--sync" text="#JumpStats_Summary_Sync" />
+			<Label class="jumpstats-summary__line jumpstats-summary__line--max-speed" text="#JumpStats_Summary_MaxSpeed" />
+			<Label class="jumpstats-summary__line jumpstats-summary__line--height" text="#JumpStats_Summary_Height" />
+			<Label class="jumpstats-summary__line jumpstats-summary__line--airtime" text="#JumpStats_Summary_Airtime" />
+		</Panel>
+	</MomHudJumpStatsSummary>
+</root>

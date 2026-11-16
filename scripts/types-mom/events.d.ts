@@ -139,6 +139,9 @@ interface GlobalEventNameMap {
 
 	OnJumpStarted: () => void;
 
+	/** The observed player landed a tracked jump */
+	JumpStatsDataUpdate: (stats: import('common/jump-stats').JumpStats) => void;
+
 	/** Called when the player changes strafe trainer display mode setting (mom_hud_strafetrainer_mode). */
 	OnStrafeTrainerModeChanged: (cvarValue: int32) => void;
 

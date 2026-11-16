@@ -1,0 +1,12 @@
+.jumpstats-display {
+	// Panorama transitions with the state being left: fade out of the shown state, appear instantly out of hidden
+	opacity: 1;
+	transition-property: opacity;
+	transition-duration: 0.5s;
+	transition-timing-function: ease-in-out;
+
+	&--hide {
+		opacity: 0;
+		transition-duration: 0s;
+	}
+}

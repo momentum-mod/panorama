@@ -1,0 +1,23 @@
+.jumpstats-summary {
+	width: fit-children;
+	height: fit-children;
+
+	&__container {
+		width: fit-children;
+		height: fit-children;
+		horizontal-align: center;
+		flow-children: down;
+		padding: 4px 8px;
+	}
+
+	&__line {
+		horizontal-align: center;
+		text-align: center;
+		font-size: 18px;
+		text-shadow-fast: 0px 1px 1.5px 1 rgba(0, 0, 0, 0.9);
+
+		&--type {
+			font-weight: bold;
+		}
+	}
+}
