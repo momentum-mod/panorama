@@ -9,7 +9,19 @@ import { GamemodeCategory, GamemodeCategoryToGamemode } from 'common/web/enums/g
 /** Mirrors MomJumpType in C++ */
 export enum JumpType {
 	UNKNOWN = 0,
-	LONG_JUMP = 1
+	LONG_JUMP = 1,
+	HIGH_JUMP = 2,
+	COUNT_JUMP = 3,
+	DOUBLE_COUNT_JUMP = 4,
+	MULTI_COUNT_JUMP = 5,
+	DROP_COUNT_JUMP = 6,
+	WEIRD_JUMP = 7,
+	BHOP_JUMP = 8,
+	STANDUP_BHOP_JUMP = 9,
+	DROP_BHOP_JUMP = 10,
+	STANDUP_DROP_BHOP_JUMP = 11,
+	BUNNYHOP = 12,
+	MULTI_BUNNYHOP = 13
 }
 
 /** Mirrors MomStrafeKey in C++ */
@@ -61,7 +73,21 @@ export interface JumpStats {
 	strafes: StrafeStats[];
 }
 
-export const JumpTypeNames: ReadonlyMap<JumpType, string> = new Map([[JumpType.LONG_JUMP, '#JumpStats_Type_LongJump']]);
+export const JumpTypeNames: ReadonlyMap<JumpType, string> = new Map([
+	[JumpType.LONG_JUMP, '#JumpStats_Type_LongJump'],
+	[JumpType.HIGH_JUMP, '#JumpStats_Type_HighJump'],
+	[JumpType.COUNT_JUMP, '#JumpStats_Type_CountJump'],
+	[JumpType.DOUBLE_COUNT_JUMP, '#JumpStats_Type_DoubleCountJump'],
+	[JumpType.MULTI_COUNT_JUMP, '#JumpStats_Type_MultiCountJump'],
+	[JumpType.DROP_COUNT_JUMP, '#JumpStats_Type_DropCountJump'],
+	[JumpType.WEIRD_JUMP, '#JumpStats_Type_WeirdJump'],
+	[JumpType.BHOP_JUMP, '#JumpStats_Type_BhopJump'],
+	[JumpType.STANDUP_BHOP_JUMP, '#JumpStats_Type_StandupBhopJump'],
+	[JumpType.DROP_BHOP_JUMP, '#JumpStats_Type_DropBhopJump'],
+	[JumpType.STANDUP_DROP_BHOP_JUMP, '#JumpStats_Type_StandupDropBhopJump'],
+	[JumpType.BUNNYHOP, '#JumpStats_Type_Bunnyhop'],
+	[JumpType.MULTI_BUNNYHOP, '#JumpStats_Type_MultiBunnyhop']
+]);
 
 export const StrafeKeyNames: ReadonlyMap<StrafeKey, string> = new Map([
 	[StrafeKey.NONE, '-'],
