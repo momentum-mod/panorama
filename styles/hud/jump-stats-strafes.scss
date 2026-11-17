@@ -1,0 +1,64 @@
+.jumpstats-strafes {
+	width: fit-children;
+	height: fit-children;
+
+	&__container {
+		width: fit-children;
+		height: fit-children;
+		flow-children: down;
+		padding: 4px 8px;
+	}
+
+	&__text {
+		font-size: 18px;
+		text-shadow-fast: 0px 1px 1.5px 1 rgba(0, 0, 0, 0.9);
+	}
+
+	&__row {
+		flow-children: right;
+	}
+
+	&__header {
+		opacity: 0.6;
+	}
+
+	&__rows {
+		flow-children: down;
+		margin-bottom: 6px;
+	}
+
+	&__cell {
+		text-align: right;
+
+		&--key {
+			width: 24px;
+			text-align: left;
+		}
+
+		&--gain,
+		&--loss {
+			width: 60px;
+		}
+
+		&--ticks {
+			width: 44px;
+		}
+
+		&--sync {
+			width: 60px;
+		}
+
+		&--max-speed,
+		&--width {
+			width: 72px;
+		}
+	}
+
+	&__container--no-more &__line--more,
+	&__container--no-crouch &__line--crouched,
+	&__container--no-edge &__line--edge,
+	&__container--no-land-edge &__line--land-edge,
+	&__container--no-block &__line--block {
+		visibility: collapse;
+	}
+}

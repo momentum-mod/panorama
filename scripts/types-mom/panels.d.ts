@@ -18,6 +18,7 @@ interface PanelTagNameMap {
 	MomHudGhostEntityPanel: MomHudGhostEntityPanel;
 	MomHudJumpStats: MomHudJumpStats;
 	MomHudJumpStatsSummary: MomHudJumpStatsSummary;
+	MomHudJumpStatsStrafes: MomHudJumpStatsStrafes;
 	MomHudReplayControls: MomHudReplayControls;
 	MomHudStickyCharge: MomHudStickyCharge;
 	MomHudStrafeSync: MomHudStrafeSync;
@@ -175,6 +176,8 @@ interface MomHudStrafeSync extends AbstractHudPanel<'MomHudStrafeSync'> {
 }
 
 interface MomHudJumpStatsSummary extends AbstractHudPanel<'MomHudJumpStatsSummary'> {}
+
+interface MomHudJumpStatsStrafes extends AbstractHudPanel<'MomHudJumpStatsStrafes'> {}
 
 interface MomHudDFJump extends AbstractHudPanel<'MomHudDFJump'> {}
 

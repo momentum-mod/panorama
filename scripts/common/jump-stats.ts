@@ -63,6 +63,14 @@ export interface JumpStats {
 
 export const JumpTypeNames: ReadonlyMap<JumpType, string> = new Map([[JumpType.LONG_JUMP, '#JumpStats_Type_LongJump']]);
 
+export const StrafeKeyNames: ReadonlyMap<StrafeKey, string> = new Map([
+	[StrafeKey.NONE, '-'],
+	[StrafeKey.LEFT, 'A'],
+	[StrafeKey.RIGHT, 'D'],
+	[StrafeKey.FORWARD, 'W'],
+	[StrafeKey.BACK, 'S']
+]);
+
 /** Shown while the HUD customizer is open */
 export const PREVIEW_JUMP_STATS: JumpStats = {
 	type: JumpType.LONG_JUMP,
@@ -79,8 +87,21 @@ export const PREVIEW_JUMP_STATS: JumpStats = {
 	edge: 0.633,
 	landEdge: 0.033,
 	block: 258,
-	strafes: []
+	strafes: [
+		previewStrafe(StrafeKey.LEFT, 10.8, 0, 9, 0.88),
+		previewStrafe(StrafeKey.RIGHT, 11.9, 0.4, 10, 0.9),
+		previewStrafe(StrafeKey.LEFT, 9.3, 0.2, 9, 0.77),
+		previewStrafe(StrafeKey.RIGHT, 10.7, 0, 9, 1),
+		previewStrafe(StrafeKey.LEFT, 8.5, 0.3, 9, 0.77),
+		previewStrafe(StrafeKey.RIGHT, 8.2, 0, 9, 0.88),
+		previewStrafe(StrafeKey.LEFT, 7.5, 0.1, 9, 0.88),
+		previewStrafe(StrafeKey.RIGHT, 8.6, 0.1, 12, 0.83)
+	]
 };
+
+function previewStrafe(key: StrafeKey, gain: float, loss: float, ticks: int32, sync: float): StrafeStats {
+	return { turnedRight: key === StrafeKey.RIGHT, key, ticks, sync, gain, loss, maxSpeed: 280, width: 40 };
+}
 
 interface JumpStatsFilters {
 	/** Seconds */

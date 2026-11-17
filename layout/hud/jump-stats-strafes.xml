@@ -1,0 +1,28 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+
+	<scripts>
+		<include type="module" src="file://{scripts}/hud/jump-stats-strafes.ts" />
+	</scripts>
+
+	<MomHudJumpStatsStrafes class="jumpstats-strafes">
+		<Panel id="JumpStatsStrafesContainer" class="jumpstats-strafes__container jumpstats-display jumpstats-display--hide">
+			<Panel id="JumpStatsStrafesHeader" class="jumpstats-strafes__row jumpstats-strafes__header">
+				<Label class="jumpstats-strafes__text jumpstats-strafes__cell jumpstats-strafes__cell--key" text="#JumpStats_Strafes_Key" />
+				<Label class="jumpstats-strafes__text jumpstats-strafes__cell jumpstats-strafes__cell--gain" text="#JumpStats_Strafes_Gain" />
+				<Label class="jumpstats-strafes__text jumpstats-strafes__cell jumpstats-strafes__cell--loss" text="#JumpStats_Strafes_Loss" />
+				<Label class="jumpstats-strafes__text jumpstats-strafes__cell jumpstats-strafes__cell--ticks" text="#JumpStats_Strafes_Ticks" />
+				<Label class="jumpstats-strafes__text jumpstats-strafes__cell jumpstats-strafes__cell--sync" text="#JumpStats_Strafes_Sync" />
+				<Label class="jumpstats-strafes__text jumpstats-strafes__cell jumpstats-strafes__cell--max-speed" text="#JumpStats_Strafes_MaxSpeed" />
+				<Label class="jumpstats-strafes__text jumpstats-strafes__cell jumpstats-strafes__cell--width" text="#JumpStats_Strafes_Width" />
+			</Panel>
+			<Panel id="JumpStatsStrafesRows" class="jumpstats-strafes__rows" />
+			<Label class="jumpstats-strafes__text jumpstats-strafes__line jumpstats-strafes__line--crouched" text="#JumpStats_Strafes_Crouched" />
+			<Label class="jumpstats-strafes__text jumpstats-strafes__line jumpstats-strafes__line--edge" text="#JumpStats_Strafes_Edge" />
+			<Label class="jumpstats-strafes__text jumpstats-strafes__line jumpstats-strafes__line--land-edge" text="#JumpStats_Strafes_LandEdge" />
+			<Label class="jumpstats-strafes__text jumpstats-strafes__line jumpstats-strafes__line--block" text="#JumpStats_Strafes_Block" />
+		</Panel>
+	</MomHudJumpStatsStrafes>
+</root>

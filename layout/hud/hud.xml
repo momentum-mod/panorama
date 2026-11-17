@@ -50,6 +50,7 @@
         <MomHudStrafeTrainer id="StrafeTrainer"/> 
         <MomHudJumpStats id="JumpStats"/>
         <MomHudJumpStatsSummary id="JumpStatsSummary"/>
+        <MomHudJumpStatsStrafes id="JumpStatsStrafes"/>
         <MomHudStickyCharge id="StickyCharge" />
 		<MomHudStickyCount id="StickyCount" />
         <MomHudConcCooktime id="ConcCooktime" />
