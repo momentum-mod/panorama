@@ -51,6 +51,8 @@ export interface JumpStats {
 	type: JumpType;
 	/** Dropped below the takeoff height short of the landing block */
 	failed: boolean;
+	/** Rank of the distance for the jump type and gamemode, 0 below the lowest, up to {@link MAX_JUMP_TIER} */
+	tier: int32;
 	/** Horizontal takeoff to landing (or to where a failed jump dropped below takeoff) plus the hull width */
 	distance: float;
 	prestrafe: float;
@@ -93,6 +95,18 @@ export const JumpTypeNames: ReadonlyMap<JumpType, string> = new Map([
 	[JumpType.MULTI_BUNNYHOP, '#JumpStats_Type_MultiBunnyhop']
 ]);
 
+/** Mirrors MAX_JUMPSTATS_TIER in C++ */
+export const MAX_JUMP_TIER = 6;
+
+export const JumpTierColors: ReadonlyMap<int32, rgbaColor> = new Map([
+	[1, 'rgba(180, 180, 180, 1)'],
+	[2, 'rgba(90, 160, 255, 1)'],
+	[3, 'rgba(76, 217, 100, 1)'],
+	[4, 'rgba(224, 72, 72, 1)'],
+	[5, 'rgba(255, 204, 51, 1)'],
+	[6, 'rgba(218, 112, 214, 1)']
+]);
+
 export const StrafeKeyNames: ReadonlyMap<StrafeKey, string> = new Map([
 	[StrafeKey.NONE, '-'],
 	[StrafeKey.LEFT, 'A'],
@@ -105,6 +119,7 @@ export const StrafeKeyNames: ReadonlyMap<StrafeKey, string> = new Map([
 export const PREVIEW_JUMP_STATS: JumpStats = {
 	type: JumpType.LONG_JUMP,
 	failed: false,
+	tier: 4,
 	distance: 258.673,
 	prestrafe: 274.8,
 	maxSpeed: 298.4,
@@ -139,7 +154,7 @@ interface JumpStatsFilters {
 	/** Seconds */
 	displayTime: number;
 	minPrestrafe: number;
-	minDistance: number;
+	minTier: number;
 	showFailstats: boolean;
 }
 
@@ -196,7 +211,7 @@ export abstract class JumpStatsComponent {
 				children: [
 					{ styleID: 'displayTime' },
 					{ styleID: 'minPrestrafe' },
-					{ styleID: 'minDistance' },
+					{ styleID: 'minTier' },
 					{ styleID: 'showFailstats' }
 				]
 			},
@@ -212,11 +227,15 @@ export abstract class JumpStatsComponent {
 				settingProps: { min: 0, max: 1000 },
 				callbackFunc: (_: GenericPanel, value: number) => (filters.minPrestrafe = value)
 			},
-			minDistance: {
-				name: $.Localize('#Customizer_Jump_Stats_MinDistance'),
-				type: CustomizerPropertyType.NUMBER_ENTRY as const,
-				settingProps: { min: 0, max: 500 },
-				callbackFunc: (_: GenericPanel, value: number) => (filters.minDistance = value)
+			minTier: {
+				name: $.Localize('#Customizer_Jump_Stats_MinTier'),
+				tooltip: $.Localize('#Customizer_Jump_Stats_MinTier_Tooltip'),
+				type: CustomizerPropertyType.DROPDOWN as const,
+				options: Array.from({ length: MAX_JUMP_TIER + 1 }, (_, tier) => ({
+					label: $.Localize(`#Customizer_Jump_Stats_MinTier_${tier}`),
+					value: String(tier)
+				})),
+				callbackFunc: (_: GenericPanel, value: string) => (filters.minTier = Number(value))
 			},
 			showFailstats: {
 				name: $.Localize('#Customizer_Jump_Stats_ShowFailstats'),
@@ -231,7 +250,7 @@ export abstract class JumpStatsComponent {
 		const passes =
 			JumpTypeNames.has(stats.type) &&
 			Number(stats.prestrafe.toFixed(1)) >= this.filters.minPrestrafe &&
-			Number(stats.distance.toFixed(3)) >= this.filters.minDistance &&
+			stats.tier >= this.filters.minTier &&
 			(!stats.failed || this.filters.showFailstats);
 
 		if (passes && !getHudCustomizer()?.isOpen()) this.show(stats, this.filters.displayTime);

@@ -1,12 +1,17 @@
 import { PanelHandler } from 'util/module-helpers';
 import { CustomizerPropertyType, getTextShadowFast } from 'common/hud-customizer';
-import { JumpStats, JumpStatsComponent, JumpTypeNames, jumpStatsToggle } from 'common/jump-stats';
+import { JumpStats, JumpStatsComponent, JumpTierColors, JumpTypeNames, jumpStatsToggle } from 'common/jump-stats';
 
 @PanelHandler()
 class JumpStatsSummaryHandler extends JumpStatsComponent {
 	readonly panels = {
-		cp: $.GetContextPanel<MomHudJumpStatsSummary>()
+		cp: $.GetContextPanel<MomHudJumpStatsSummary>(),
+		distance: $<Label>('#JumpStatsSummaryDistance')!
 	};
+
+	fontColor: rgbaColor = 'rgba(255, 255, 255, 1)';
+
+	colorByTier = true;
 
 	constructor() {
 		super($<Panel>('#JumpStatsSummaryContainer')!);
@@ -42,14 +47,21 @@ class JumpStatsSummaryHandler extends JumpStatsComponent {
 					type: CustomizerPropertyType.COLOR_PICKER,
 					targetPanel: '.jumpstats-summary__line',
 					styleProperty: 'color',
-					callbackFunc: (panel, value) =>
-						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9))
+					callbackFunc: (panel, value) => {
+						this.fontColor = value as rgbaColor;
+						panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9);
+					}
 				},
 				backgroundColor: {
 					name: $.Localize('#Customizer_BackgroundColor'),
 					type: CustomizerPropertyType.COLOR_PICKER,
 					targetPanel: '.jumpstats-summary__container',
 					styleProperty: 'backgroundColor'
+				},
+				colorByTier: {
+					name: $.Localize('#Customizer_Jump_Stats_Summary_ColorByTier'),
+					type: CustomizerPropertyType.CHECKBOX,
+					callbackFunc: (_, value) => (this.colorByTier = value)
 				},
 				...this.filterSettings(),
 				lines: {
@@ -105,5 +117,9 @@ class JumpStatsSummaryHandler extends JumpStatsComponent {
 		cp.SetDialogVariable('max_speed', stats.maxSpeed.toFixed(1));
 		cp.SetDialogVariable('height', stats.height.toFixed(1));
 		cp.SetDialogVariable('airtime', stats.airtime.toFixed(3));
+
+		const distanceColor = (this.colorByTier && !stats.failed && JumpTierColors.get(stats.tier)) || this.fontColor;
+		this.panels.distance.style.color = distanceColor;
+		this.panels.distance.style.textShadowFast = getTextShadowFast(distanceColor, 0.9);
 	}
 }

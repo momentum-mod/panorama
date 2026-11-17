@@ -10,7 +10,7 @@
 	<MomHudJumpStatsSummary class="jumpstats-summary">
 		<Panel id="JumpStatsSummaryContainer" class="jumpstats-summary__container jumpstats-display jumpstats-display--hide">
 			<Label class="jumpstats-summary__line jumpstats-summary__line--type" text="{s:jump_type}" />
-			<Label class="jumpstats-summary__line jumpstats-summary__line--distance" text="#JumpStats_Summary_Distance" />
+			<Label id="JumpStatsSummaryDistance" class="jumpstats-summary__line jumpstats-summary__line--distance" text="#JumpStats_Summary_Distance" />
 			<Label class="jumpstats-summary__line jumpstats-summary__line--prestrafe" text="#JumpStats_Summary_Prestrafe" />
 			<Label class="jumpstats-summary__line jumpstats-summary__line--strafes" text="#JumpStats_Summary_Strafes" />
 			<Label class="jumpstats-summary__line jumpstats-summary__line--sync" text="#JumpStats_Summary_Sync" />
