@@ -49,7 +49,9 @@ export interface StrafeStats {
 
 export interface JumpStats {
 	type: JumpType;
-	/** Horizontal takeoff to landing plus the hull width */
+	/** Dropped below the takeoff height short of the landing block */
+	failed: boolean;
+	/** Horizontal takeoff to landing (or to where a failed jump dropped below takeoff) plus the hull width */
 	distance: float;
 	prestrafe: float;
 	maxSpeed: float;
@@ -68,6 +70,8 @@ export interface JumpStats {
 	edge: float;
 	/** -1 when not measured */
 	landEdge: float;
+	/** How far a failed jump's hull fell short of the landing lip; -1 when not measured */
+	miss: float;
 	/** 0 when not measured */
 	block: int32;
 	strafes: StrafeStats[];
@@ -100,6 +104,7 @@ export const StrafeKeyNames: ReadonlyMap<StrafeKey, string> = new Map([
 /** Shown while the HUD customizer is open */
 export const PREVIEW_JUMP_STATS: JumpStats = {
 	type: JumpType.LONG_JUMP,
+	failed: false,
 	distance: 258.673,
 	prestrafe: 274.8,
 	maxSpeed: 298.4,
@@ -112,6 +117,7 @@ export const PREVIEW_JUMP_STATS: JumpStats = {
 	strafeCount: 8,
 	edge: 0.633,
 	landEdge: 0.033,
+	miss: -1,
 	block: 258,
 	strafes: [
 		previewStrafe(StrafeKey.LEFT, 10.8, 0, 9, 0.88),
@@ -134,10 +140,11 @@ interface JumpStatsFilters {
 	displayTime: number;
 	minPrestrafe: number;
 	minDistance: number;
+	showFailstats: boolean;
 }
 
 /** Customizer checkbox that shows or hides the panels matching a selector */
-export function jumpStatsToggle(selector: `.${string}`) {
+export function jumpStatsToggle(selector: `.${string}` | `.${string}`[]) {
 	return {
 		type: CustomizerPropertyType.CHECKBOX as const,
 		targetPanel: selector,
@@ -186,7 +193,12 @@ export abstract class JumpStatsComponent {
 				name: $.Localize('#Customizer_Jump_Stats_Filters'),
 				type: CustomizerPropertyType.NONE as const,
 				expandable: true,
-				children: [{ styleID: 'displayTime' }, { styleID: 'minPrestrafe' }, { styleID: 'minDistance' }]
+				children: [
+					{ styleID: 'displayTime' },
+					{ styleID: 'minPrestrafe' },
+					{ styleID: 'minDistance' },
+					{ styleID: 'showFailstats' }
+				]
 			},
 			displayTime: {
 				name: $.Localize('#Customizer_Jump_Stats_DisplayTime'),
@@ -205,6 +217,11 @@ export abstract class JumpStatsComponent {
 				type: CustomizerPropertyType.NUMBER_ENTRY as const,
 				settingProps: { min: 0, max: 500 },
 				callbackFunc: (_: GenericPanel, value: number) => (filters.minDistance = value)
+			},
+			showFailstats: {
+				name: $.Localize('#Customizer_Jump_Stats_ShowFailstats'),
+				type: CustomizerPropertyType.CHECKBOX as const,
+				callbackFunc: (_: GenericPanel, value: boolean) => (filters.showFailstats = value)
 			}
 		};
 	}
@@ -214,7 +231,8 @@ export abstract class JumpStatsComponent {
 		const passes =
 			JumpTypeNames.has(stats.type) &&
 			Number(stats.prestrafe.toFixed(1)) >= this.filters.minPrestrafe &&
-			Number(stats.distance.toFixed(3)) >= this.filters.minDistance;
+			Number(stats.distance.toFixed(3)) >= this.filters.minDistance &&
+			(!stats.failed || this.filters.showFailstats);
 
 		if (passes && !getHudCustomizer()?.isOpen()) this.show(stats, this.filters.displayTime);
 	}
@@ -223,6 +241,7 @@ export abstract class JumpStatsComponent {
 		this.render(stats);
 
 		this.cancelHide();
+		this.container.SetHasClass('jumpstats-display--failed', stats.failed);
 		this.container.RemoveClass('jumpstats-display--hide');
 
 		if (hideAfter !== undefined) {

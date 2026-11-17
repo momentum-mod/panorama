@@ -9,4 +9,8 @@
 		opacity: 0;
 		transition-duration: 0s;
 	}
+
+	&--failed {
+		wash-color: rgba(150, 150, 150, 1);
+	}
 }

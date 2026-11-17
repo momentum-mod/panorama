@@ -58,6 +58,7 @@
 	&__container--no-crouch &__line--crouched,
 	&__container--no-edge &__line--edge,
 	&__container--no-land-edge &__line--land-edge,
+	&__container--no-miss &__line--miss,
 	&__container--no-block &__line--block {
 		visibility: collapse;
 	}

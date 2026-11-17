@@ -122,7 +122,10 @@ class JumpStatsStrafesHandler extends JumpStatsComponent {
 				},
 				showCrouched: { name: $.Localize('#Customizer_Jump_Stats_Strafes_ShowCrouched'), ...line('crouched') },
 				showEdge: { name: $.Localize('#Customizer_Jump_Stats_Strafes_ShowEdge'), ...line('edge') },
-				showLandEdge: { name: $.Localize('#Customizer_Jump_Stats_Strafes_ShowLandEdge'), ...line('land-edge') },
+				showLandEdge: {
+					name: $.Localize('#Customizer_Jump_Stats_Strafes_ShowLandEdge'),
+					...jumpStatsToggle(['.jumpstats-strafes__line--land-edge', '.jumpstats-strafes__line--miss'])
+				},
 				showBlock: { name: $.Localize('#Customizer_Jump_Stats_Strafes_ShowBlock'), ...line('block') }
 			}
 		});
@@ -150,6 +153,7 @@ class JumpStatsStrafesHandler extends JumpStatsComponent {
 		cp.SetDialogVariableInt('crouched', stats.crouchedTicks);
 		cp.SetDialogVariable('edge', stats.edge.toFixed(3));
 		cp.SetDialogVariable('land_edge', stats.landEdge.toFixed(3));
+		cp.SetDialogVariable('miss', stats.miss.toFixed(3));
 		cp.SetDialogVariableInt('block', stats.block);
 
 		// Measurements that weren't taken stay hidden regardless of the line settings
@@ -158,6 +162,7 @@ class JumpStatsStrafesHandler extends JumpStatsComponent {
 		container.SetHasClass('jumpstats-strafes__container--no-crouch', stats.crouchedTicks === 0);
 		container.SetHasClass('jumpstats-strafes__container--no-edge', stats.edge < 0);
 		container.SetHasClass('jumpstats-strafes__container--no-land-edge', stats.landEdge < 0);
+		container.SetHasClass('jumpstats-strafes__container--no-miss', stats.miss < 0);
 		container.SetHasClass('jumpstats-strafes__container--no-block', stats.block <= 0);
 	}
 }

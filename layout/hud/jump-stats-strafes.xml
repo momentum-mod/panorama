@@ -22,6 +22,7 @@
 			<Label class="jumpstats-strafes__text jumpstats-strafes__line jumpstats-strafes__line--crouched" text="#JumpStats_Strafes_Crouched" />
 			<Label class="jumpstats-strafes__text jumpstats-strafes__line jumpstats-strafes__line--edge" text="#JumpStats_Strafes_Edge" />
 			<Label class="jumpstats-strafes__text jumpstats-strafes__line jumpstats-strafes__line--land-edge" text="#JumpStats_Strafes_LandEdge" />
+			<Label class="jumpstats-strafes__text jumpstats-strafes__line jumpstats-strafes__line--miss" text="#JumpStats_Strafes_Miss" />
 			<Label class="jumpstats-strafes__text jumpstats-strafes__line jumpstats-strafes__line--block" text="#JumpStats_Strafes_Block" />
 		</Panel>
 	</MomHudJumpStatsStrafes>

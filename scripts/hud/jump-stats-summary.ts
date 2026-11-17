@@ -93,7 +93,11 @@ class JumpStatsSummaryHandler extends JumpStatsComponent {
 
 	protected render(stats: JumpStats) {
 		const cp = this.panels.cp;
-		cp.SetDialogVariable('jump_type', $.Localize(JumpTypeNames.get(stats.type) ?? ''));
+		cp.SetDialogVariable('type_name', $.Localize(JumpTypeNames.get(stats.type) ?? ''));
+		cp.SetDialogVariable(
+			'jump_type',
+			$.Localize(stats.failed ? '#JumpStats_Summary_FailedType' : '#JumpStats_Summary_Type', cp)
+		);
 		cp.SetDialogVariable('distance', stats.distance.toFixed(3));
 		cp.SetDialogVariable('prestrafe', stats.prestrafe.toFixed(1));
 		cp.SetDialogVariableInt('strafes', stats.strafeCount);
