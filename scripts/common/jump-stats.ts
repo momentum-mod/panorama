@@ -4,7 +4,7 @@ import {
 	getHudCustomizer,
 	registerHUDCustomizerComponent
 } from 'common/hud-customizer';
-import { Gamemode } from 'common/web/enums/gamemode.enum';
+import { GamemodeCategory, GamemodeCategoryToGamemode } from 'common/web/enums/gamemode.enum';
 
 /** Mirrors MomJumpType in C++ */
 export enum JumpType {
@@ -118,7 +118,7 @@ export abstract class JumpStatsComponent {
 			...properties,
 			resizeX: false,
 			resizeY: false,
-			gamemode: Gamemode.CLIMB_16,
+			gamemode: GamemodeCategoryToGamemode.get(GamemodeCategory.CLIMB),
 			events: {
 				event: 'JumpStatsDataUpdate',
 				panel: this.container,
