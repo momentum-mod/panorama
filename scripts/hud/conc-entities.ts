@@ -181,6 +181,6 @@ class ConcEntitiesHandler {
 
 	getTextShadow(color: rgbaColor) {
 		const alpha = rgbaStringToTuple(color)[3] / 255;
-		return `rgba(0, 0, 0, ${alpha * 0.5}) 0px 1px 2px 2.5`;
+		return `rgba(0, 0, 0, ${alpha * 0.275}) 0px 1px 2px 2.5`;
 	}
 }

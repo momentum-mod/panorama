@@ -730,7 +730,7 @@ class KeyPress {
 			case KeySettingsType.TEXT_LABEL: {
 				const color = Config.text.label.states[state].color;
 				panel.style.color = color;
-				panel.style.textShadow = getTextShadowFast(color as rgbaColor, 0.5);
+				panel.style.textShadow = getTextShadowFast(color as rgbaColor, 0.275);
 				break;
 			}
 			case KeySettingsType.TEXT_TURNBIND:

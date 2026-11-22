@@ -103,7 +103,7 @@ class HudSpecInfoHandler implements OnPanelLoad {
 					targetPanel: ['.hudspecinfo__count', '.specinfo-list-entry__name'],
 					styleProperty: 'color',
 					callbackFunc: (_, value) => {
-						this.panels.numSpecLabel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9);
+						this.panels.numSpecLabel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.675);
 						this.specConfig.fontColor = value;
 					},
 					onChanged: () => this.createDummySpectators()
@@ -203,7 +203,7 @@ class HudSpecInfoHandler implements OnPanelLoad {
 		nameLabel.text = text;
 		nameLabel.style.fontFamily = `"${this.specConfig.fontFamily}"`;
 		nameLabel.style.color = this.specConfig.fontColor as rgbaColor;
-		nameLabel.style.textShadowFast = getTextShadowFast(this.specConfig.fontColor as rgbaColor, 0.9);
+		nameLabel.style.textShadowFast = getTextShadowFast(this.specConfig.fontColor as rgbaColor, 0.675);
 		nameLabel.style.fontSize = `${this.specConfig.fontSize}px`;
 		nameLabel.style.horizontalAlign = this.specConfig.horizontalAlign;
 	}

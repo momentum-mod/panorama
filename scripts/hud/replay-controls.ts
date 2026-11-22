@@ -112,7 +112,7 @@ class ReplayControlsHandler {
 			if (this.segmentFontSize) labelPanel.style.fontSize = `${this.segmentFontSize}px`;
 			if (this.segmentFontColor) {
 				labelPanel.style.color = `${this.segmentFontColor}`;
-				labelPanel.style.textShadowFast = getTextShadowFast(this.segmentFontColor, 0.9);
+				labelPanel.style.textShadowFast = getTextShadowFast(this.segmentFontColor, 0.675);
 			}
 		}
 	}
@@ -228,7 +228,7 @@ class ReplayControlsHandler {
 			if (this.segmentFontSize) labelPanel.style.fontSize = `${this.segmentFontSize}px`;
 			if (this.segmentFontColor) {
 				labelPanel.style.color = `${this.segmentFontColor}`;
-				labelPanel.style.textShadowFast = getTextShadowFast(this.segmentFontColor, 0.9);
+				labelPanel.style.textShadowFast = getTextShadowFast(this.segmentFontColor, 0.675);
 			}
 		}
 

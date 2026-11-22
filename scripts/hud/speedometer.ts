@@ -456,15 +456,15 @@ class SpeedometerHandler {
 			let diffSymbol: string;
 			if (diff - this.correctedColorizeDeadzone > 0) {
 				labelToColor.style.color = gainColor;
-				labelToColor.style.textShadowFast = getTextShadowFast(gainColor as rgbaColor, 0.9);
+				labelToColor.style.textShadowFast = getTextShadowFast(gainColor as rgbaColor, 0.675);
 				diffSymbol = '+';
 			} else if (diff + this.correctedColorizeDeadzone < 0) {
 				labelToColor.style.color = lossColor;
-				labelToColor.style.textShadowFast = getTextShadowFast(lossColor as rgbaColor, 0.9);
+				labelToColor.style.textShadowFast = getTextShadowFast(lossColor as rgbaColor, 0.675);
 				diffSymbol = '-';
 			} else {
 				labelToColor.style.color = flatColor;
-				labelToColor.style.textShadowFast = getTextShadowFast(flatColor as rgbaColor, 0.9);
+				labelToColor.style.textShadowFast = getTextShadowFast(flatColor as rgbaColor, 0.675);
 				diffSymbol = '';
 			}
 
@@ -473,14 +473,14 @@ class SpeedometerHandler {
 				speedometer.speedometerLabel.style.color = Colors.AXIS_FLAT;
 				speedometer.speedometerLabel.style.textShadowFast = getTextShadowFast(
 					Colors.AXIS_FLAT as rgbaColor,
-					0.9
+					0.675
 				);
 			}
 
 			speedometer.prevVal = speed;
 		} else {
 			speedometer.speedometerLabel.style.color = Colors.AXIS_FLAT;
-			speedometer.speedometerLabel.style.textShadowFast = getTextShadowFast(Colors.AXIS_FLAT as rgbaColor, 0.9);
+			speedometer.speedometerLabel.style.textShadowFast = getTextShadowFast(Colors.AXIS_FLAT as rgbaColor, 0.675);
 
 			const rangeList = speedometer.settings.range_colors;
 			if (colorType === SpeedometerColorType.RANGE && rangeList) {

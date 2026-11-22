@@ -387,7 +387,7 @@ class GroundboostHandler {
 
 		const c = this.config.labelColorMode === LabelMode.HIDE ? LabelColor.FLAT : color;
 		this.panels.groundboostLabel.style.color = c;
-		this.panels.groundboostLabel.style.textShadowFast = getTextShadowFast(c as rgbaColor, 0.9);
+		this.panels.groundboostLabel.style.textShadowFast = getTextShadowFast(c as rgbaColor, 0.675);
 	}
 
 	fadeOut() {

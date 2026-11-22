@@ -115,7 +115,7 @@ class HudSpectateHandler implements OnPanelLoad {
 					targetPanel: ['.spectate__title', '.spectate__hint'],
 					styleProperty: 'color',
 					callbackFunc: (panel, value) =>
-						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9))
+						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.675))
 				},
 				replayStyling: {
 					name: $.Localize('#Customizer_Spectate_ReplayStyling'),
@@ -157,7 +157,7 @@ class HudSpectateHandler implements OnPanelLoad {
 					targetPanel: '.replaycontrols__text--typeof',
 					styleProperty: 'color',
 					callbackFunc: (panel, value) =>
-						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9))
+						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.675))
 				},
 				replayValueStyling: {
 					name: $.Localize('#Customizer_Spectate_ReplayValueStyling'),
@@ -190,7 +190,7 @@ class HudSpectateHandler implements OnPanelLoad {
 					targetPanel: ['.replaycontrols__text--time', '.replaycontrols__text--ticks'],
 					styleProperty: 'color',
 					callbackFunc: (panel, value) =>
-						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9))
+						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.675))
 				},
 				replaySegmentStyling: {
 					name: $.Localize('#Customizer_Spectate_ReplaySegmentStyling'),

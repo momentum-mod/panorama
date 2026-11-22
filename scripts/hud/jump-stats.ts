@@ -69,7 +69,7 @@ class JumpStatsHandler {
 					targetPanel: ['.jumpstats__label', '.jumpstats__label--name', '.jumpstats__label--values'],
 					styleProperty: 'color',
 					callbackFunc: (panel, value) => {
-						panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9);
+						panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.675);
 						const nameLabel = panel.GetChild(0);
 						if (nameLabel) nameLabel.style.borderTop = `1px solid ${value}`;
 					}

@@ -55,7 +55,7 @@ class HudMapInfoHandler {
 					targetPanel: '.hud-map-info__label',
 					styleProperty: 'color',
 					callbackFunc: (panel, value) =>
-						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9))
+						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.675))
 				},
 				showLabels: {
 					name: $.Localize('#Customizer_ShowLabels'),

@@ -98,7 +98,7 @@ class HudStatusHandler {
 					targetPanel: '.hudstatus__label',
 					styleProperty: 'color',
 					callbackFunc: (panel, value) =>
-						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9))
+						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.675))
 				},
 				backgroundColor: {
 					name: $.Localize('#Customizer_BackgroundColor'),

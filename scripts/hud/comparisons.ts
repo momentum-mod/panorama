@@ -213,7 +213,7 @@ class HudComparisonsHandler {
 					targetPanel: '.hud-splits__name',
 					styleProperty: 'color',
 					callbackFunc: (panel, value) =>
-						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9))
+						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.675))
 				},
 				time: {
 					name: $.Localize('#Customizer_Comparisons_Time'),
@@ -241,7 +241,7 @@ class HudComparisonsHandler {
 					targetPanel: '.hud-splits__time',
 					styleProperty: 'color',
 					callbackFunc: (panel, value) =>
-						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.9))
+						(panel.style.textShadowFast = getTextShadowFast(value as rgbaColor, 0.675))
 				},
 				comparisons: {
 					name: $.Localize('#Customizer_Comparisons_Comparisons'),
@@ -284,7 +284,7 @@ class HudComparisonsHandler {
 					callbackFunc: (_, value) => {
 						const colors = {
 							color: value as rgbaColor,
-							textShadow: getTextShadowFast(value as rgbaColor, 0.9)
+							textShadow: getTextShadowFast(value as rgbaColor, 0.675)
 						} as ColorStyle;
 						this.comparisonColors[ComparisonState.NEUTRAL] = colors;
 					},
@@ -296,7 +296,7 @@ class HudComparisonsHandler {
 					callbackFunc: (_, value) => {
 						const colors = {
 							color: value as rgbaColor,
-							textShadow: getTextShadowFast(value as rgbaColor, 0.9)
+							textShadow: getTextShadowFast(value as rgbaColor, 0.675)
 						} as ColorStyle;
 						this.comparisonColors[ComparisonState.AHEAD_GAIN] = colors;
 					},
@@ -308,7 +308,7 @@ class HudComparisonsHandler {
 					callbackFunc: (_, value) => {
 						const colors = {
 							color: value as rgbaColor,
-							textShadow: getTextShadowFast(value as rgbaColor, 0.9)
+							textShadow: getTextShadowFast(value as rgbaColor, 0.675)
 						} as ColorStyle;
 						this.comparisonColors[ComparisonState.AHEAD_LOSS] = colors;
 					},
@@ -320,7 +320,7 @@ class HudComparisonsHandler {
 					callbackFunc: (_, value) => {
 						const colors = {
 							color: value as rgbaColor,
-							textShadow: getTextShadowFast(value as rgbaColor, 0.9)
+							textShadow: getTextShadowFast(value as rgbaColor, 0.675)
 						} as ColorStyle;
 						this.comparisonColors[ComparisonState.BEHIND_GAIN] = colors;
 					},
@@ -332,7 +332,7 @@ class HudComparisonsHandler {
 					callbackFunc: (_, value) => {
 						const colors = {
 							color: value as rgbaColor,
-							textShadow: getTextShadowFast(value as rgbaColor, 0.9)
+							textShadow: getTextShadowFast(value as rgbaColor, 0.675)
 						} as ColorStyle;
 						this.comparisonColors[ComparisonState.BEHIND_LOSS] = colors;
 					},
