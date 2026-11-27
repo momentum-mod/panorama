@@ -57,8 +57,8 @@
 	// Used by contextmenu
 	&__textentry {
 		height: 28px;
-		background-color: rgba(255, 255, 255, 0.202);
-		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.099);
+		background-color: rgba(255, 255, 255, 0.2);
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 		vertical-align: center;
 		font-size: 14px;
 
@@ -67,11 +67,11 @@
 		}
 
 		&:focus {
-			background-color: rgba(255, 255, 255, 0.236);
+			background-color: rgba(255, 255, 255, 0.225);
 		}
 
 		&:hover {
-			background-color: rgba(255, 255, 255, 0.256);
+			background-color: rgba(255, 255, 255, 0.25);
 		}
 	}
 
@@ -82,11 +82,11 @@
 		flow-children: none;
 
 		&:selected {
-			background-color: rgba($blue, 0.83);
+			background-color: rgba($blue, 0.825);
 		}
 
 		&:selected:hover {
-			background-color: rgba($blue, 0.947);
+			background-color: rgba($blue, 0.95);
 		}
 	}
 
@@ -121,7 +121,7 @@
 		margin-right: 4px;
 
 		img-shadow: 0 1px 2px black;
-		opacity: 0.776;
+		opacity: 0.775;
 		transition: opacity 0.1s ease-out 0s;
 
 		&:hover {
@@ -196,7 +196,7 @@
 		margin-bottom: 4px;
 
 		border-radius: 1px;
-		box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.438);
+		box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
 		background-color: color.scale($blue, $lightness: -60%, $saturation: -60%);
 
 		transition: height 0.1s ease-out 0s;
@@ -266,7 +266,7 @@
 // Though note this only affects maps with both major and minor CPs, so fairly rare.
 .replaysubsegment {
 	height: 100%;
-	//border-left: 1px solid rgba(0, 0, 0, 0.213);
+	//border-left: 1px solid rgba(0, 0, 0, 0.225);
 
 	&--first {
 		opacity: 0.001;

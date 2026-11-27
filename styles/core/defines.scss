@@ -18,11 +18,11 @@
 @define negativeColor: #c21b1b;
 @define warningColor: #b1af2d;
 @define positiveColor: #4caf50;
-@define contentPanelBackground: rgba(20, 20, 20, 0.243);
-@define blurBackgroundColor: rgba(40, 40, 40, 0.199);
-@define tileBlurBackgroundColor: rgba(0, 0, 0, 0.278);
+@define contentPanelBackground: rgba(20, 20, 20, 0.25);
+@define blurBackgroundColor: rgba(40, 40, 40, 0.2);
+@define tileBlurBackgroundColor: rgba(0, 0, 0, 0.275);
 @define itemBackgroundGradient: gradient(linear, 0% 0%, 0% 100%, from(#1e2a38c1), to(#19232fbd));
-@define contextMenuBackground : rgba(44, 44, 44, 0.958);
+@define contextMenuBackground : rgba(44, 44, 44, 0.9575);
 @define btnBorderRadius: 2px;
 @define backgroundGradient: gradient(linear, 75% 100%, 0% 0%, from(#14202b), to(#1e2d3d));
 @define textBlueGradient: gradient(linear, 0% 100%, 0% 0%, from(blueColor), to(blueColorDark));

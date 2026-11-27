@@ -99,8 +99,8 @@
 	&__beta-info {
 		align: center center;
 		flow-children: right;
-		background-color: rgba(0, 0, 0, 0.352);
-		border: 1px solid rgba(255, 255, 255, 0.266);
+		background-color: rgba(0, 0, 0, 0.35);
+		border: 1px solid rgba(255, 255, 255, 0.275);
 		border-radius: 2px;
 		padding: 12px 20px;
 
@@ -114,8 +114,8 @@
 		margin-right: 20px;
 		font-size: 20px;
 		font-weight: bold;
-		color: rgba(255, 255, 255, 0.949);
-		text-shadow: 0px 2px 4px 2 rgba(0, 0, 0, 0.278);
+		color: rgba(255, 255, 255, 0.95);
+		text-shadow: 0px 2px 4px 2 rgba(0, 0, 0, 0.275);
 	}
 
 	&__website-button {
@@ -168,8 +168,8 @@
 		background-position: center;
 		background-repeat: no-repeat;
 		background-size: 70% 70%;
-		background-color: rgba(0, 0, 0, 0.278);
-		border: 1px solid rgba(70, 70, 70, 0.651);
+		background-color: rgba(0, 0, 0, 0.275);
+		border: 1px solid rgba(70, 70, 70, 0.65);
 		img-shadow: $button-icon-shadow;
 		wash-color: $button-text-color;
 		transition: background-color 0.05s ease-out 0s;
@@ -179,7 +179,7 @@
 		}
 
 		&:hover {
-			background-color: rgba(100, 100, 100, 0.59);
+			background-color: rgba(100, 100, 100, 0.6);
 		}
 	}
 }

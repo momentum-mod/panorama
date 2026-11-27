@@ -1,4 +1,4 @@
-$player-border: 1px solid rgba(70, 70, 70, 0.651);
+$player-border: 1px solid rgba(70, 70, 70, 0.65);
 
 .playerlist {
 	flow-children: down;
@@ -7,7 +7,7 @@ $player-border: 1px solid rgba(70, 70, 70, 0.651);
 .playerlist__frame {
 	flow-children: down;
 	width: 550px;
-	background-color: rgba(0, 0, 0, 0.278);
+	background-color: rgba(0, 0, 0, 0.275);
 }
 
 .playerlist__section {
@@ -31,9 +31,9 @@ $player-border: 1px solid rgba(70, 70, 70, 0.651);
 	border-top: $player-border;
 	padding: 0 10px;
 
-	background-color: rgba(0, 0, 0, 0.278);
+	background-color: rgba(0, 0, 0, 0.275);
 	&:hover {
-		background-color: rgba(100, 100, 100, 0.59);
+		background-color: rgba(100, 100, 100, 0.6);
 	}
 
 	Image,
@@ -75,6 +75,6 @@ $player-border: 1px solid rgba(70, 70, 70, 0.651);
 	}
 
 	#StatusLabel {
-		opacity: 0.776;
+		opacity: 0.775;
 	}
 }

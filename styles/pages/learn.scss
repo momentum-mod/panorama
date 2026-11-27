@@ -22,7 +22,7 @@
 	&__left {
 		flow-children: down;
 		width: 50%;
-		border-right: 1px solid rgba(255, 255, 255, 0.202);
+		border-right: 1px solid rgba(255, 255, 255, 0.2);
 	}
 
 	&__right {
@@ -116,23 +116,23 @@
 		}
 
 		&:hover {
-			background-color: rgba(255, 255, 255, 0.246);
+			background-color: rgba(255, 255, 255, 0.25);
 		}
 
 		&:selected {
-			background-color: rgba($mid-blue, 0.532);
+			background-color: rgba($mid-blue, 0.525);
 
 			&:hover {
-				background-color: color.scale(rgba($mid-blue, 0.532), $lightness: 30%);
+				background-color: color.scale(rgba($mid-blue, 0.525), $lightness: 30%);
 			}
 		}
 
 		&--odd {
-			background-color: rgba(255, 255, 255, 0.176);
+			background-color: rgba(255, 255, 255, 0.175);
 		}
 
 		&--even {
-			background-color: rgba(202, 202, 202, 0.164);
+			background-color: rgba(202, 202, 202, 0.175);
 		}
 	}
 
@@ -159,7 +159,7 @@
 .learn-info,
 .learn-guide {
 	padding: 16px;
-	background-color: rgba(109, 110, 112, 0.502);
+	background-color: rgba(109, 110, 112, 0.5);
 	box-shadow: 0 0 16px rgba(0, 0, 0, 0.125);
 }
 
@@ -208,7 +208,7 @@
 	&__image {
 		width: 100%;
 		height: width-percentage(56.25%);
-		background-color: rgba(202, 202, 202, 0.164);
+		background-color: rgba(202, 202, 202, 0.175);
 		margin-bottom: 8px;
 	}
 

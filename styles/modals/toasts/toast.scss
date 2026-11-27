@@ -126,7 +126,7 @@
 	z-index: 1000;
 
 	background-color: $toast-default;
-	box-shadow: 1px 1px 8px 1px rgba(0, 0, 0, 0.542);
+	box-shadow: 1px 1px 8px 1px rgba(0, 0, 0, 0.55);
 	border-radius: 2px;
 	border: 1px solid rgba(0, 0, 0, 0.125);
 
@@ -180,9 +180,9 @@
 		// height: 100%;
 		// width: height-percentage(100%);
 		// padding: 8px;
-		// background-color: rgba(0, 0, 0, 0.213);
+		// background-color: rgba(0, 0, 0, 0.225);
 		// img-shadow: 0 1px 1px rgba(0, 0, 0, 1);
-		// border-right: 1px solid rgba(0, 0, 0, 0.153);
+		// border-right: 1px solid rgba(0, 0, 0, 0.15);
 	}
 }
 
