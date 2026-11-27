@@ -15,7 +15,7 @@ declare interface PanelTagNameMap {
 	PlayerCard: PlayerCard;
 	TrackSelector: TrackSelector;
 	StyleSelector: StyleSelector;
-	MapInfo: MapInfo;
+	MapAuthors: MapAuthors;
 	MomHudTimer: MomHudTimer;
 	MomHudStatus: MomHudStatus;
 	MomHudMapInfo: MomHudMapInfo;
@@ -81,10 +81,10 @@ declare interface StyleSelector extends AbstractPanel<'StyleSelector'> {
 }
 UiToolkitAPI.RegisterPanel2d('StyleSelector', 'file://{resources}/layout/components/style-selector.xml');
 
-declare interface MapInfo extends AbstractPanel<'MapInfo'> {
-	handler: import('components/map-info').MapInfoHandler;
+declare interface MapAuthors extends AbstractPanel<'MapAuthors'> {
+	handler: import('components/map-authors').MapAuthorsHandler;
 }
-UiToolkitAPI.RegisterPanel2d('MapInfo', 'file://{resources}/layout/components/map-info.xml');
+UiToolkitAPI.RegisterPanel2d('MapAuthors', 'file://{resources}/layout/components/map-authors.xml');
 
 /**
  * MODALS

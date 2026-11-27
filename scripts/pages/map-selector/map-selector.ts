@@ -4,7 +4,10 @@ import { parseMapImageUrl } from 'util/functions';
 import { scaleWidthToAspectRatio } from 'util/functions';
 import { MapUserCompletions } from 'common/maps';
 import { Style } from 'common/web/enums/style.enum';
-import { handlePlayMap } from 'common/maps';
+import { getTier, handlePlayMap } from 'common/maps';
+import { getNumBonuses, getNumStages } from 'common/leaderboard';
+import { SteamGame } from 'common/web/enums/steam-game.enum';
+import { SteamGamesNames } from 'common/web/maps/steam-games.map';
 
 const REFRESH_COOLDOWN = 1000 * 10; // 10 seconds
 
@@ -36,6 +39,7 @@ type StoredFilters = {
 class MapSelectorHandler implements OnPanelLoad {
 	readonly panels = {
 		cp: $.GetContextPanel<MomentumMapSelector>(),
+		mapList: $('#MapListContainer'),
 		leftContainer: $<Panel>('#MapSelectorLeftContainer'),
 		trackSelectorColumn: $<Panel>('#MapSelectorTrackSelectorColumn'),
 		searchText: $<TextEntry>('#MapSearchTextEntry'),
@@ -54,17 +58,33 @@ class MapSelectorHandler implements OnPanelLoad {
 			beta: $<Button>('#MapListBeta')
 		},
 		refreshIcon: $<Image>('#RefreshIcon'),
-		blurPanel: this.findBackgroundBlurPanel()
+		blurPanel: this.findBackgroundBlurPanel(),
+		mapInfo: {
+			container: $<Panel>('#MapInfo'),
+			linearSeparator: $<Label>('#MapInfoLinearSeparator'),
+			linearLabel: $<Label>('#MapInfoLinearLabel'),
+			stageCountSeparator: $<Label>('#MapInfoStageCountSeparator'),
+			stageCountLabel: $<Label>('#MapInfoStageCountLabel'),
+			bonusCountSeparator: $<Label>('#MapInfoBonusCountSeparator'),
+			bonusCountLabel: $<Label>('#MapInfoBonusCountLabel'),
+			bonusesCountLabel: $<Label>('#MapInfoBonusesCountLabel'),
+			requiredGames: [
+				[$('#CSS'), SteamGame.CSS],
+				[$('#CSGO'), SteamGame.CSGO],
+				[$('#TF2'), SteamGame.TF2],
+				[$('#Portal2'), SteamGame.PORTAL2]
+			] as const,
+			authors: $<MapAuthors>('#MapInfoAuthors')
+		}
 	};
 
 	/**
 	 * Control Flow:
 	 * Map Selector connects the Track Selector to Leaderboards - This is required since those components are reused in Tab Menu
-	 * Map Selector sends selected map data to Map Info and Track Selector
+	 * Map Selector sends selected map data to Track Selector
 	 * Track Selector forwards the data to Leaderboards
 	 */
 	readonly components = {
-		mapInfo: $<MapInfo>('#MapInfo'),
 		trackSelector: $<TrackSelector>('#TrackSelector'),
 		styleSelector: $<StyleSelector>('#StyleSelector'),
 		leaderboards: $<Leaderboards>('#Leaderboards')
@@ -126,7 +146,25 @@ class MapSelectorHandler implements OnPanelLoad {
 		// construction, before its filter panels are bound. Nothing to sync anyway - C++ falls back
 		// to the meta mode's default style, which is exactly what setGamemode just selected.
 		this.components.styleSelector.handler.setGamemode(GameModeAPI.GetMetaGameMode());
-		this.components.mapInfo.handler.setMapSelector(this.panels.cp);
+
+
+		$.RegisterKeyBind(this.panels.cp, 'key_up', () => {
+			function DFS(panel) {
+				if (panel.HasKeyFocus()) {
+					$.Msg(`its me!!!!! ${[panel.id, panel.GetParent()?.id]}`);
+				}
+				for (const p of panel.Children()) {
+					DFS(p);
+				}
+			}
+			DFS(this.panels.cp);
+			$.Msg(
+				`haskeyfocus: ${this.panels.cp.HasKeyFocus()}, desckeyfocus: ${this.panels.cp.HasDescendantKeyFocus()}`
+			);
+			if (this.panels.cp.HasKeyFocus() || this.panels.cp.HasDescendantKeyFocus()) {
+				$.DispatchEvent('MapSelector_ShiftMapListSelection' as any, this.panels.mapList, true, 1);
+			}
+		});
 	}
 
 	/**
@@ -337,7 +375,7 @@ class MapSelectorHandler implements OnPanelLoad {
 		const baseImageUrl = parseMapImageUrl(mapData.staticData);
 		this.panels.cp.applyBackgroundMapImage(mapData.staticData.thumbnail.id, baseImageUrl);
 
-		this.components.mapInfo.handler.updateMapInfo(mapData);
+		this.updateMapInfo(mapData);
 		this.components.trackSelector.handler.updateMapData(mapData.staticData);
 
 		// Styles are per-gamemode, so the selector rebuilds (and resets to the mode's default style)
@@ -356,6 +394,83 @@ class MapSelectorHandler implements OnPanelLoad {
 			MapCacheAPI.GetCompletions(mapData.staticData.id, gamemode, style),
 			loading
 		);
+	}
+
+	private updateMapInfo(mapData: MapCacheAPI.MapData) {
+		const panels = this.panels.mapInfo;
+		const gamemode = GameModeAPI.GetMetaGameMode();
+		const mainTrackTier = getTier(mapData.staticData, gamemode);
+		const numStages = getNumStages(mapData.staticData);
+		const numBonuses = getNumBonuses(mapData.staticData);
+		const isLinear = numStages <= 1;
+
+		panels.container.SetDialogVariable('name', mapData.staticData.name);
+
+		panels.container.SetDialogVariableInt('tier', mainTrackTier ?? 0);
+		panels.linearSeparator.visible = isLinear;
+		panels.linearLabel.visible = isLinear;
+		panels.stageCountSeparator.visible = !isLinear;
+		panels.stageCountLabel.visible = !isLinear;
+		if (!isLinear) {
+			panels.container.SetDialogVariableInt('stageCount', numStages);
+		}
+		panels.bonusCountSeparator.visible = numBonuses > 0;
+		panels.bonusCountLabel.visible = numBonuses === 1;
+		panels.bonusesCountLabel.visible = numBonuses > 1;
+		if (numBonuses > 0) {
+			panels.container.SetDialogVariableInt('bonusCount', numBonuses);
+		}
+
+		this.updateRequiredGames(mapData.staticData);
+
+		panels.authors.handler.init(mapData.staticData.credits);
+	}
+
+	private updateRequiredGames(staticData: MapCacheAPI.StaticData) {
+		const requiredGames = this.panels.mapInfo.requiredGames;
+
+		if (!staticData.info?.requiredGames) {
+			requiredGames.forEach(([panel]) => {
+				panel.AddClass('map-info__required-game--hidden');
+			});
+
+			return;
+		}
+
+		const mountedGames = GameInterfaceAPI.GetMountedSteamApps();
+		requiredGames.forEach(([panel, game]) => {
+			const unmounted = !mountedGames.includes(game);
+			panel.SetHasClass('map-info__required-game--hidden', !staticData.info.requiredGames.includes(game));
+			panel.SetHasClass('map-info__required-game--unmounted', unmounted);
+
+			if (unmounted) {
+				panel.SetDialogVariable('game', SteamGamesNames.get(game));
+				panel.SetPanelEvent('onmouseover', () => {
+					// English is "Missing assets for game: "
+					UiToolkitAPI.ShowTextTooltip(
+						panel.id,
+						'<span class="map-info__required-game__tooltip--left">' +
+							$.Localize('#MapSelector_RequiredGames_Tooltip') +
+							'</span><span class="map-info__required-game__tooltip--right">' +
+							SteamGamesNames.get(game) +
+							'</span>'
+					);
+				});
+			} else {
+				panel.ClearPanelEvent('onmouseover');
+			}
+		});
+	}
+
+	openGallery() {
+		if (!this.selectedMapData) return;
+
+		const gallery = UiToolkitAPI.ShowCustomLayoutPopup<Gallery>(
+			'MapSelectorGallery',
+			'file://{resources}/layout/components/gallery.xml'
+		);
+
+		gallery.handler.init(this.panels.cp, this.selectedMapData.staticData);
 	}
 
 	/** Re-render the completion table when the selected map's completions change (fetch or new PB). */

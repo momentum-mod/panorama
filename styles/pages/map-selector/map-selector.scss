@@ -20,7 +20,7 @@ $panel-border: 1px solid rgba(255, 255, 255, 0.075);
 		// TODO: Consider applying max-width for ultrawide
 		// max-width: 820px;
 		height: 100%;
-		margin-right: 8px;
+		margin-right: 16px;
 	}
 
 	&__left {
@@ -41,7 +41,7 @@ $panel-border: 1px solid rgba(255, 255, 255, 0.075);
 	&__right {
 		flow-children: down;
 		width: fill-parent-flow(1);
-		height: fill-parent-flow(1);
+		height: 100%;
 	}
 
 	&__right-top {
@@ -54,50 +54,6 @@ $panel-border: 1px solid rgba(255, 255, 255, 0.075);
 		width: 100%;
 		height: 700px;
 		flow-children: right;
-	}
-
-	&__right-bottom {
-		width: 100%;
-		margin-top: 6px;
-		flow-children: right;
-	}
-
-	&__right-bottom-action {
-		flow-children: none;
-		vertical-align: center;
-		width: 160px;
-
-		.map-download-status {
-			width: 160px;
-		}
-	}
-
-	&__right-bottom-spacer {
-		width: fill-parent-flow(1);
-		height: 100%;
-	}
-
-	&__right-bottom-favorite,
-	&__right-bottom-website {
-		height: 40px;
-		width: 120px;
-
-		&__icon {
-			padding: 0;
-			margin: 0;
-			width: 20px;
-			height: 20px;
-		}
-
-		&__text {
-			font-size: 18px;
-			margin: 0;
-			margin-left: 4px;
-			margin-right: 1px;
-			vertical-align: center;
-			overflow: squish;
-			text-overflow: shrink;
-		}
 	}
 
 	&__track-selector-container {
@@ -502,6 +458,85 @@ $notch-width: 10px;
 	}
 }
 
+.mapselector-info {
+	flow-children: down;
+	vertical-align: top;
+	width: fit-children;
+	margin-top: 0px;
+
+	&__name {
+		@include mixin.font-header();
+		font-weight: bold;
+		font-size: 80px;
+		text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.85);
+
+		&--extra-shadow {
+			text-shadow: 2px 3px 8px rgba(0, 0, 0, 0.7);
+		}
+	}
+
+	&__description {
+		@include mixin.font-header();
+		font-weight: bold;
+		font-size: 32px;
+		text-shadow: 0.5px 1px 2px rgba(0, 0, 0, 1);
+	}
+
+	&__required-game {
+		flow-children: none;
+		margin-left: 4px;
+		margin-right: 4px;
+		tooltip-position: bottom;
+		overflow: noclip;
+
+		$this: &;
+
+		&--hidden {
+			visibility: collapse;
+		}
+
+		&__game-icon {
+			width: 28px;
+			height: 28px;
+			img-shadow: 0 1px 2px black;
+		}
+
+		&__warning {
+			width: 24px;
+			height: 24px;
+			align: right bottom;
+			img-shadow: 1px 1px 1px 2 rgba(0, 0, 0, 0.35);
+			wash-color: #ff2f00;
+			transform: translateX(4px) translateY(6px);
+			visibility: collapse;
+
+			#{$this}--unmounted & {
+				visibility: visible;
+			}
+		}
+
+		&__tooltip {
+			&--left {
+				color: #e5e5e5;
+			}
+
+			&--right {
+				color: white;
+				font-weight: medium;
+			}
+		}
+	}
+	
+	&__authors {
+		margin-left: 1px;
+		margin-top: 8px;
+		
+		& Label {
+			text-shadow: 0.5px 1px 2px rgba(0, 0, 0, 1);
+		}
+	}
+}
+
 .mapselector-leaderboards {
 	$root: &;
 
@@ -533,31 +568,30 @@ $notch-width: 10px;
 
 .mapselector-action-button {
 	flow-children: none;
-	horizontal-align: right;
+	// Being cheeky and making this align to below container in English. Looks fine other languages though.
+	min-width: 125px;
+}
 
-	width: 160px;
+#MapInfoAction.playable {
+	@include mixin.button-gradient($color: 'green');
+}
+
+.mapselector-bigbutton {
 	height: 40px;
-
-	&.playable {
-		@include mixin.button-gradient($color: 'green');
-	}
-
-	&__typecontainer {
-		flow-children: right;
-		height: 100%;
-		horizontal-align: center;
-	}
+	border-radius: 2px;
 
 	&__icon {
-		margin-left: 0;
-		padding: 6px;
+		padding: 0;
+		margin: 0 8px;
+		width: 24px;
+		height: 24px;
 	}
 
 	&__text {
+		font-size: 18px;
+		margin: 0 12px 0 0;
 		vertical-align: center;
-		font-size: 24px;
-		margin-left: 0px;
-		margin-right: 10px;
-		padding-bottom: 1px;
+		overflow: squish;
+		text-overflow: shrink;
 	}
 }

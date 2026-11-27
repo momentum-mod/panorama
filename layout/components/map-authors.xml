@@ -1,0 +1,11 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+
+	<scripts>
+		<include type="module" src="file://{scripts}/components/map-authors.ts" />
+	</scripts>
+
+	<MapAuthors class="map-authors" />
+</root>

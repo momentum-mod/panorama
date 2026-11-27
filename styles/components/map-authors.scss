@@ -1,0 +1,16 @@
+@use '../config' as *;
+@use '../abstract/mixin';
+
+.map-authors {
+	flow-children: right;
+
+	&__author {
+		@include mixin.font-header();
+		font-weight: bold;
+		font-size: 28px;
+
+		&--real {
+			color: $mid-blue;
+		}
+	}
+}

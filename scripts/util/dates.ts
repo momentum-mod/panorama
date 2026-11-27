@@ -35,7 +35,7 @@ let cachedLocale: string;
 let relativeFormat: Intl.RelativeTimeFormat;
 let dateFormat: Intl.DateTimeFormat;
 
-function getLocale(): string {
+export function getLocale(): string {
 	if (!cachedLocale) {
 		const language = $.Language()?.toLowerCase();
 		cachedLocale = SOURCE_LANGUAGE_TO_LOCALE[language] ?? 'en';

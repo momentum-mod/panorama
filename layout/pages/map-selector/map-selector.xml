@@ -7,7 +7,7 @@
 		<include type="module" src="file://{scripts}/pages/map-selector/map-selector.ts" />
 	</scripts>
 
-	<MomentumMapSelect>
+	<MomentumMapSelect acceptsfocus="true">
 		<Panel id="MapSelectorContents" class="mapselector">
 			<Panel id="MapSelectorLeftContainer" class="mapselector__left-container">
 				<Panel id="MapSelectorLeft" class="mapselector__left">
@@ -220,34 +220,64 @@
 
 			<Panel class="mapselector__right">
 				<Panel class="mapselector__right-top">
-					<MapInfo id="MapInfo" />
+					<Panel id="MapInfo" class="mapselector-info" acceptsinput="true">
+						<Panel>
+							<!-- We don't have support for parsing/rendering multiple shadows, this is important enough
+								 that worth having a hack shadow. -->
+							<Label class="mapselector-info__name" text="{s:name}" />
+							<Label class="mapselector-info__name mapselector-info__name--extra-shadow" text="{s:name}" />
+						</Panel>
+						<Panel class="flow-right">
+							<Label class="mapselector-info__description" text="#MapInfo_Tier" />
+							<Label id="MapInfoLinearSeparator" class="mapselector-info__description" text="|" />
+							<Label id="MapInfoLinearLabel" class="mapselector-info__description" text="#MapInfo_Type_Linear" />
+							<Label id="MapInfoStageCountSeparator" class="mapselector-info__description" text="|" />
+							<Label id="MapInfoStageCountLabel" class="mapselector-info__description" text="#MapInfo_StageCount" />
+							<Label id="MapInfoBonusCountSeparator" class="mapselector-info__description" text="|" />
+							<Label id="MapInfoBonusCountLabel" class="mapselector-info__description" text="#MapInfo_BonusCount" />
+							<Label id="MapInfoBonusesCountLabel" class="mapselector-info__description" text="#MapInfo_BonusesCount" />
+							<Panel id="RequiredGames" class="v-align-center flow-right ml-4">
+								<Panel id="CSS" class="mapselector-info__required-game" onmouseout="UiToolkitAPI.HideTextTooltip();">
+									<Image class="mapselector-info__required-game__game-icon" src="file://{images}/game-logos/css.png" />
+									<Image class="mapselector-info__required-game__warning" src="file://{images}/alert.svg" textureheight="48" />
+								</Panel>
+								<Panel id="CSGO" class="mapselector-info__required-game" onmouseout="UiToolkitAPI.HideTextTooltip();">
+									<Image class="mapselector-info__required-game__game-icon" src="file://{images}/game-logos/csgo.png" />
+									<Image class="mapselector-info__required-game__warning" src="file://{images}/alert.svg" textureheight="48" />
+								</Panel>
+								<Panel id="TF2" class="mapselector-info__required-game" onmouseout="UiToolkitAPI.HideTextTooltip();">
+									<Image class="mapselector-info__required-game__game-icon" src="file://{images}/game-logos/tf2.png" />
+									<Image class="mapselector-info__required-game__warning" src="file://{images}/alert.svg" textureheight="48" />
+								</Panel>
+								<Panel id="Portal2" class="mapselector-info__required-game" onmouseout="UiToolkitAPI.HideTextTooltip();">
+									<Image class="mapselector-info__required-game__game-icon" src="file://{images}/game-logos/portal2.png" />
+									<Image class="mapselector-info__required-game__warning" src="file://{images}/alert.svg" textureheight="48" />
+								</Panel>
+							</Panel>
+						</Panel>
+						<MapAuthors id="MapInfoAuthors" class="mapselector-info__authors" />
+					</Panel>
 					<Panel class="flow-right v-align-bottom mb-4">
-						<Panel class="mapselector__right-bottom-action mr-1">
-							<Button id="MapInfoAction" class="button mapselector-action-button" onactivate="MapSelectorHandler.onActionButtonPressed();">
-								<Panel class="mapselector-action-button__typecontainer">
-									<Image class="button__icon mapselector-action-button__icon" src="file://{images}/play-circle.svg" textureheight="40" />
-									<Label class="button__text mapselector-action-button__text" text="#MapSelector_Button_Play" />
+						<Panel class="mapselector-action-button mr-1">
+							<Button id="MapInfoAction" class="button mapselector-bigbutton w-full" onactivate="MapSelectorHandler.onActionButtonPressed();">
+								<Panel class="flow-right h-align-center v-align-center">
+									<Image class="button__icon mapselector-bigbutton__icon" src="file://{images}/play-circle.svg" textureheight="40" />
+									<Label class="button__text mapselector-bigbutton__text" text="#MapSelector_Button_Play" />
 								</Panel>
 							</Button>
-							<MapDownloadStatus id="MapInfoDownloadStatus" class="map-download-status" />
+							<MapDownloadStatus id="MapInfoDownloadStatus" class="mapselector-bigbutton map-download-status w-full" />
 						</Panel>
-						<ToggleButton class="button togglebutton togglebutton--yellow mapselector__right-bottom-favorite mr-1">
-							<Panel class="flow-right v-align-center h-align-center">
-								<Image class="button__icon button__icon--left mapselector__right-bottom-favorite__icon" src="file://{images}/panorama-outline.svg" textureheight="40" />
-								<Label class="button__text button__text--right mapselector__right-bottom-favorite__text" text="#MapSelector_Button_Gallery" />
-							</Panel>
-						</ToggleButton>
-						<Button class="button mapselector__right-bottom-website mr-1" onactivate="MapSelectorHandler.openInSteamOverlay();">
-							<Panel class="flow-right v-align-center h-align-center">
-								<Image class="button__icon mapselector__right-bottom-website__icon" src="file://{images}/globe.svg" textureheight="40" />
-								<Label class="button__text mapselector__right-bottom-website__text" text="#MapSelector_Button_Webpage" />
-							</Panel>
+						<Button class="button togglebutton togglebutton--yellow mapselector-bigbutton mr-1" onactivate="MapSelectorHandler.openGallery();">
+							<Image class="button__icon mapselector-bigbutton__icon" src="file://{images}/panorama-outline.svg" textureheight="40" />
+							<Label class="button__text mapselector-bigbutton__text" text="#MapSelector_Button_Gallery" />
 						</Button>
-						<ToggleButton id="MapInfoFavorite" class="button togglebutton togglebutton--yellow mapselector__right-bottom-favorite">
-							<Panel class="flow-right v-align-center h-align-center">
-								<Image class="button__icon button__icon--left mapselector__right-bottom-favorite__icon" src="file://{images}/star.svg" textureheight="40" />
-								<Label class="button__text button__text--right mapselector__right-bottom-favorite__text" text="#MapSelector_Button_Favorite" />
-							</Panel>
+						<Button class="button mapselector-bigbutton mr-1" onactivate="MapSelectorHandler.openInSteamOverlay();">
+							<Image class="button__icon mapselector-bigbutton__icon" src="file://{images}/globe.svg" textureheight="40" />
+							<Label class="button__text mapselector-bigbutton__text" text="#MapSelector_Button_Webpage" />
+						</Button>
+						<ToggleButton id="MapInfoFavorite" class="button togglebutton togglebutton--yellow mapselector-bigbutton">
+							<Image class="button__icon mapselector-bigbutton__icon" src="file://{images}/star.svg" textureheight="40" />
+							<Label class="button__text mapselector-bigbutton__text" text="#MapSelector_Button_Favorite" />
 						</ToggleButton>
 					</Panel>
 					<!-- Overlaid top-right of the header, above the leaderboard -->
