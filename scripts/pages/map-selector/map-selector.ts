@@ -126,7 +126,6 @@ class MapSelectorHandler implements OnPanelLoad {
 		// construction, before its filter panels are bound. Nothing to sync anyway - C++ falls back
 		// to the meta mode's default style, which is exactly what setGamemode just selected.
 		this.components.styleSelector.handler.setGamemode(GameModeAPI.GetMetaGameMode());
-		this.components.mapInfo.handler.setBlurPanel(this.panels.blurPanel);
 		this.components.mapInfo.handler.setMapSelector(this.panels.cp);
 	}
 
@@ -137,8 +136,8 @@ class MapSelectorHandler implements OnPanelLoad {
 	 * layout, so a 16:9 width would otherwise crowd out the leaderboard at 16:10 and 4:3.
 	 */
 	private updateAspectScaledWidths() {
-		this.panels.leftContainer.style.width = `${scaleWidthToAspectRatio(820)}px`;
-		this.panels.trackSelectorColumn.style.width = `${scaleWidthToAspectRatio(429)}px`;
+		this.panels.leftContainer.style.width = `${scaleWidthToAspectRatio(760)}px`;
+		this.panels.trackSelectorColumn.style.width = `${scaleWidthToAspectRatio(470)}px`;
 	}
 
 	private findBackgroundBlurPanel(): BaseBlurTarget | null {

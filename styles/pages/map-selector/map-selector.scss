@@ -40,18 +40,19 @@ $panel-border: 1px solid rgba(255, 255, 255, 0.075);
 
 	&__right {
 		flow-children: down;
-		width: 55%;
+		width: fill-parent-flow(1);
 		height: fill-parent-flow(1);
 	}
 
 	&__right-top {
+		flow-children: none;
 		width: 100%;
-		height: 14%;
+		height: fill-parent-flow(1);
 	}
 
 	&__right-center {
 		width: 100%;
-		height: 753px;
+		height: 700px;
 		flow-children: right;
 	}
 
@@ -64,12 +65,10 @@ $panel-border: 1px solid rgba(255, 255, 255, 0.075);
 	&__right-bottom-action {
 		flow-children: none;
 		vertical-align: center;
-		width: 200px;
-		height: 36px;
+		width: 160px;
 
 		.map-download-status {
-			width: 200px;
-			height: 36px;
+			width: 160px;
 		}
 	}
 
@@ -78,30 +77,9 @@ $panel-border: 1px solid rgba(255, 255, 255, 0.075);
 		height: 100%;
 	}
 
-	&__right-bottom-favorite {
-		height: 36px;
-		width: 120px;
-
-		&__icon {
-			padding: 0;
-			margin: 0;
-			width: 20px;
-			height: 20px;
-		}
-
-		&__text {
-			font-size: 18px;
-			margin: 0;
-			margin-left: 4px;
-			margin-right: 1px;
-			vertical-align: center;
-			overflow: squish;
-			text-overflow: shrink;
-		}
-	}
-
+	&__right-bottom-favorite,
 	&__right-bottom-website {
-		height: 36px;
+		height: 40px;
 		width: 120px;
 
 		&__icon {
@@ -121,11 +99,12 @@ $panel-border: 1px solid rgba(255, 255, 255, 0.075);
 			text-overflow: shrink;
 		}
 	}
+
 	&__track-selector-container {
 		// Use fixed width instead of percentage. Percentage scaling at certain resolutions causes the
 		// right border to clip.
-		// Overridden in js, scaled by aspect ratio like __left-container; 429 is the 16:9 value.
-		width: 429px;
+		// Overridden in js, scaled by aspect ratio like __left-container; 470 is the 16:9 value.
+		width: 470px;
 		height: 100%;
 		margin-right: 8px;
 	}
@@ -148,7 +127,7 @@ $panel-border: 1px solid rgba(255, 255, 255, 0.075);
 	&__maps-topsection {
 		width: 100%;
 		flow-children: down;
-		padding: 16px 16px 0 16px;
+		padding: 8px 8px 0 8px;
 	}
 
 	&__maps-bottomsection {
@@ -201,7 +180,7 @@ $panel-border: 1px solid rgba(255, 255, 255, 0.075);
 		// Important note: always ensure a DelayLoadList has a non-zero height, if having 0 items results in 0 height,
 		// it'll never repaint itself when items are added.
 		height: 100%;
-		padding-right: 16px;
+		padding-right: 12px;
 		width: 100%;
 		overflow: squish scroll;
 
@@ -556,10 +535,8 @@ $notch-width: 10px;
 	flow-children: none;
 	horizontal-align: right;
 
-	width: 200px;
-	height: 36px;
-
-	@include mixin.button-gradient($color: 'grey');
+	width: 160px;
+	height: 40px;
 
 	&.playable {
 		@include mixin.button-gradient($color: 'green');

@@ -13,26 +13,26 @@
 				<Panel id="MapSelectorLeft" class="mapselector__left">
 					<Panel class="mapselector__left-wrapper">
 
-<!--						 Disabling top tabs until we do leaderboards, may not even keep original styling anyway.-->
-<!--						<Panel class="mapselector-category-tabs">-->
-<!--							<RadioButton id="CategoryListMaps" class="mapselector-category-tabs__tab" group="CategoryListNavBar" selected="true" onactivate='$("#CategoryContents").SetHasClass("mapselector__category-contents&#45;&#45;playlists", false)'>-->
-<!--								<Panel class="flow-right h-align-center">-->
-<!--									<Image class="mapselector-category-tabs__image" src="file://{images}/panorama-variant.svg" textureheight="32" style="padding: 1px;" />-->
-<!--									<Label class="text-h mapselector-category-tabs__text" text="#MapSelector_Maps" />-->
-<!--								</Panel>-->
-<!--							</RadioButton>-->
-<!--							<RadioButton id="CategoryListPlaylists" class="mapselector-category-tabs__tab" group="CategoryListNavBar" onactivate='$("#CategoryContents").SetHasClass("mapselector__category-contents&#45;&#45;playlists", true)'>-->
-<!--								<Panel class="flow-right h-align-center">-->
-<!--									<Image class="mapselector-category-tabs__image" src="file://{images}/playlist-play.svg" textureheight="32" />-->
-<!--									<Label class="text-h mapselector-category-tabs__text" text="#MapSelector_Playlists" />-->
-<!--								</Panel>-->
-<!--							</RadioButton>-->
-<!--						</Panel>-->
+						<!--						 Disabling top tabs until we do leaderboards, may not even keep original styling anyway.-->
+						<!--						<Panel class="mapselector-category-tabs">-->
+						<!--							<RadioButton id="CategoryListMaps" class="mapselector-category-tabs__tab" group="CategoryListNavBar" selected="true" onactivate='$("#CategoryContents").SetHasClass("mapselector__category-contents&#45;&#45;playlists", false)'>-->
+						<!--								<Panel class="flow-right h-align-center">-->
+						<!--									<Image class="mapselector-category-tabs__image" src="file://{images}/panorama-variant.svg" textureheight="32" style="padding: 1px;" />-->
+						<!--									<Label class="text-h mapselector-category-tabs__text" text="#MapSelector_Maps" />-->
+						<!--								</Panel>-->
+						<!--							</RadioButton>-->
+						<!--							<RadioButton id="CategoryListPlaylists" class="mapselector-category-tabs__tab" group="CategoryListNavBar" onactivate='$("#CategoryContents").SetHasClass("mapselector__category-contents&#45;&#45;playlists", true)'>-->
+						<!--								<Panel class="flow-right h-align-center">-->
+						<!--									<Image class="mapselector-category-tabs__image" src="file://{images}/playlist-play.svg" textureheight="32" />-->
+						<!--									<Label class="text-h mapselector-category-tabs__text" text="#MapSelector_Playlists" />-->
+						<!--								</Panel>-->
+						<!--							</RadioButton>-->
+						<!--						</Panel>-->
 
 						<Panel id="CategoryContents" class="mapselector__category-contents">
 							<Panel id="MapSelector" class="mapselector__maps">
-								<Panel class="mapselector__maps-topsection">
-									<Panel class="mapselector-gamemodes">
+								<Panel class="mapselector__maps-topsection" onactivate="$('#KILL_MEEEEEEEEEE').ToggleClass('hide');">
+									<Panel id="KILL_MEEEEEEEEEE" class="mapselector-gamemodes">
 										<RadioButton id="SurfFilterButton" class="button radiobutton radiobutton--blue mapselector-gamemodes__gamemode-button" selected="true">
 											<Label class="button__text mapselector-gamemodes__text" text="#Gamemode_Surf" />
 										</RadioButton>
@@ -76,7 +76,7 @@
 									<Panel id="MapSelectorFeatured">
 										<Button id="MapSelectorFeaturedToggle" onactivate="$('#MapSelectorFeatured').ToggleClass('collapsed')">
 											<Label class="mapselector-featuredtoggle__label" text="#MapSelector_FeaturedMapLobbies" />
-											<Panel class="mapselector-featuredtoggle__expandicon"></Panel>
+											<Panel class="mapselector-featuredtoggle__expandicon" />
 											<Panel class="mapselector-featuredtoggle__totalplayers">
 												<Image class="mapselector-featuredtoggle__totalplayers-icon" src="file://{images}/profile.svg" textureheight="40" />
 												<Label id="MapSelectorFeaturedTotalPlayers" class="mapselector-featuredtoggle__totalplayers-playercount" text="0" />
@@ -123,7 +123,7 @@
 												<Image class="search__clearicon" src="file://{images}/close.svg" textureheight="32" />
 											</Button>
 										</Panel>
-										<TooltipPanel class="mr-2" tooltip="#MapSelector_Updates_Check">
+										<TooltipPanel class="mr-1" tooltip="#MapSelector_Updates_Check">
 											<Button class="button" onactivate="MapSelectorHandler.checkForUpdates()">
 												<Image id="RefreshIcon" class="button__icon" src="file://{images}/refresh.svg" textureheight="32" />
 											</Button>
@@ -165,17 +165,17 @@
 											</Panel>
 											<Panel class="flow-right h-align-right v-align-bottom">
 												<TooltipPanel tooltip="#MapSelector_Filters_ByCompleted">
-													<NStateButton id="MapCompletedFilterButton" class="button nstatebutton mapselector-filters__nstatebutton mr-2">
+													<NStateButton id="MapCompletedFilterButton" class="button nstatebutton mapselector-filters__nstatebutton mr-1">
 														<Image class="button__icon" src="file://{images}/flag.svg" textureheight="32" />
 													</NStateButton>
 												</TooltipPanel>
 												<TooltipPanel tooltip="#MapSelector_Filters_ByFavorited">
-													<NStateButton id="MapFavoritedFilterButton" class="button nstatebutton mapselector-filters__nstatebutton mr-2">
+													<NStateButton id="MapFavoritedFilterButton" class="button nstatebutton mapselector-filters__nstatebutton mr-1">
 														<Image class="button__icon" src="file://{images}/star.svg" textureheight="32" />
 													</NStateButton>
 												</TooltipPanel>
 												<TooltipPanel tooltip="#MapSelector_Filters_ByDownloaded">
-													<NStateButton id="MapDownloadedFilterButton" class="button nstatebutton mapselector-filters__nstatebutton mr-2">
+													<NStateButton id="MapDownloadedFilterButton" class="button nstatebutton mapselector-filters__nstatebutton mr-1">
 														<Image class="button__icon" src="file://{images}/download.svg" textureheight="32" />
 													</NStateButton>
 												</TooltipPanel>
@@ -197,7 +197,7 @@
 								</Panel>
 
 								<Panel class="mapselector__maps-bottomsection h-fill">
-									<DelayLoadList id="MapListContainer" class="mapselector__list" itemheight="54px" itemwidth="100%" spacersize="3px" spacerperiod="1">
+									<DelayLoadList id="MapListContainer" class="mapselector__list" itemheight="48px" itemwidth="100%" spacersize="2px" spacerperiod="1">
 										<!-- Populated via MapEntry snippets in code -->
 									</DelayLoadList>
 									<Panel id="MapListEmptyContainer" class="mapselector__emptywarning mapselector__emptywarning--hidden">
@@ -219,43 +219,48 @@
 			</Panel>
 
 			<Panel class="mapselector__right">
-                <Panel class="mapselector__right-top">
-                    <MapInfo id="MapInfo" />
-                    <!-- Overlaid top-right of the header, above the leaderboard -->
-                    <StyleSelector id="StyleSelector" class="mapselector__style-selector" />
-                </Panel>
-                <Panel class="mapselector__right-center">
-                    <Panel id="MapSelectorTrackSelectorColumn" class="mapselector__track-selector-container">
-                        <TrackSelector id="TrackSelector" />
-                    </Panel>
-                    <Panel class="mapselector__leaderboards-container">
-                        <Leaderboards id="Leaderboards" class="mapselector-leaderboards__list leaderboards--in-map-selector"/>
-                    </Panel>
-                </Panel>
-                <Panel class="mapselector__right-bottom">
-                    <Panel class="mapselector__right-bottom-spacer" />
-                    <Button id="MapInfoWebsiteButton" class="button mapselector__right-bottom-website mr-1" onactivate="MapSelectorHandler.openInSteamOverlay();">
-                        <Panel class="flow-right v-align-center h-align-center">
-                            <Image class="button__icon mapselector__right-bottom-website__icon" src="file://{images}/globe.svg" textureheight="40" />
-                            <Label class="button__text mapselector__right-bottom-website__text" text="#MapSelector_Button_Webpage" />
-                        </Panel>
-                    </Button>
-                    <ToggleButton id="MapInfoFavorite" class="button togglebutton togglebutton--yellow mapselector__right-bottom-favorite mr-1">
-                        <Panel class="flow-right v-align-center h-align-center">
-                            <Image class="button__icon button__icon--left mapselector__right-bottom-favorite__icon" src="file://{images}/star.svg" textureheight="40" />
-                            <Label class="button__text button__text--right mapselector__right-bottom-favorite__text" text="#MapSelector_Button_Favorite" />
-                        </Panel>
-                    </ToggleButton>
-                    <Panel class="mapselector__right-bottom-action">
-                        <Button id="MapInfoAction" class="button mapselector-action-button" onactivate="MapSelectorHandler.onActionButtonPressed();">
-                            <Panel class="mapselector-action-button__typecontainer">
-                                <Image class="button__icon mapselector-action-button__icon" src="file://{images}/play-circle.svg" textureheight="40" />
-                                <Label class="button__text mapselector-action-button__text" text="#MapSelector_Button_Play" />
-                            </Panel>
-                        </Button>
-                        <MapDownloadStatus id="MapInfoDownloadStatus" class="map-download-status" />
-                    </Panel>
-                </Panel>
+				<Panel class="mapselector__right-top">
+					<MapInfo id="MapInfo" />
+					<Panel class="flow-right v-align-bottom mb-4">
+						<Panel class="mapselector__right-bottom-action mr-1">
+							<Button id="MapInfoAction" class="button mapselector-action-button" onactivate="MapSelectorHandler.onActionButtonPressed();">
+								<Panel class="mapselector-action-button__typecontainer">
+									<Image class="button__icon mapselector-action-button__icon" src="file://{images}/play-circle.svg" textureheight="40" />
+									<Label class="button__text mapselector-action-button__text" text="#MapSelector_Button_Play" />
+								</Panel>
+							</Button>
+							<MapDownloadStatus id="MapInfoDownloadStatus" class="map-download-status" />
+						</Panel>
+						<ToggleButton class="button togglebutton togglebutton--yellow mapselector__right-bottom-favorite mr-1">
+							<Panel class="flow-right v-align-center h-align-center">
+								<Image class="button__icon button__icon--left mapselector__right-bottom-favorite__icon" src="file://{images}/panorama-outline.svg" textureheight="40" />
+								<Label class="button__text button__text--right mapselector__right-bottom-favorite__text" text="#MapSelector_Button_Gallery" />
+							</Panel>
+						</ToggleButton>
+						<Button class="button mapselector__right-bottom-website mr-1" onactivate="MapSelectorHandler.openInSteamOverlay();">
+							<Panel class="flow-right v-align-center h-align-center">
+								<Image class="button__icon mapselector__right-bottom-website__icon" src="file://{images}/globe.svg" textureheight="40" />
+								<Label class="button__text mapselector__right-bottom-website__text" text="#MapSelector_Button_Webpage" />
+							</Panel>
+						</Button>
+						<ToggleButton id="MapInfoFavorite" class="button togglebutton togglebutton--yellow mapselector__right-bottom-favorite">
+							<Panel class="flow-right v-align-center h-align-center">
+								<Image class="button__icon button__icon--left mapselector__right-bottom-favorite__icon" src="file://{images}/star.svg" textureheight="40" />
+								<Label class="button__text button__text--right mapselector__right-bottom-favorite__text" text="#MapSelector_Button_Favorite" />
+							</Panel>
+						</ToggleButton>
+					</Panel>
+					<!-- Overlaid top-right of the header, above the leaderboard -->
+					<StyleSelector id="StyleSelector" class="mapselector__style-selector" />
+				</Panel>
+				<Panel class="mapselector__right-center">
+					<Panel id="MapSelectorTrackSelectorColumn" class="mapselector__track-selector-container">
+						<TrackSelector id="TrackSelector" />
+					</Panel>
+					<Panel class="mapselector__leaderboards-container">
+						<Leaderboards id="Leaderboards" class="mapselector-leaderboards__list leaderboards--in-map-selector" />
+					</Panel>
+				</Panel>
 			</Panel>
 		</Panel>
 	</MomentumMapSelect>

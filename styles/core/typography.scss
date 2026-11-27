@@ -36,12 +36,6 @@
 	}
 }
 
-@each $name, $strength in $font-shadows {
-	.text-shadow-#{$name} {
-		text-shadow: $strength;
-	}
-}
-
 .text-italic {
 	font-style: italic;
 }

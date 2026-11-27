@@ -234,17 +234,6 @@ $gradient-selected-hover-transform:
 // FONTS
 // ================#
 
-$font-shadows: (
-	'black': 2px 3px 8px 2 rgba(0, 0, 0, 1),
-	'bold': 1px 3px 8px 2 rgba(0, 0, 0, 0.175),
-	'medium': 0px 1px 6px 1 rgba(0, 0, 0, 1),
-	'regular': 0px 1px 1.5px 1 rgba(0, 0, 0, 1),
-	'light': 0px 1px 1.5px 1 rgba(0, 0, 0, 0.45),
-	'thin': 0px 1px 2px rgba(0, 0, 0, 0.275),
-	'outline': 0px 1px 2px 2 rgba(0, 0, 0, 1),
-	'none': 0 0 0 0 rgba(0, 0, 0, 0)
-) !default;
-
 $font-default-color: $white !default;
 $font-disabled-color: color.scale($font-default-color, $lightness: -20%) !default;
 $font-default-size: 16px !default;
@@ -257,7 +246,7 @@ $font-secondary:
 $font-monospace: 'Roboto Mono' !default;
 
 $font-header: $font-secondary !default;
-$font-header-shadow: map.get($font-shadows, 'regular');
+$font-header-shadow: 0px 1px 1.5px 1 rgba(0, 0, 0, 1) !default;
 $font-header-spacing: 1px !default;
 $font-header-sizes: (
 	'h1': 64px,
@@ -333,7 +322,7 @@ $spacers: (4px, 6px, 8px, 16px, 32px) !default;
 // BUTTON
 // ================
 
-$button-background-base: $light-700 !default;
+$button-background-base: rgb(141 141 141) !default;
 $button-background: gradient-vertical(
 	$button-background-base,
 	color.scale($button-background-base, $lightness: -15%)
@@ -355,9 +344,9 @@ $button-text-color: $font-default-color !default;
 $button-text-disabled: $font-disabled-color !default;
 $button-text-hover: $button-text-color !default;
 
-$button-shadow: fill rgba(0, 0, 0, 0.35) 0px 1px 1px 0px !default;
-$button-radius: 2px !default;
-$button-border: 0px solid rgba(255, 255, 255, 0.125) !default;
+$button-shadow: 0px 1px 2px rgba(0, 0, 0, 0.5) !default;
+$button-radius: 1px !default;
+$button-border: 1px solid rgba(255, 255, 255, 0.15) !default;
 
 $button-height: 34px !default;
 $button-icon-padding: 6px !default;
@@ -366,8 +355,8 @@ $button-icon-with-text-side-margin: 4px !default;
 $button-icon-text-gap: 0px !default;
 
 $button-font-size: 20px !default;
-$button-text-shadow: 0 1px 2px 2 rgba(0, 0, 0, 0.175) !default;
-$button-icon-shadow: 0 1px 2px 1 rgba(0, 0, 0, 1) !default;
+$button-text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.6) !default;
+$button-icon-shadow: 0px 1px 1px rgba(0, 0, 0, 0.8) !default;
 
 // ================
 // DROPDOWN
@@ -401,7 +390,7 @@ $dropdown-button-icon-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.15) !default;
 $dropdown-button-icon-icon-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.275) !default;
 
 $dropdown-button-shadow: $button-shadow !default;
-$dropdown-button-radius: 2px !default;
+$dropdown-button-radius: $button-radius !default;
 $dropdown-button-border: $button-border !default;
 
 $dropdown-button-use-header-font: true !default;

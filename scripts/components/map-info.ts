@@ -8,14 +8,13 @@ import * as Leaderboards from 'common/leaderboard';
 export class MapInfoHandler {
 	readonly panels = {
 		cp: $.GetContextPanel<MapInfo>(),
-		container: $<Panel>('#MapInfoContainer'),
-		linearSeparator: $<Label>('#HudTabMenuLinearSeparator'),
-		linearLabel: $<Label>('#HudTabMenuLinearLabel'),
-		stageCountSeparator: $<Label>('#HudTabMenuStageCountSeparator'),
-		stageCountLabel: $<Label>('#HudTabMenuStageCountLabel'),
-		bonusCountSeparator: $<Label>('#HudTabMenuBonusCountSeparator'),
-		bonusCountLabel: $<Label>('#HudTabMenuBonusCountLabel'),
-		bonusesCountLabel: $<Label>('#HudTabMenuBonusesCountLabel'),
+		linearSeparator: $<Label>('#MapInfoLinearSeparator'),
+		linearLabel: $<Label>('#MapInfoLinearLabel'),
+		stageCountSeparator: $<Label>('#MapInfoStageCountSeparator'),
+		stageCountLabel: $<Label>('#MapInfoStageCountLabel'),
+		bonusCountSeparator: $<Label>('#MapInfoBonusCountSeparator'),
+		bonusCountLabel: $<Label>('#MapInfoBonusCountLabel'),
+		bonusesCountLabel: $<Label>('#MapInfoBonusesCountLabel'),
 		listTypes: {
 			ranked: $<Button>('#MapListRanked'),
 			unranked: $<Button>('#MapListUnranked'),
@@ -32,20 +31,6 @@ export class MapInfoHandler {
 
 	blurPanel: HudBlurTarget | null = null;
 	mapSelector: MomentumMapSelector | null = null;
-
-	setBlurPanel(panel: HudBlurTarget) {
-		this.blurPanel = panel;
-
-		this.panels.container.SetPanelEvent('onmouseover', () => {
-			this.panels.container.style.backgroundColor = 'rgba(70, 70, 70, 0.204)';
-			this.blurPanel.AddBlurPanel(this.panels.container);
-		});
-
-		this.panels.container.SetPanelEvent('onmouseout', () => {
-			this.panels.container.style.backgroundColor = 'rgba(0, 0, 0, 0)';
-			this.blurPanel.RemoveBlurPanel(this.panels.container);
-		});
-	}
 
 	setMapSelector(panel: MomentumMapSelector) {
 		this.mapSelector = panel;
@@ -77,7 +62,7 @@ export class MapInfoHandler {
 
 		this.updateRequiredGames(mapData.staticData);
 
-		this.panels.container.SetPanelEvent('onactivate', () => {
+		this.panels.cp.SetPanelEvent('onactivate', () => {
 			this.openGallery(mapData);
 		});
 	}
@@ -85,7 +70,7 @@ export class MapInfoHandler {
 	private updateRequiredGames(staticData: MapCacheAPI.StaticData) {
 		if (!staticData.info?.requiredGames) {
 			this.requiredGames.forEach(([panel]) => {
-				panel.AddClass('map-info-container__required-game--hidden');
+				panel.AddClass('map-info__required-game--hidden');
 			});
 
 			return;
@@ -95,10 +80,10 @@ export class MapInfoHandler {
 		this.requiredGames.forEach(([panel, game]) => {
 			const unmounted = !mountedGames.includes(game);
 			panel.SetHasClass(
-				'map-info-container__required-game--hidden',
+				'map-info__required-game--hidden',
 				!staticData.info.requiredGames.includes(game)
 			);
-			panel.SetHasClass('map-info-container__required-game--unmounted', unmounted);
+			panel.SetHasClass('map-info__required-game--unmounted', unmounted);
 
 			if (unmounted) {
 				panel.SetDialogVariable('game', SteamGamesNames.get(game));
@@ -106,9 +91,9 @@ export class MapInfoHandler {
 					// English is "Missing assets for game: "
 					UiToolkitAPI.ShowTextTooltip(
 						panel.id,
-						'<span class="map-info-container__required-game__tooltip--left">' +
+						'<span class="map-info__required-game__tooltip--left">' +
 							$.Localize('#MapSelector_RequiredGames_Tooltip') +
-							'</span><span class="map-info-container__required-game__tooltip--right">' +
+							'</span><span class="map-info__required-game__tooltip--right">' +
 							SteamGamesNames.get(game) +
 							'</span>'
 					);

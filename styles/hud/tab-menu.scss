@@ -41,7 +41,9 @@
 	$root: &;
 
 	horizontal-align: center;
-	vertical-align: center;
+	// TODO: Yucky!
+	margin-top: 160px;
+	vertical-align: top;
 	flow-children: right;
 	padding: 0 39px; // Padding needs to be an odd number because panorama refuses to display borders correctly
 
@@ -69,7 +71,7 @@
 
 	&__right {
 		width: 550px;
-		height: 813px;
+		height: fit-children;
 		flow-children: down;
 
 		&__top {
@@ -77,10 +79,8 @@
 			height: 50px;
 		}
 
-		// Fill the space left below the style selector rather than the default 100%, which would
-		// overflow the column
 		Leaderboards {
-			height: fill-parent-flow(1);
+			height: fit-children;
 		}
 	}
 
