@@ -38,4 +38,5 @@ export const IncompatibleGamemodes: ReadonlyMap<Gamemode, ReadonlySet<Gamemode>>
   [G.DEFRAG_CPM,  new Set<Gamemode>()],
   [G.DEFRAG_VQ3,  new Set<Gamemode>()],
   [G.DEFRAG_VTG,  new Set<Gamemode>()],
+  [G.QUAD,        new Set<Gamemode>()],
 ]) satisfies CompleteMap<Gamemode>;

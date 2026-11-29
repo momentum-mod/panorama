@@ -19,7 +19,8 @@ export const GamemodeStyles: ReadonlyMap<Gamemode, ReadonlySet<Style>> = new Map
   [G.CONC,        new Set([S.NORMAL])],
   [G.DEFRAG_CPM,  new Set([S.NORMAL])],
   [G.DEFRAG_VQ3,  new Set([S.NORMAL])],
-  [G.DEFRAG_VTG,  new Set([S.NORMAL])]
+  [G.DEFRAG_VTG,  new Set([S.NORMAL])],
+  [G.QUAD,        new Set([S.NORMAL])]
 ]) satisfies CompleteMap<Gamemode>;
 
 export const GamemodeDefaultUIStyle: ReadonlyMap<Gamemode, Style> = new Map([
@@ -35,5 +36,6 @@ export const GamemodeDefaultUIStyle: ReadonlyMap<Gamemode, Style> = new Map([
 	[G.CONC, S.NORMAL],
 	[G.DEFRAG_CPM, S.NORMAL],
 	[G.DEFRAG_VQ3, S.NORMAL],
-	[G.DEFRAG_VTG, S.NORMAL]
+	[G.DEFRAG_VTG, S.NORMAL],
+	[G.QUAD, S.NORMAL]
 ]) satisfies CompleteMap<Gamemode>;

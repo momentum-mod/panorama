@@ -27,6 +27,7 @@ export const TickIntervals: ReadonlyMap<Gamemode, float> = new Map([
   [Gamemode.DEFRAG_CPM,     Math.fround(0.008)],
   [Gamemode.DEFRAG_VQ3,     Math.fround(0.008)],
   [Gamemode.DEFRAG_VTG,     Math.fround(0.008)],
+  [Gamemode.QUAD,           Math.fround(0.01)],
   [Gamemode.RJ,             Math.fround(0.015)],
   [Gamemode.SJ,             Math.fround(0.015)],
   [Gamemode.SURF,           Math.fround(0.015)]
