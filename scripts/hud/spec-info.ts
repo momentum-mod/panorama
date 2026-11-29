@@ -41,7 +41,8 @@ class HudSpecInfoHandler implements OnPanelLoad {
 	constructor() {
 		$.RegisterForUnhandledEvent('ObserverTargetChanged', () => this.onSpectatorChanged());
 		$.RegisterForUnhandledEvent('MomentumSpectatorUpdate', () => this.onSpectatorChanged());
-		$.RegisterForUnhandledEvent('LevelInitPostEntity', () => this.onSpectatorChanged());
+		$.RegisterForUnhandledEvent('LevelInitPostEntity', () => this.clearSpectators());
+		$.RegisterForUnhandledEvent('SteamLobby_Exit', () => this.clearSpectators());
 
 		$.RegisterForUnhandledEvent('HudCustomizer_Opened', () => {
 			this.dummySpectatorsEnabled = true;
@@ -156,6 +157,14 @@ class HudSpecInfoHandler implements OnPanelLoad {
 	onPanelLoad() {
 		this.panels.cp.SetDialogVariableInt('numspec', 0);
 		this.panels.container.visible = false;
+	}
+
+	clearSpectators() {
+		if (this.dummySpectatorsEnabled) return;
+
+		this.panels.cp.SetDialogVariableInt('numspec', 0);
+		this.panels.container.visible = false;
+		this.panels.namesContainer.RemoveAndDeleteChildren();
 	}
 
 	onSpectatorChanged() {
