@@ -122,7 +122,9 @@ export const GamemodeTags = {
 		MapTag.Funkyboost,
 		MapTag.Gauntlet,
 		MapTag.Flight
-	]
+	],
+	// TODO: Quad-specific tags
+	[GamemodeCategory.QUAD]: []
 } satisfies Record<GamemodeCategory, number[]>;
 
 // We could add support for individual subcategories (Gamemodes), but don't

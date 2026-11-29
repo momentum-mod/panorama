@@ -10,7 +10,8 @@ export const GamemodeCategories: ReadonlyMap<GamemodeCategory, Gamemode[]> = new
   [GamemodeCategory.AHOP,     [Gamemode.AHOP]],
   [GamemodeCategory.CONC,     [Gamemode.CONC]],
   [GamemodeCategory.DEFRAG,   [Gamemode.DEFRAG_CPM, Gamemode.DEFRAG_VQ3, Gamemode.DEFRAG_VTG]],
-  [GamemodeCategory.CLIMB,    [Gamemode.CLIMB_KZT, Gamemode.CLIMB_MOM, Gamemode.CLIMB_16]]
+  [GamemodeCategory.CLIMB,    [Gamemode.CLIMB_KZT, Gamemode.CLIMB_MOM, Gamemode.CLIMB_16]],
+  [GamemodeCategory.QUAD,     [Gamemode.QUAD]]
 ]) satisfies CompleteMap<GamemodeCategory>;
 
 // See mom_system_gamemode.h for CPP version of similar properties
@@ -151,6 +152,17 @@ export const GamemodeInfo: ReadonlyMap<Gamemode, GamemodeInfoProperties> = new M
 			id: 'df_vtg',
 			prefix: 'df',
 			icon: 'defrag'
+		}
+	],
+	[
+		Gamemode.QUAD,
+		{
+			category: GamemodeCategory.QUAD,
+			name: 'Quad Rocket',
+			id: 'quad',
+			prefix: 'quad',
+			// TODO: Add a dedicated images/gamemodes/quad.svg
+			icon: 'rj'
 		}
 	]
 ]) satisfies CompleteMap<Gamemode>;

@@ -16,7 +16,8 @@ export enum Gamemode {
 	CONC = 10,
 	DEFRAG_CPM = 11,
 	DEFRAG_VQ3 = 12,
-	DEFRAG_VTG = 13
+	DEFRAG_VTG = 13,
+	QUAD = 14
 }
 
 /**
@@ -29,8 +30,8 @@ export enum GamemodeCategory {
 	RJ = 4,
 	SJ = 5,
 	AHOP = 6,
-	CONC = 7,
-	DEFRAG = 8
+	TFC = 7,
+	DEFRAG = 8,
 }
 
 // prettier-ignore
@@ -41,8 +42,8 @@ export const GamemodeCategoryToGamemode: ReadonlyMap<GamemodeCategory, Gamemode[
   [GamemodeCategory.RJ,       [Gamemode.RJ]],
   [GamemodeCategory.SJ,       [Gamemode.SJ]],
   [GamemodeCategory.AHOP,     [Gamemode.AHOP]],
-  [GamemodeCategory.CONC,     [Gamemode.CONC]],
-  [GamemodeCategory.DEFRAG,   [Gamemode.DEFRAG_CPM, Gamemode.DEFRAG_VQ3, Gamemode.DEFRAG_VTG]]
+  [GamemodeCategory.TFC,     [Gamemode.CONC, Gamemode.QUAD]],
+  [GamemodeCategory.DEFRAG,   [Gamemode.DEFRAG_CPM, Gamemode.DEFRAG_VQ3, Gamemode.DEFRAG_VTG]],
 ]) satisfies CompleteMap<GamemodeCategory>;
 
 // prettier-ignore
@@ -56,8 +57,9 @@ export const GamemodeToGamemodeCategory = new Map([
   [Gamemode.RJ,             GamemodeCategory.RJ],
   [Gamemode.SJ,             GamemodeCategory.SJ],
   [Gamemode.AHOP,           GamemodeCategory.AHOP],
-  [Gamemode.CONC,           GamemodeCategory.CONC],
+  [Gamemode.CONC,           GamemodeCategory.TFC],
   [Gamemode.DEFRAG_CPM,     GamemodeCategory.DEFRAG],
   [Gamemode.DEFRAG_VQ3,     GamemodeCategory.DEFRAG],
-  [Gamemode.DEFRAG_VTG,     GamemodeCategory.DEFRAG]
+  [Gamemode.DEFRAG_VTG,     GamemodeCategory.DEFRAG],
+  [Gamemode.QUAD,           GamemodeCategory.TFC]
 ]) satisfies CompleteMap<Gamemode>;
