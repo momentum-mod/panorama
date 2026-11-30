@@ -31,6 +31,7 @@ declare interface PanelTagNameMap {
 	MomHudKeypress: MomHudKeypress;
 	MomHudAhopSprint: MomHudAhopSprint;
 	MomHudCustomComponent: MomHudCustomComponent;
+	MomHudQuadReload: MomHudQuadReload;
 	EndOfRun: EndOfRun;
 	ToastContainer: ToastContainer;
 	ToastGeneric: ToastGeneric;
@@ -140,3 +141,6 @@ UiToolkitAPI.RegisterHUDPanel2d('MomHudAhopSprint', 'file://{resources}/layout/h
 // Hosts a custom HUD component's layout (layout/hud/custom/<id>.xml), loaded into it by the HUD customizer.
 declare interface MomHudCustomComponent extends AbstractHudPanel<'MomHudCustomComponent'> {}
 UiToolkitAPI.RegisterHUDPanel2d('MomHudCustomComponent', 'file://{resources}/layout/hud/custom-component.xml');
+
+declare interface MomHudQuadReload extends AbstractHudPanel<'MomHudQuadReload'> {}
+UiToolkitAPI.RegisterHUDPanel2d('MomHudQuadReload', 'file://{resources}/layout/hud/quad-reload.xml');

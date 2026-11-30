@@ -1,0 +1,21 @@
+@use '../config' as *;
+
+.quadreload {
+	width: 100%;
+	height: 18px;
+	margin: 6px 0px 6px 0;
+	border-radius: 9px;
+}
+
+.quadreload__meter {
+	width: 100%;
+	height: 18px;
+	border-radius: 9px;
+	border-style: solid;
+	border-width: 0px;
+	font-size: 16px;
+}
+
+.quadreload__meter .ProgressBarLeft {
+	border-radius: 9px;
+}

@@ -57,6 +57,7 @@
         <MomHudPowerupTimer id="PowerupTimer"/>
         <MomHudAhopSprint id="AhopSprint"/>
         <MomHudJumpTiming id="JumpTiming" />
+        <MomHudQuadReload id="QuadReload" />
 
         <!-- Not in customizer -->
 		<ConVarEnabler class="full" convar="mom_zoning_enable" togglevisibility="true" hittest="false" hittestchildren="false">
