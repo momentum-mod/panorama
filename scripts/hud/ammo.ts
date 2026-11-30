@@ -20,7 +20,7 @@ class MomHudAmmoHandler {
 				...GamemodeCategoryToGamemode.get(GamemodeCategory.DEFRAG),
 				...GamemodeCategoryToGamemode.get(GamemodeCategory.RJ),
 				...GamemodeCategoryToGamemode.get(GamemodeCategory.SJ),
-				...GamemodeCategoryToGamemode.get(GamemodeCategory.CONC)
+				...GamemodeCategoryToGamemode.get(GamemodeCategory.TFC)
 			],
 			unhandledEvents: [
 				{ event: 'LevelInitPostEntity', callbackFn: () => this.restoreRealAmmo() },
