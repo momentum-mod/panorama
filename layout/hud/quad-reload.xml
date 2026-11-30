@@ -1,0 +1,17 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+		<include src="file://{resources}/styles/hud/quad-reload.scss" />
+	</styles>
+
+	<scripts>
+		<include type="module" src="file://{scripts}/hud/quad-reload.ts" />
+	</scripts>
+
+	<MomHudQuadReload>
+		<Panel id="QuadReloadContainer" class="quadreload h-align-center">
+			<ProgressBar id="QuadReloadMeter" class="h-align-center quadreload__meter" />
+			<Label id="QuadReloadLabel" text="" class="h-align-center v-align-center text-align-center progressbar-hudmeter__label quadreload__label" />
+		</Panel>
+	</MomHudQuadReload>
+</root>

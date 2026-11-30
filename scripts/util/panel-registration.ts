@@ -30,6 +30,7 @@ declare interface PanelTagNameMap {
 	MomHudSafeguardIndicator: MomHudSafeguardIndicator;
 	MomHudKeypress: MomHudKeypress;
 	MomHudAhopSprint: MomHudAhopSprint;
+	MomHudQuadReload: MomHudQuadReload;
 	EndOfRun: EndOfRun;
 	ToastContainer: ToastContainer;
 	ToastGeneric: ToastGeneric;
@@ -135,3 +136,6 @@ UiToolkitAPI.RegisterHUDPanel2d('MomHudKeypress', 'file://{resources}/layout/hud
 
 declare interface MomHudAhopSprint extends AbstractHudPanel<'MomHudAhopSprint'> {}
 UiToolkitAPI.RegisterHUDPanel2d('MomHudAhopSprint', 'file://{resources}/layout/hud/ahop-sprint.xml');
+
+declare interface MomHudQuadReload extends AbstractHudPanel<'MomHudQuadReload'> {}
+UiToolkitAPI.RegisterHUDPanel2d('MomHudQuadReload', 'file://{resources}/layout/hud/quad-reload.xml');
