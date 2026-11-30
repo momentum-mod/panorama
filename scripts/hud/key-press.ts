@@ -892,7 +892,8 @@ class KeyPress {
 				Gamemode.CONC,
 				Gamemode.DEFRAG_CPM,
 				Gamemode.DEFRAG_VQ3,
-				Gamemode.DEFRAG_VTG
+				Gamemode.DEFRAG_VTG,
+				Gamemode.QUAD
 			];
 			if (!attackButtonGamemodes.includes(gamemode)) return;
 
