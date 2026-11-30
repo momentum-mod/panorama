@@ -206,11 +206,27 @@ declare namespace MomentumPlayerAPI {
 }
 
 declare namespace MomentumWeaponAPI {
+	interface QuadReloadData {
+		hasLauncher: boolean;
+		isReloading: boolean;
+		firstReloadInCycle: boolean;
+		/** Seconds until the current reload finishes, 0 when not reloading */
+		timeRemaining: float;
+		/** 0..1 progress of the current reload, 0 when not reloading */
+		progress: float;
+		clipSize: int32;
+		/** -1 = infinite */
+		ammo: int32;
+	}
+
 	/**
 	 * Gets the weapon slot for a specific weapon ID.
 	 * @returns -1 if not found.
 	 */
 	function GetWeaponSlot(weaponID: import('common/weapon').WeaponID): int32;
+
+	/** Gets the observed player's quad rocket launcher reload state */
+	function GetQuadReloadData(): QuadReloadData;
 }
 
 declare namespace MomentumReplayAPI {
