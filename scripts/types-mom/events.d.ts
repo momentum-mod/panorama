@@ -77,9 +77,7 @@ interface GlobalEventNameMap {
 
 	ComparisonRunUpdated: () => void;
 
-	OnCookUpdate: (time: float, percentage: float) => void; // Conc thing!
-
-	OnConcEntityPanelThink: () => void;
+	OnGrenadeEntityPanelThink: () => void;
 
 	OnAimOverGhostChange: (panel: MomHudGhostEntityPanel, aimOver: boolean) => void;
 

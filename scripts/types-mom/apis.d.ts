@@ -219,6 +219,26 @@ declare namespace MomentumWeaponAPI {
 		ammo: int32;
 	}
 
+	interface GrenadeCookData {
+		/** A cookable weapon opted in (conc while held, frag later); hide the panel when false */
+		hasGrenade: boolean;
+		cooking: boolean;
+		/** Released before minCookTime, the throw happens once it's reached */
+		throwQueued: boolean;
+		/** Weapon the data comes from, WEAPON_NONE (0) when hasGrenade is false */
+		weaponID: import('common/weapon').WeaponID;
+		/** Seconds since the cook started, 0 when not cooking */
+		cookedTime: float;
+		/** Seconds of cooking until it explodes in hand */
+		fuseTime: float;
+		/** Seconds; released before this, the throw waits until it */
+		minCookTime: float;
+		/** 0..1, cookedTime / fuseTime */
+		progress: float;
+		/** -1 = infinite */
+		ammo: int32;
+	}
+
 	/**
 	 * Gets the weapon slot for a specific weapon ID.
 	 * @returns -1 if not found.
@@ -227,6 +247,9 @@ declare namespace MomentumWeaponAPI {
 
 	/** Gets the observed player's quad rocket launcher reload state */
 	function GetQuadReloadData(): QuadReloadData;
+
+	/** Gets the cook state of the observed player's cooked grenade (conc, frag, ...) */
+	function GetGrenadeCookData(): GrenadeCookData;
 }
 
 declare namespace MomentumReplayAPI {
