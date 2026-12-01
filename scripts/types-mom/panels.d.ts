@@ -9,11 +9,10 @@ interface PanelTagNameMap {
 	HudShowPos: HudShowPos;
 	HudComparisons: HudComparisons;
 	MomHudAmmo: MomHudAmmo;
-	MomConcEntityPanel: MomConcEntityPanel;
+	MomGrenadeEntPanel: MomGrenadeEntPanel;
 	MomHudTabMenu: MomHudTabMenu;
 	MomHudStatus: MomHudStatus;
-	MomHudConcCookTime: MomHudConcCookTime;
-	MomHudConcEntities: MomHudConcEntities;
+	MomHudGrenadeEntities: MomHudGrenadeEntities;
 	MomHudGhostEntities: MomHudGhostEntities;
 	MomHudGhostEntityPanel: MomHudGhostEntityPanel;
 	MomHudJumpStats: MomHudJumpStats;
@@ -119,19 +118,17 @@ interface MomHudTabMenu extends AbstractHudPanel<'MomHudTabMenu'> {
 
 interface MomHudStatus extends AbstractHudPanel<'MomHudStatus'> {}
 
-interface MomHudConcCookTime extends AbstractHudPanel<'MomHudConcCookTime'> {
-	concTimerLabelEnabled: boolean;
-}
+interface MomHudGrenadeEntities extends AbstractHudPanel<'MomHudGrenadeEntities'> {}
 
-interface MomHudConcEntities extends AbstractHudPanel<'MomHudConcEntities'> {
-	readonly concEntPanelProgressBarEnabled: boolean;
-	readonly concEntPanelTimerLabelEnabled: boolean;
-}
-
-interface MomConcEntityPanel extends AbstractHudPanel<'MomConcEntityPanel'> {
-	readonly concPrimedPercent: number;
-	readonly concPrimedTime: number;
-	readonly concDistanceFadeAlpha: number;
+interface MomGrenadeEntPanel extends AbstractHudPanel<'MomGrenadeEntPanel'> {
+	/** Seconds until it explodes, never below 0 */
+	readonly fuseTimeRemaining: number;
+	/** Full fuse length in seconds */
+	readonly fuseLength: number;
+	/** 0..1, fuseTimeRemaining / fuseLength */
+	readonly fuseProgress: number;
+	/** 0..1 opacity from the mom_hud_conc_entpanels_fade_* cvars */
+	readonly distanceFadeAlpha: number;
 }
 
 interface MomHudGhostEntities extends AbstractHudPanel<'MomHudGhostEntities'> {
