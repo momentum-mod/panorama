@@ -25,9 +25,9 @@ const Config = {
 };
 
 @PanelHandler()
-class ConcEntitiesHandler {
-	cp = $.GetContextPanel<MomHudConcEntities>();
-	container = $('#ConcEntPanelsContainer');
+class GrenadeEntitiesHandler {
+	cp = $.GetContextPanel<MomHudGrenadeEntities>();
+	container = $('#GrenadeEntPanelsContainer');
 
 	constructor() {
 		registerHUDCustomizerComponent($.GetContextPanel(), {
@@ -36,9 +36,9 @@ class ConcEntitiesHandler {
 			resizeY: false,
 			moveX: false,
 			moveY: false,
-			gamemode: GamemodeCategoryToGamemode.get(GamemodeCategory.CONC),
+			gamemode: GamemodeCategoryToGamemode.get(GamemodeCategory.TFC),
 			events: {
-				event: 'OnConcEntityPanelThink',
+				event: 'OnGrenadeEntityPanelThink',
 				panel: this.container,
 				callbackFn: () => this.onEntPanelThink()
 			},
@@ -141,29 +141,24 @@ class ConcEntitiesHandler {
 	onEntPanelThink() {
 		this.container
 			.Children()
-			.filter((entpanel): entpanel is MomConcEntityPanel => entpanel.HasClass('conc-ent'))
+			.filter((entpanel): entpanel is MomGrenadeEntPanel => entpanel.HasClass('grenade-ent'))
 			.forEach((entpanel) => {
-				const meterEnabled = this.cp.concEntPanelProgressBarEnabled;
-				const meter = entpanel.FindChildTraverse<ProgressBar>('ConcTimeMeter');
+				const meter = entpanel.FindChildTraverse<ProgressBar>('GrenadeTimeMeter');
 				const meterBackground = meter.GetLastChild();
 				const meterFill = meter.GetFirstChild();
 
-				meter.visible = meterEnabled;
+				meter.style.backgroundColor = Config.color.background as color;
+				meter.style.border = `${Config.border.width}px solid ${Config.border.color}`;
+				meter.style.borderRadius = `${Config.border.backgroundRadius}px`;
 
-				if (meterEnabled) {
-					meter.style.backgroundColor = Config.color.background as color;
-					meter.style.border = `${Config.border.width}px solid ${Config.border.color}`;
-					meter.style.borderRadius = `${Config.border.backgroundRadius}px`;
+				meterBackground.style.backgroundColor = Config.color.background as color;
 
-					meterBackground.style.backgroundColor = Config.color.background as color;
+				meterFill.style.backgroundColor = Config.color.fill as color;
+				meterFill.style.borderRadius = `${Config.border.fillRadius}px`;
 
-					meterFill.style.backgroundColor = Config.color.fill as color;
-					meterFill.style.borderRadius = `${Config.border.fillRadius}px`;
+				meter.value = Config.unfill ? entpanel.fuseProgress : 1 - entpanel.fuseProgress;
 
-					meter.value = Config.unfill ? entpanel.concPrimedPercent : 1 - entpanel.concPrimedPercent;
-				}
-
-				const label = entpanel.FindChildTraverse<Label>('ConcTimeLabel');
+				const label = entpanel.FindChildTraverse<Label>('GrenadeTimeLabel');
 				label.visible = Config.isLabelEnabled;
 				if (Config.isLabelEnabled) {
 					label.style.fontFamily = `"${Config.font.family}"`;
@@ -172,10 +167,10 @@ class ConcEntitiesHandler {
 					label.style.textShadow = this.getTextShadow(Config.font.color as rgbaColor);
 
 					label.text = Config.countDown
-						? `${entpanel.concPrimedTime.toFixed(2)}s`
-						: `${(GameInterfaceAPI.GetSettingFloat('mom_conc_thrown_fuse') - entpanel.concPrimedTime).toFixed(2)}s`;
+						? `${entpanel.fuseTimeRemaining.toFixed(2)}s`
+						: `${(entpanel.fuseLength - entpanel.fuseTimeRemaining).toFixed(2)}s`;
 				}
-				entpanel.style.opacity = entpanel.concDistanceFadeAlpha;
+				entpanel.style.opacity = entpanel.distanceFadeAlpha;
 			});
 	}
 

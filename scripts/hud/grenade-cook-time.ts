@@ -5,11 +5,11 @@ import { CustomizerPropertyType, registerHUDCustomizerComponent } from 'common/h
 import { getTextShadowFast } from 'common/hud-customizer';
 
 @PanelHandler()
-class ConcCookHandler {
+class GrenadeCookHandler {
 	readonly panels = {
-		cp: $.GetContextPanel<MomHudConcCookTime>(),
-		cookMeter: $<ProgressBar>('#ConcCookMeter'),
-		cookLabel: $<Label>('#ConcCookTime')
+		cp: $.GetContextPanel<MomHudGrenadeCookTime>(),
+		cookMeter: $<ProgressBar>('#GrenadeCookMeter'),
+		cookLabel: $<Label>('#GrenadeCookTime')
 	};
 
 	units = $.Localize('#Run_Stat_Unit_Second');
@@ -22,30 +22,31 @@ class ConcCookHandler {
 			name: $.Localize('#Customizer_Conc_Cook_Time_Name'),
 			resizeX: true,
 			resizeY: false,
-			gamemode: GamemodeCategoryToGamemode.get(GamemodeCategory.CONC),
-			unhandledEvents: {
-				event: 'OnCookUpdate',
-				callbackFn: (time, percentage) => this.onCookUpdate(time, percentage)
+			gamemode: GamemodeCategoryToGamemode.get(GamemodeCategory.TFC),
+			events: {
+				event: 'HudThink',
+				panel: this.panels.cp,
+				callbackFn: () => this.onUpdate()
 			},
 			dynamicStyles: {
 				countDown: {
 					name: $.Localize('#Customizer_Conc_CountDown'),
 					type: CustomizerPropertyType.CHECKBOX,
 					callbackFunc: (_, value) => (this.countDown = value),
-					onChanged: () => this.onCookUpdate(0, 0)
+					onChanged: () => this.onUpdate()
 				},
 				unfill: {
 					name: $.Localize('#Customizer_Conc_Unfill'),
 					type: CustomizerPropertyType.CHECKBOX,
 					callbackFunc: (_, value) => (this.unfill = value),
-					onChanged: () => this.onCookUpdate(0, 0)
+					onChanged: () => this.onUpdate()
 				},
 				showLabel: {
 					name: $.Localize('#Customizer_ShowLabel'),
 					type: CustomizerPropertyType.CHECKBOX,
 					children: { styleID: 'fontStyling', showWhen: true },
 					callbackFunc: (_, value) => (this.isLabelEnabled = value),
-					onChanged: () => this.onCookUpdate(0, 0)
+					onChanged: () => this.onUpdate()
 				},
 				fontStyling: {
 					name: $.Localize('#Customizer_FontStyling'),
@@ -112,7 +113,7 @@ class ConcCookHandler {
 				fillRadius: {
 					name: $.Localize('#Customizer_Fill'),
 					type: CustomizerPropertyType.NUMBER_ENTRY,
-					targetPanel: '#ConcCookMeter_Left',
+					targetPanel: '#GrenadeCookMeter_Left',
 					styleProperty: 'borderRadius',
 					valueFn: (value) => `${value}px`,
 					settingProps: { min: 0, max: 10 }
@@ -138,7 +139,7 @@ class ConcCookHandler {
 				fillGradient: {
 					name: $.Localize('#Customizer_Fill'),
 					type: CustomizerPropertyType.GRADIENT_PICKER,
-					targetPanel: '#ConcCookMeter_Left',
+					targetPanel: '#GrenadeCookMeter_Left',
 					styleProperty: 'backgroundColor',
 					valueFn: (value) => {
 						return `gradient(linear, 0% 0%, 100% 0%, from (${value[0]}), to(${value[1]}))` as color;
@@ -148,17 +149,22 @@ class ConcCookHandler {
 		});
 	}
 
-	onCookUpdate(time: float, percentage: float) {
-		const direction = this.unfill ? 1 - percentage : percentage;
+	onUpdate() {
+		const cookData = MomentumWeaponAPI.GetGrenadeCookData();
 
-		this.panels.cookMeter.value = direction;
+		this.panels.cp.visible = cookData.hasGrenade;
+		if (!cookData.hasGrenade) {
+			return;
+		}
+
+		this.panels.cookMeter.value = this.unfill ? 1 - cookData.progress : cookData.progress;
 
 		if (!this.isLabelEnabled) {
 			this.panels.cookLabel.text = '';
 			return;
 		}
 
-		const displayTime = this.countDown ? GameInterfaceAPI.GetSettingFloat('mom_conc_handheld_fuse') - time : time;
+		const displayTime = this.countDown ? cookData.fuseTime - cookData.cookedTime : cookData.cookedTime;
 		this.panels.cookLabel.text = `${displayTime.toFixed(2)}${this.units}`;
 	}
 }

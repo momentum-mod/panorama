@@ -1,0 +1,22 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+	
+	<scripts>
+		<include type="module" src="file://{scripts}/hud/grenade-entities.ts" />
+	</scripts>
+
+	<snippets>
+		<snippet name="grenade-ent-panel">
+			<Panel class="grenade-ent">
+				<ProgressBar id="GrenadeTimeMeter" class="grenade-ent__progressbar progressbar-hudmeter" />
+				<Label id="GrenadeTimeLabel" text="" class="h-align-center v-align-center text-align-center grenade-ent__label progressbar-hudmeter__label" />
+			</Panel>
+		</snippet>
+	</snippets>
+
+	<MomHudGrenadeEntities class="w-full h-full">
+		<Panel id="GrenadeEntPanelsContainer" class="w-full h-full" />
+	</MomHudGrenadeEntities>
+</root>

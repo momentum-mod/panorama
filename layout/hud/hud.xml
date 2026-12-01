@@ -13,7 +13,7 @@
 		<!-- In world UI is first to make sure it shows up behind all "screen-looking" UI -->
 		<Panel class="hud__in-world" hittest="false" hittestchildren="false">
 			<MomHudGhostEntities />
-			<MomHudConcEntities id="ConcEntities" />
+			<MomHudGrenadeEntities id="ConcEntities" />
 			<MomHudDamageIndicator />
 			<MomHudDFCgaz id="DFCgaz" />
 			<MomHudDFSnap id="DFSnap" />
@@ -51,7 +51,7 @@
         <MomHudJumpStats id="JumpStats"/>
         <MomHudStickyCharge id="StickyCharge" />
 		<MomHudStickyCount id="StickyCount" />
-        <MomHudConcCooktime id="ConcCooktime" />
+        <MomHudGrenadeCookTime id="ConcCooktime" />
         <MomHudGroundboost id="Groundboost" />
         <MomHudDFJump id="DFJump"/>
         <MomHudPowerupTimer id="PowerupTimer"/>
