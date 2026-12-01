@@ -9,9 +9,17 @@
 	</scripts>
 
 	<MomHudQuadReload>
+		<!-- Bar style -->
 		<Panel id="QuadReloadContainer" class="quadreload h-align-center">
 			<ProgressBar id="QuadReloadMeter" class="h-align-center quadreload__meter" />
 			<Label id="QuadReloadLabel" text="" class="h-align-center v-align-center text-align-center progressbar-hudmeter__label quadreload__label" />
+		</Panel>
+
+		<!-- Ring style -->
+		<Panel id="QuadReloadRing" class="quadreload-ring h-align-center">
+			<Image id="QuadReloadRingBackground" class="quadreload-ring__background" src="file://{images}/hud/meter-ring.svg" textureheight="100" />
+			<Image id="QuadReloadRingMeter" class="quadreload-ring__meter" src="file://{images}/hud/meter-ring.svg" textureheight="100" />
+			<Label id="QuadReloadRingLabel" text="" class="quadreload-ring__label" />
 		</Panel>
 	</MomHudQuadReload>
 </root>
