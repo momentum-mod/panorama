@@ -32,6 +32,7 @@ declare interface PanelTagNameMap {
 	MomHudAhopSprint: MomHudAhopSprint;
 	MomHudCustomComponent: MomHudCustomComponent;
 	MomHudQuadReload: MomHudQuadReload;
+	MomHudGrenadeCookTime: MomHudGrenadeCookTime;
 	EndOfRun: EndOfRun;
 	ToastContainer: ToastContainer;
 	ToastGeneric: ToastGeneric;
@@ -144,3 +145,6 @@ UiToolkitAPI.RegisterHUDPanel2d('MomHudCustomComponent', 'file://{resources}/lay
 
 declare interface MomHudQuadReload extends AbstractHudPanel<'MomHudQuadReload'> {}
 UiToolkitAPI.RegisterHUDPanel2d('MomHudQuadReload', 'file://{resources}/layout/hud/quad-reload.xml');
+
+declare interface MomHudGrenadeCookTime extends AbstractHudPanel<'MomHudGrenadeCookTime'> {}
+UiToolkitAPI.RegisterHUDPanel2d('MomHudGrenadeCookTime', 'file://{resources}/layout/hud/grenade-cook-time.xml');

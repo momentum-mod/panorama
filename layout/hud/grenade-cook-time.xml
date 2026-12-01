@@ -1,0 +1,16 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+	
+	<scripts>
+		<include type="module" src="file://{scripts}/hud/grenade-cook-time.ts" />
+	</scripts>
+
+	<MomHudGrenadeCookTime>
+		<Panel id="GrenadeCooktimeContainer" class="grenadecook">
+			<ProgressBar id="GrenadeCookMeter" class="h-align-center cooktime__meter" />
+			<Label id="GrenadeCookTime" text="" class="h-align-center v-align-center text-align-center cooktime__label" />
+		</Panel>
+	</MomHudGrenadeCookTime>
+</root>

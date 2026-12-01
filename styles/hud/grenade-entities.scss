@@ -1,0 +1,24 @@
+$grenade-ent-height: 22px;
+$grenade-ent-border-radius: 11px;
+$grenade-ent-width: 120px;
+$grenade-ent-font-size: 20px;
+
+.grenade-ent {
+	margin-top: 30px;
+	height: $grenade-ent-height;
+	width: $grenade-ent-width;
+
+	&__progressbar {
+		height: $grenade-ent-height;
+		border-radius: $grenade-ent-border-radius;
+
+		.ProgressBarLeft {
+			border-radius: $grenade-ent-border-radius;
+		}
+	}
+
+	&__label {
+		height: $grenade-ent-height;
+		font-size: $grenade-ent-font-size;
+	}
+}
