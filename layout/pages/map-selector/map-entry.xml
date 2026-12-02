@@ -22,6 +22,7 @@
 			<Label id="MapEntryName" class="map-entry__text map-entry__name" text="{s:name}" />
 		</Panel>
 		<Panel class="map-entry__right">
+			<Panel class="map-entry__right-background" />
 			<Panel class="map-entry__right-content">
 				<!-- Flows left -->
 				<Panel class="map-entry-action">

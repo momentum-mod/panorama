@@ -499,7 +499,10 @@ $drawer-width: 768px;
 
 	&__newspanel {
 		margin: 24px;
-		background-color: rgba(0, 0, 0, 0.35);
+		background-color: $card-background;
+		border-radius: $card-radius;
+		box-shadow: $card-shadow;
+		border: $card-border;
 	}
 
 	&__modelpanel {
@@ -552,8 +555,6 @@ $drawer-width: 768px;
 
 	&__wrapper {
 		flow-children: down;
-		box-shadow: 0 0 20px 0 rgba(0, 0, 0, 1);
-		border: 1px solid rgba(0, 0, 0, 0.225);
 	}
 
 	&__header {

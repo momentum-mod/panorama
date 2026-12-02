@@ -164,6 +164,12 @@
 												</Panel>
 											</Panel>
 											<Panel class="flow-right h-align-right v-align-bottom">
+												<TooltipPanel tooltip="#MapSelector_Filters_ByTags">
+													<Button id="MapTagsFilterButton" class="button mapselector-filters__tags mr-1" onactivate="MapSelectorHandler.showTagFilterMenu()">
+														<Image class="button__icon" src="file://{images}/tag.svg" textureheight="32" />
+														<Label class="button__text button__text--right mapselector-filters__tags-count" text="{d:tagCount}" />
+													</Button>
+												</TooltipPanel>
 												<TooltipPanel tooltip="#MapSelector_Filters_ByCompleted">
 													<NStateButton id="MapCompletedFilterButton" class="button nstatebutton mapselector-filters__nstatebutton mr-1">
 														<Image class="button__icon" src="file://{images}/flag.svg" textureheight="32" />
@@ -197,7 +203,7 @@
 								</Panel>
 
 								<Panel class="mapselector__maps-bottomsection h-fill">
-									<DelayLoadList id="MapListContainer" class="mapselector__list" itemheight="48px" itemwidth="100%" spacersize="2px" spacerperiod="1">
+									<DelayLoadList id="MapListContainer" class="mapselector__list" itemheight="52px" itemwidth="100%" spacersize="2px" spacerperiod="1">
 										<!-- Populated via MapEntry snippets in code -->
 									</DelayLoadList>
 									<Panel id="MapListEmptyContainer" class="mapselector__emptywarning mapselector__emptywarning--hidden">

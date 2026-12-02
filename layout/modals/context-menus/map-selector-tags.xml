@@ -1,0 +1,13 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+
+	<scripts>
+		<include type="module" src="file://{scripts}/modals/context-menus/map-selector-tags.ts" />
+	</scripts>
+
+	<ContextMenuCustomLayout class="contextmenu">
+		<Panel id="TagsContainer" class="mapselector-tags-menu" />
+	</ContextMenuCustomLayout>
+</root>

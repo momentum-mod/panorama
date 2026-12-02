@@ -50,6 +50,14 @@ interface MomentumMapSelector extends AbstractPanel<'MomentumMapSelector'> {
 	 * Re-applies filters, since completion is per style.
 	 */
 	setSelectedStyle(style: import('common/web/enums/style.enum').Style): void;
+	/**
+	 * Set the map tags a map's main track must have (required) and must not have (forbidden) to be listed.
+	 * Re-applies filters.
+	 */
+	setTagFilters(
+		required: import('common/web/enums/map-tag.enum').MapTag[],
+		forbidden: import('common/web/enums/map-tag.enum').MapTag[]
+	): void;
 	applyBackgroundMapImage(id: string, baseUrl: string | null): void;
 	applyMapImageToImagePanel(imagePanel: Image, id: string, small: boolean, baseUrl: string): void;
 }

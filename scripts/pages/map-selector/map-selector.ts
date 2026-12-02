@@ -8,14 +8,11 @@ import { getTier, handlePlayMap } from 'common/maps';
 import { getNumBonuses, getNumStages } from 'common/leaderboard';
 import { SteamGame } from 'common/web/enums/steam-game.enum';
 import { SteamGamesNames } from 'common/web/maps/steam-games.map';
+import { MapTag } from 'common/web/enums/map-tag.enum';
+import { MapTags } from 'common/web/maps/map-tags.map';
+import { NStateButtonState } from 'common/map-selector';
 
 const REFRESH_COOLDOWN = 1000 * 10; // 10 seconds
-
-enum NStateButtonState {
-	OFF = 0,
-	INCLUDE = 1,
-	EXCLUDE = 2
-}
 
 /**
  *  Structure of the data from filter panels we store to persistent storage, e.g.
@@ -35,8 +32,11 @@ type StoredFilters = {
 		| { paneltype: 'DualSlider'; properties: { lowerValue: float; upperValue: float } };
 };
 
+/** Tag filter states keyed by MapTag, stored separately to StoredFilters since they aren't backed by panels. */
+type StoredTagFilters = Partial<Record<MapTag, NStateButtonState>>;
+
 @PanelHandler()
-class MapSelectorHandler implements OnPanelLoad {
+export class MapSelectorHandler implements OnPanelLoad {
 	readonly panels = {
 		cp: $.GetContextPanel<MomentumMapSelector>(),
 		mapList: $('#MapListContainer'),
@@ -50,6 +50,7 @@ class MapSelectorHandler implements OnPanelLoad {
 			$<NStateButton>('#MapFavoritedFilterButton'),
 			$<NStateButton>('#MapDownloadedFilterButton')
 		],
+		tagsFilterButton: $<Button>('#MapTagsFilterButton'),
 		emptyContainer: $<Panel>('#MapListEmptyContainer'),
 		tierSlider: $<DualSlider>('#TierSlider'),
 		listTypes: {
@@ -108,12 +109,18 @@ class MapSelectorHandler implements OnPanelLoad {
 
 	selectedMapData: MapCacheAPI.MapData | null = null;
 
+	/** Only holds tags that aren't OFF */
+	readonly tagFilters = new Map<MapTag, NStateButtonState>();
+
 	constructor() {
+		UiToolkitAPI.GetGlobalObject()['MapSelectorHandler'] = this;
+
 		$.RegisterForUnhandledEvent('MapSelector_ShowConfirmCancelDownload', (mapID) =>
 			this.showConfirmCancelDownload(mapID)
 		);
 		$.RegisterForUnhandledEvent('MapSelector_ShowConfirmOverwrite', (mapID) => this.showConfirmOverwrite(mapID));
 		$.RegisterForUnhandledEvent('MapSelector_MapsFiltered', (count) => this.onMapsFiltered(count));
+		$.RegisterForUnhandledEvent('MapSelector_TagFiltersReset', () => this.onTagFiltersReset());
 		$.RegisterForUnhandledEvent('MapSelector_SelectedDataUpdate', (mapData) => this.onSelectedDataUpdated(mapData));
 		$.RegisterForUnhandledEvent('MapCache_CompletionsUpdate', (completions) =>
 			this.onCompletionsUpdate(completions)
@@ -174,7 +181,7 @@ class MapSelectorHandler implements OnPanelLoad {
 	 * layout, so a 16:9 width would otherwise crowd out the leaderboard at 16:10 and 4:3.
 	 */
 	private updateAspectScaledWidths() {
-		this.panels.leftContainer.style.width = `${scaleWidthToAspectRatio(760)}px`;
+		this.panels.leftContainer.style.width = `${scaleWidthToAspectRatio(740)}px`;
 		this.panels.trackSelectorColumn.style.width = `${scaleWidthToAspectRatio(470)}px`;
 	}
 
@@ -193,6 +200,7 @@ class MapSelectorHandler implements OnPanelLoad {
 	onPanelLoad() {
 		// Load any saved filter state from persistent storage
 		this.loadFilters();
+		this.loadTagFilters();
 
 		// Initialise all the filters events
 		this.setupFilterSaveEvents(this.panels.filtersPanel);
@@ -232,6 +240,9 @@ class MapSelectorHandler implements OnPanelLoad {
 
 		// Reset tier slider
 		this.panels.tierSlider.SetValues(this.tierMin, this.tierMax);
+
+		this.tagFilters.clear();
+		this.onTagFiltersChanged();
 
 		// Apply the changes
 		this.panels.cp.applyFilters(false);
@@ -307,6 +318,84 @@ class MapSelectorHandler implements OnPanelLoad {
 				return;
 			}
 		}
+	}
+
+	loadTagFilters() {
+		if ($.persistentStorage.getItem('mapSelector.mapsFiltersYieldEmptyResults')) {
+			return;
+		}
+
+		const stored = $.persistentStorage.getItem('mapSelector.tagFilters') as StoredTagFilters | null;
+		if (!stored) {
+			return;
+		}
+
+		// C++ resets filters on meta mode change, so stored tags should always belong to the current mode, but
+		// drop any that don't just in case.
+		const availableTags = this.getAvailableTags();
+		for (const [tag, state] of Object.entries(stored)) {
+			if (
+				availableTags.includes(+tag) &&
+				(state === NStateButtonState.INCLUDE || state === NStateButtonState.EXCLUDE)
+			) {
+				this.tagFilters.set(+tag, state);
+			}
+		}
+
+		this.onTagFiltersChanged();
+	}
+
+	/** Tags that can be used on maps in the current meta gamemode */
+	getAvailableTags(): MapTag[] {
+		return MapTags.get(GameModeAPI.GetMetaGameMode()) ?? [];
+	}
+
+	getTagFilterState(tag: MapTag): NStateButtonState {
+		return this.tagFilters.get(tag) ?? NStateButtonState.OFF;
+	}
+
+	setTagFilterState(tag: MapTag, state: NStateButtonState) {
+		if (state === NStateButtonState.OFF) {
+			this.tagFilters.delete(tag);
+		} else {
+			this.tagFilters.set(tag, state);
+		}
+
+		this.onTagFiltersChanged();
+	}
+
+	showTagFilterMenu() {
+		UiToolkitAPI.ShowCustomLayoutContextMenu(
+			this.panels.tagsFilterButton.id,
+			'',
+			'file://{resources}/layout/modals/context-menus/map-selector-tags.xml'
+		);
+	}
+
+	/** Push tag filters to C++ (which re-applies filters), persist them, and update the Tags button */
+	private onTagFiltersChanged() {
+		const required: MapTag[] = [];
+		const forbidden: MapTag[] = [];
+		for (const [tag, state] of this.tagFilters) {
+			(state === NStateButtonState.INCLUDE ? required : forbidden).push(tag);
+		}
+
+		this.panels.cp.setTagFilters(required, forbidden);
+		$.persistentStorage.setItem('mapSelector.tagFilters', Object.fromEntries(this.tagFilters));
+		this.updateTagsFilterButton();
+	}
+
+	/** C++ has already cleared its own tag filters here, so don't push back down to it. */
+	private onTagFiltersReset() {
+		this.tagFilters.clear();
+		$.persistentStorage.setItem('mapSelector.tagFilters', {});
+		this.updateTagsFilterButton();
+	}
+
+	private updateTagsFilterButton() {
+		const button = this.panels.tagsFilterButton;
+		button.SetHasClass('mapselector-filters__tags--active', this.tagFilters.size > 0);
+		button.SetDialogVariableInt('tagCount', this.tagFilters.size);
 	}
 
 	getFiltersFromPS(): StoredFilters {
@@ -540,7 +629,10 @@ class MapSelectorHandler implements OnPanelLoad {
 
 	/** When a NState button is pressed, update its styling classes */
 	onNStateBtnChanged(panelID: string, state: NStateButtonState) {
-		const panel = this.panels.cp.FindChildTraverse(panelID);
+		this.setNStateButtonClasses(this.panels.cp.FindChildTraverse(panelID), state);
+	}
+
+	setNStateButtonClasses(panel: GenericPanel, state: NStateButtonState) {
 		this.nStateButtonClasses.entries().forEach(([i, className]) => panel.SetHasClass(className, state === i));
 	}
 

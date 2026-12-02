@@ -2,30 +2,23 @@
 @use '../../abstract/mixin';
 @use '../../abstract/function';
 
-$image-width: 95px;
-$transition: 0.125s ease-out 0s;
+$image-width: 92px;
 
 .map-entry {
 	$root: &;
 
 	width: 100%;
-	height: 48px;
+	height: 52px;
 
-	// &:hover {
-	// 	sound: "UIPanorama.ButtonRollover";
-	// }
-
-	// &:selected {
-	// 	sound: "UIPanorama.ButtonPress";
-	// }
-
-	&--odd &__right {
-		background-color: rgba(0, 0, 0, 0.225);
+	&:hover {
+		sound: 'UIPanorama.ButtonOver';
 	}
 
-	&--even &__right {
-		background-color: rgba(0, 0, 0, 0.15);
+	&:selected {
+		sound: 'UIPanorama.ButtonRelease';
 	}
+
+
 
 	&__left {
 		z-index: 1;
@@ -34,11 +27,11 @@ $transition: 0.125s ease-out 0s;
 		horizontal-align: left;
 		vertical-align: middle;
 
-		border-radius: 1px 0 0 1px;
+		border-radius: 2px 0 0 2px;
 		height: 100%;
 
 		transform: translateX(0px);
-		transition: transform $transition;
+		transition: transform 0.125s ease-out 0s;
 
 		#{$root}:hover & {
 			transform: translateX(16px);
@@ -56,19 +49,37 @@ $transition: 0.125s ease-out 0s;
 		height: 100%;
 		margin-left: $image-width;
 		
-		background-color: rgba(129, 129, 129, 0.25);
-		border: 1px solid rgba(255, 255, 255, 0.1);
-		border-radius: 0 1px 1px 0;
-		box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.15);
+		&-background {
+			width: 100%;
+			height: 100%;
+			
+			border: 1px solid rgba(255, 255, 255, 0.15);
+			//border-left-width: 0px;
+			border-radius: 0 2px 2px 0;
+			box-shadow: inset rgba(255, 255, 255, 0.04) -8px 8px 16px 16px;
 
-		transition: background-color $transition;
+			transition-property: background-color, box-shadow, border, margin; 
+			transition-duration: 0.125s;
+			transition-timing-function: ease-out;
+			transition-delay: 0s;
+			
+			#{$root}--odd &,
+			#{$root}--even & {
+				// Keeping these same for now
+				background-color: rgb(255 255 255 / 0.1);
+			}
 
-		#{$root}:hover & {
-			background-color: rgba(129, 129, 129, 0.15);
-		}
+			#{$root}:hover & {
+				margin-left: 16px;
+				background-color: rgba(129, 129, 129, 0.15);
+			}
 
-		#{$root}:selected & {
-			background-color: rgba(0, 0, 0, 0.55);
+			#{$root}:selected & {
+				margin-left: 24px;
+				background-color: rgba(0, 0, 0, 0.4);
+				box-shadow: inset rgb(0 0 0 / 0.3) -6px 6px 12px 12px;
+				border: 1px solid rgba(255, 255, 255, 0.1);
+			}
 		}
 
 		&-content {
@@ -84,7 +95,7 @@ $transition: 0.125s ease-out 0s;
 		vertical-align: middle;
 		@include mixin.font-header();
 		font-weight: bold;
-		font-size: 20px;
+		font-size: 22px;
 	}
 
 	&__state {
@@ -92,7 +103,7 @@ $transition: 0.125s ease-out 0s;
 		border-right: 1px solid rgba(0, 0, 0, 0.275);
 		height: 100%;
 		background-color: function.gradient-vertical(rgba(255, 255, 255, 0.7), rgba(182, 182, 182, 0.7));
-		transition: background-color $transition;
+		transition: background-color 0.125s ease-out 0s;
 	}
 
 	&__image {
@@ -102,7 +113,7 @@ $transition: 0.125s ease-out 0s;
 
 	&__name {
 		margin-left: 16px;
-		font-size: 20px;
+		font-size: 22px;
 	}
 
 	&__pb {
@@ -218,8 +229,8 @@ $transition: 0.125s ease-out 0s;
 		height: 16px;
 		flow-children: left;
 		align: right bottom;
-		margin-bottom: 1px;
-		margin-right: 1px;
+		margin-bottom: 2px;
+		margin-right: 2px;
 
 		&-icon {
 			height: 16px;

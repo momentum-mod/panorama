@@ -1,3 +1,6 @@
+@use '../config' as *;
+@use '../abstract/mixin';
+
 TrackSelector {
 	width: 100%;
 	height: fit-children;
@@ -6,6 +9,7 @@ TrackSelector {
 #TrackSelectorContainer {
 	height: fit-children;
 	flow-children: down;
+	overflow: noclip; // For shadows
 }
 
 .track-selector__loading {
@@ -27,10 +31,12 @@ TrackSelector {
 
 #TracksContainer {
 	width: 100%;
-	border-radius: 2px;
-	border: 1px solid rgb(20, 20, 20, 1);
+	border-radius: $card-radius;
+	border: $card-border;
+	margin: -1px;
 	margin-bottom: 16px;
 	flow-children: down;
+	box-shadow: $card-shadow;
 
 	// Set on the last group by track-selector.ts: the margin exists to separate the groups, so keeping
 	// it on the final one just adds scrollable dead space below the last track.
@@ -43,10 +49,10 @@ TrackSelector {
 	width: 100%;
 	height: 40px;
 	flow-children: right;
-	background-color: rgba(0, 0, 0, 0.45);
+	background-color: rgba(0, 0, 0, 0.5);
 
 	&--alt-color {
-		background-color: rgba(10, 10, 10, 0.375);
+		background-color: rgba(25, 25, 25, 0.5);
 	}
 
 	&:hover {
@@ -58,7 +64,10 @@ TrackSelector {
 	}
 
 	&:selected {
-		background-color: rgba(120, 120, 120, 0.675);
+		background-color: rgb(108 108 108 / 0.5);
+		box-shadow: inset rgb(0 0 0 / 0.2) -6px 6px 12px 12px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		border-top: 1px solid rgba(255, 255, 255, 0.1);
 
 		.track-selector-button-container {
 			opacity: 1;
@@ -163,9 +172,8 @@ TrackSelector {
 }
 
 .track-selector-label {
-	font-family: 'Bebas Neue Momentum';
-	font-weight: bold;
-	font-size: 20px;
+	@include mixin.font-header();
+	font-size: 18px;
 	text-align: center;
 	align: center center;
 	overflow: noclip;

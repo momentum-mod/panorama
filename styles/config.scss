@@ -322,7 +322,7 @@ $spacers: (4px, 6px, 8px, 16px, 32px) !default;
 // BUTTON
 // ================
 
-$button-background-base: rgb(155 155 155) !default;
+$button-background-base: rgb(155, 155, 155) !default;
 $button-background: gradient-vertical(
 	$button-background-base,
 	color.scale($button-background-base, $lightness: -25%)
@@ -346,7 +346,7 @@ $button-text-hover: $button-text-color !default;
 
 $button-shadow: 0px 1px 0px rgba(0, 0, 0, 0.5) !default;
 $button-radius: 1px !default;
-$button-border: 1px solid rgba(255, 255, 255, 0.15) !default;
+$button-border: 1px solid rgba(255, 255, 255, 0.175) !default;
 
 $button-height: 34px !default;
 $button-icon-padding: 6px !default;
@@ -644,6 +644,14 @@ $toast-colors: (
 // ================
 
 $rightnav-width: 50px;
+
+// ================
+// CARDS
+// ================
+$card-background: rgba(0, 0, 0, 0.2);
+$card-border: 1px solid rgba(255, 255, 255, 0.1);
+$card-radius: 4px;
+$card-shadow: 2px 4px 16px 0 rgba(0, 0, 0, 0.8);
 
 // ===================================== HUD =====================================
 

@@ -12,9 +12,9 @@ $main-border: 1px solid rgba(70, 70, 70, 0.55);
 	flow-children: down;
 	width: 100%;
 	height: 100%;
-	background-color: rgba(0, 0, 0, 0.35);
-	border: $main-border;
-	border-radius: 3px;
+	background-color: $card-background;
+	border: $card-border;
+	border-radius: $card-radius;
 }
 
 // ─── Layout regions ───────────────────────────────────────────────────────────
@@ -38,10 +38,10 @@ $main-border: 1px solid rgba(70, 70, 70, 0.55);
 
 		width: fill-parent-flow(1);
 		height: 100%;
-		background-color: rgba(10, 10, 10, 0.3);
+		background-color: rgb(0 0 0 / 0.2);
 		border-right: $main-border;
 		border-bottom: $main-border;
-		box-shadow: inset rgba(0, 0, 0, 0.125) 0px -7px 7px 0px;
+		box-shadow: inset rgba(0, 0, 0, 0.4) -2px 2px 16px 4px;
 
 		&--saved {
 			width: fill-parent-flow(1.5);
@@ -127,8 +127,8 @@ $main-border: 1px solid rgba(70, 70, 70, 0.55);
 	&__content-frame {
 		width: 100%;
 		height: 100%;
-		border: $main-border;
-		border-radius: 2px;
+		border: $card-border;
+		border-radius: $card-radius;
 		background-color: rgba(0, 0, 0, 0.275);
 		box-shadow: inset rgba(0, 0, 0, 0.45) 0 0 7px 0;
 	}
