@@ -4,6 +4,7 @@ import * as Timer from 'common/timer';
 
 import { CustomizerPropertyType, registerHUDCustomizerComponent } from 'common/hud-customizer';
 import { getTextShadowFast } from 'common/hud-customizer';
+import { formatDurationDigital } from 'util/dates';
 
 const DIFF_DISPLAY_TIME = 5;
 const HIDDEN_CLASS = 'hudtimer--hidden';
@@ -34,12 +35,15 @@ class HudTimerHandler {
 	fadeoutScheduleId: uuid | null = null;
 
 	constructor() {
-		this.panels.cp.SetDialogVariableFloat('runtime', 0);
+		this.panels.cp.SetDialogVariable('runtime', formatDurationDigital(0, 3));
 		this.panels.cp.hiddenHUDBits = HideHud.TABMENU;
 
 		$.RegisterEventHandler('HudProcessInput', this.panels.cp, () => {
 			// Each frame just needs to update time, everything else is more specific events.
-			this.panels.cp.SetDialogVariableFloat('runtime', MomentumTimerAPI.GetObservedTimerStatus().runTime);
+			this.panels.cp.SetDialogVariable(
+				'runtime',
+				formatDurationDigital(MomentumTimerAPI.GetObservedTimerStatus().runTime, 3)
+			);
 		});
 
 		$.RegisterForUnhandledEvent('OnObservedTimerStateChange', () => {
@@ -284,19 +288,15 @@ class HudTimerHandler {
 			diff = runTime - this.comparison.runTime;
 		}
 
-		let diffSymbol: string;
 		if (diff > 0) {
 			this.panels.comparison.style.color = Colors.DECREASE;
 			this.panels.comparison.style.textShadowFast = getTextShadowFast(Colors.DECREASE, 0.9);
-			diffSymbol = '+';
 		} else if (diff < 0) {
 			this.panels.comparison.style.color = Colors.INCREASE;
 			this.panels.comparison.style.textShadowFast = getTextShadowFast(Colors.INCREASE, 0.9);
-			diffSymbol = '-';
 		} else {
 			this.panels.comparison.style.color = Colors.INVISIBLE;
 			this.panels.comparison.style.textShadowFast = getTextShadowFast(Colors.INVISIBLE, 0.9);
-			diffSymbol = '';
 		}
 
 		this.cancelFadeout();
@@ -304,8 +304,7 @@ class HudTimerHandler {
 		this.panels.comparison.RemoveClass(ENABLE_FADE_CLASS);
 		this.panels.comparison.style.opacity = 1;
 
-		this.panels.cp.SetDialogVariableFloat('runtime_diff', Math.abs(diff));
-		this.panels.cp.SetDialogVariable('diff_symbol', diffSymbol);
+		this.panels.cp.SetDialogVariable('runtime_diff', formatDurationDigital(diff, 3, true));
 
 		// Used to do this fade using a custom cubic-bezier but looks off for such a long duration,
 		// keyframing is annoying, just JS is fine.

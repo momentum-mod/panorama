@@ -2,6 +2,7 @@ import { PanelHandler } from 'util/module-helpers';
 import * as Timer from 'common/timer';
 import { CustomizerPropertyType, getHudCustomizer, registerHUDCustomizerComponent } from 'common/hud-customizer';
 import { getTextShadowFast } from 'common/hud-customizer';
+import { formatDurationDigital } from 'util/dates';
 
 // MomTV networking limits max numbers of networked splits to 10; this value is
 // immutable and used to build out our split panel arrays.
@@ -76,7 +77,7 @@ class HudComparisonsHandler {
 			'',
 			{
 				class: 'hud-splits__time',
-				text: '{g:time:time}'
+				text: '{s:time}'
 			}
 		),
 		diff: $.CreatePanel(
@@ -87,7 +88,7 @@ class HudComparisonsHandler {
 			'',
 			{
 				class: 'hud-splits__diff diff',
-				text: '{s:diff_sign}{g:time:diff}'
+				text: '{s:diff}'
 			}
 		)
 	}));
@@ -480,7 +481,7 @@ class HudComparisonsHandler {
 		// diff.SetHasClass('hud-splits__diff--subsegment', isSubsegment);
 
 		name.SetDialogVariable('name', split.name);
-		time.SetDialogVariableFloat('time', split.time);
+		time.SetDialogVariable('time', formatDurationDigital(split.time, 3));
 		name.RemoveClass('hud-splits__name--hidden');
 		time.RemoveClass('hud-splits__time--hidden');
 
@@ -500,8 +501,7 @@ class HudComparisonsHandler {
 
 		if (!hasComparison) return;
 
-		diff.SetDialogVariable('diff_sign', split.diff! > 0 ? '+' : split.diff === 0 ? '' : '-');
-		diff.SetDialogVariableFloat('diff', Math.abs(split.diff!));
+		diff.SetDialogVariable('diff', formatDurationDigital(split.diff!, 3, true));
 
 		const getSplitState = (diff: number, delta: number) => {
 			if (diff === 0) return ComparisonState.NEUTRAL;

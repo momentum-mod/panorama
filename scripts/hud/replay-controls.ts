@@ -1,6 +1,7 @@
 import { PanelHandler } from 'util/module-helpers';
 import { RunSubsegment } from 'common/timer';
 import { getTextShadowFast } from 'common/hud-customizer';
+import { formatDurationDigital } from 'util/dates';
 
 enum ReplayState {
 	NONE = 0,
@@ -293,8 +294,9 @@ class ReplayControlsHandler {
 		this.panels.cp.SetDialogVariableInt('curr_tick', progress.curtick);
 		this.panels.cp.SetDialogVariableInt('total_ticks', progress.totalticks);
 
-		this.panels.cp.SetDialogVariableFloat('curr_time', progress.curtime);
-		this.panels.cp.SetDialogVariableFloat('end_time', progress.endtime);
+		// curtime is negative during the prerun; show its '-' but no '+' once the timer has started
+		this.panels.cp.SetDialogVariable('curr_time', formatDurationDigital(progress.curtime, 3, progress.curtime < 0));
+		this.panels.cp.SetDialogVariable('end_time', formatDurationDigital(progress.endtime, 3));
 
 		this.updateSliderSegments(progress);
 	}
