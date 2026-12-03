@@ -18,7 +18,7 @@ export interface TrackID {
 export interface TimerStatus {
 	trackId: TrackID;
 	state: TimerState;
-	runTime: float;
+	runTime: double;
 	runTimeTickstamp: int32;
 	majorNum: uint8;
 	minorNum: uint8;
@@ -31,7 +31,7 @@ export interface RunMetadata {
 	filePath: string;
 	timestamp: number;
 	gameMode: Gamemode;
-	tickInterval: float;
+	tickInterval: double;
 	playerSteamId: number;
 	playerName: string;
 	trackId: TrackID;
@@ -90,7 +90,7 @@ export interface RunSubsegment {
 	 */
 	minorNum: uint8;
 
-	timeReached: float;
+	timeReached: double;
 
 	/** Velocity when triggering this checkpoint; note the difference between this and Segment.effectiveStartVelocity */
 	velocityWhenReached: vec3;
