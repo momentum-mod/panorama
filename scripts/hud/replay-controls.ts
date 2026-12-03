@@ -1,5 +1,5 @@
 import { PanelHandler } from 'util/module-helpers';
-import { computeDiff, RunSubsegment } from 'common/timer';
+import { RunSubsegment } from 'common/timer';
 import { getTextShadowFast } from 'common/hud-customizer';
 
 enum ReplayState {
@@ -125,7 +125,7 @@ class ReplayControlsHandler {
 
 		const segments = splits.segments;
 		const { starttime, endtime } = MomentumReplayAPI.GetReplayProgress();
-		const runTime = computeDiff(endtime, starttime, false); // no frounding, completed run is always doubles
+		const runTime = endtime - starttime;
 
 		const isSingleSegment = segments.length === 1;
 		const numSegments = isSingleSegment ? segments[0].subsegments.length + 1 : segments.length;
@@ -173,7 +173,7 @@ class ReplayControlsHandler {
 						index: i,
 						segmentStartTime: startTime,
 						segmentEndTime: endTime,
-						segmentTotalTime: computeDiff(endTime, startTime, false)
+						segmentTotalTime: endTime - startTime
 					});
 				})
 			: segments.map((segment, i) => {
@@ -185,7 +185,7 @@ class ReplayControlsHandler {
 						index: i,
 						segmentStartTime: startTime,
 						segmentEndTime: endTime,
-						segmentTotalTime: computeDiff(endTime, startTime, false),
+						segmentTotalTime: endTime - startTime,
 						subsegments: segment.subsegments
 					});
 				});
@@ -238,7 +238,7 @@ class ReplayControlsHandler {
 		for (let i = 0; i < ssLen; i++) {
 			const a = i === 0 ? segmentStartTime : (subsegments?.[i - 1]?.timeReached ?? 0);
 			const b = i === ssLen - 1 ? segmentEndTime : (subsegments?.[i]?.timeReached ?? 0);
-			const w = computeDiff(b, a, false);
+			const w = b - a;
 			if (w <= 0) continue;
 			$.CreatePanel('Panel', subsegmentContainer, '', {
 				class: 'replaysubsegment ' + (first ? 'replaysubsegment--first' : ''),

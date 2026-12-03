@@ -155,8 +155,7 @@ class HudComparisonsHandler {
 					majorNum,
 					minorNum,
 					segmentsCount,
-					segmentCheckpointsCount,
-					true
+					segmentCheckpointsCount
 				)
 			);
 		});
@@ -400,8 +399,7 @@ class HudComparisonsHandler {
 						majorNum,
 						subseg.minorNum,
 						this.currentRunSplits.segments.length,
-						currMaj === majorNum ? segmentCheckpointsCount : segment.subsegments.length,
-						true
+						currMaj === majorNum ? segmentCheckpointsCount : segment.subsegments.length
 					)
 				);
 
@@ -437,8 +435,7 @@ class HudComparisonsHandler {
 							row.split.majorNum,
 							row.split.minorNum,
 							row.split.segmentsCount,
-							row.split.segmentCheckpointsCount,
-							true
+							row.split.segmentCheckpointsCount
 						);
 			} else {
 				row.split.hasComparison = false;

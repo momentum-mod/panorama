@@ -278,8 +278,7 @@ class HudTimerHandler {
 					majorNum,
 					minorNum,
 					segmentsCount,
-					segmentCheckpointsCount,
-					true
+					segmentCheckpointsCount
 				).diff ?? 0;
 		} else if (state === Timer.TimerState.FINISHED) {
 			diff = runTime - this.comparison.runTime;

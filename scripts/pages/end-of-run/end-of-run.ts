@@ -489,15 +489,7 @@ export class EndOfRunHandler {
 				panel.LoadLayoutSnippet('split');
 				this.updateSplitPanel(
 					panel,
-					Timer.generateSplit(
-						runSplits,
-						null,
-						majorNum,
-						minorNum,
-						segmentsCount,
-						segmentsCheckpointCount,
-						false
-					)
+					Timer.generateSplit(runSplits, null, majorNum, minorNum, segmentsCount, segmentsCheckpointCount)
 				);
 			});
 		});

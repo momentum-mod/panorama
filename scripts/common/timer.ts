@@ -348,8 +348,6 @@ export interface RunStatsComparison {
  * 						  Needed to determine split name.
  * @param segmentCheckpointsCount - The number of checkpoints in the current segment (not just the splits so far).
  * 						 			Needed to determine split name.
- * @param fround - Whether to use Math.fround before calculating delta/delta. If either baseSplits or compSplits could
- * 				   be from a networked timer, this should be true.
  * @param generateStats - Whether to generate stats for the split. If true, statsComparisons will be populated.
  *                        Networked data does not contain these stats!
  */
@@ -360,7 +358,6 @@ export function generateSplit(
 	minorNum: number,
 	segmentsCount: number,
 	segmentCheckpointsCount: number,
-	fround: boolean,
 	generateStats = false
 ): Split {
 	const [base, comp] = findSubsegmentComparison(baseSplits, compSplits, majorNum, minorNum) ?? [];
@@ -391,16 +388,16 @@ export function generateSplit(
 	const [prevBase, prevComp] = findSubsegmentComparison(baseSplits, compSplits, prevMaj, prevMin) ?? [];
 
 	split.time = base.timeReached;
-	split.segmentTime = computeDiff(base.timeReached, prevBase.timeReached, fround);
+	split.segmentTime = base.timeReached - prevBase.timeReached;
 
 	if (!comp) return split;
 
-	split.diff = computeDiff(base.timeReached, comp.timeReached, fround);
+	split.diff = base.timeReached - comp.timeReached;
 	split.hasComparison = true;
 
 	if (!prevComp) return split;
 
-	split.delta = computeDiff(split.segmentTime, computeDiff(comp.timeReached, prevComp.timeReached, fround), fround);
+	split.delta = split.segmentTime - (comp.timeReached - prevComp.timeReached);
 
 	if (!generateStats) return split;
 
@@ -415,8 +412,7 @@ export function generateFinishSplit(
 	compRunTime: number,
 	segmentsCount: number,
 	segmentCheckpointsCount: number,
-	generateStats = false,
-	fround = false
+	generateStats = false
 ): Split {
 	const prevBase = baseSplits.segments.at(-1)?.subsegments?.at(-1);
 	if (!prevBase) throw new Error('Base run has no subsegments somehow');
@@ -428,7 +424,7 @@ export function generateFinishSplit(
 		segmentsCount,
 		segmentCheckpointsCount,
 		time: baseRunTime,
-		segmentTime: computeDiff(baseRunTime, prevBase.timeReached, fround),
+		segmentTime: baseRunTime - prevBase.timeReached,
 		hasComparison: false
 	};
 
@@ -438,8 +434,8 @@ export function generateFinishSplit(
 	if (!prevComp) throw new Error('Comparison run has no subsegments somehow');
 
 	split.hasComparison = true;
-	split.diff = computeDiff(baseRunTime, compRunTime, fround);
-	split.delta = computeDiff(split.segmentTime, computeDiff(compRunTime, prevComp.timeReached, fround), fround);
+	split.diff = baseRunTime - compRunTime;
+	split.delta = split.segmentTime - (compRunTime - prevComp.timeReached);
 
 	if (generateStats) {
 		split.statsComparisons = generateStatsComparison(baseSplits.trackStats, compSplits.trackStats);
@@ -448,20 +444,9 @@ export function generateFinishSplit(
 	return split;
 }
 
-/**
- * Take the difference of two doubles, optionally using Math.fround to ensure the result is a float.
- *
- * Timer networking uses 32-bit floats, replays use 64-bit, so use rounding for values that might
- * come from networked timer, e.g. HUD comparisons.
- */
-export function computeDiff(base: double, comp: double, fround: boolean): double | float {
-	return fround ? Math.fround(base) - Math.fround(comp) : base - comp;
-}
-
 export function generateStatsComparison(
 	baseStats: RunStats,
-	comparisonStat: RunStats,
-	fround = false
+	comparisonStat: RunStats
 ): Record<RunStatType, RunStatsComparison> {
 	return Object.fromEntries(
 		Object.keys(baseStats).map((key) => [
@@ -472,7 +457,7 @@ export function generateStatsComparison(
 				isPositiveGood: RunStatsProperties[key].isPositiveGood,
 				baseValue: baseStats[key],
 				comparisonValue: comparisonStat[key],
-				diff: computeDiff(baseStats[key], comparisonStat[key], fround)
+				diff: baseStats[key] - comparisonStat[key]
 			}
 		])
 	) as Record<RunStatType, RunStatsComparison>;
@@ -490,7 +475,7 @@ export function generateComparison(baseRun: RunMetadata, comparisonRun: RunMetad
 	return {
 		baseRun,
 		comparisonRun,
-		diff: computeDiff(baseRun.runTime, comparisonRun.runTime, false),
+		diff: baseRun.runTime - comparisonRun.runTime,
 		overallSplit: generateOverallComparisonSplit(baseRun, comparisonRun),
 		segmentSplits: generateComparisonSplits(baseRun, comparisonRun)
 	};
@@ -508,7 +493,7 @@ export function generateOverallComparisonSplit(baseRun: RunMetadata, comparisonR
 		time: baseRun.runTime,
 		segmentTime: baseRun.runTime,
 		hasComparison: true,
-		diff: computeDiff(baseRun.runTime, comparisonRun.runTime, false),
+		diff: baseRun.runTime - comparisonRun.runTime,
 		delta: 0,
 		statsComparisons: generateStatsComparison(baseRun.runSplits!.trackStats, comparisonRun.runSplits!.trackStats)
 	};
@@ -530,7 +515,6 @@ export function generateComparisonSplits(baseRun: RunMetadata, comparisonRun: Ru
 				subsegment.minorNum,
 				segmentsCount,
 				segment.subsegments.length,
-				false, // Function takes a RunMetadata which is only available for a completed run, not need to fround
 				true
 			)
 		)
