@@ -10,7 +10,8 @@ const RunStyleNames: ReadonlyMap<Style, string> = new Map([
 	[Style.S_ONLY, '#RunStyle_SOnly'],
 	[Style.BACKWARDS, '#RunStyle_Backwards'],
 	[Style.PRO, '#RunStyle_Pro'],
-	[Style.TELEPORT, '#RunStyle_Teleport']
+	[Style.TELEPORT, '#RunStyle_Teleport'],
+	[Style.LOW_GRAVITY, '#RunStyle_LowGravity']
 ]);
 
 export function getRunStyleName(style: Style): string {
