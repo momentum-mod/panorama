@@ -91,15 +91,18 @@
 
 						<RadioButton id="OnlineRadio" class="settings-nav__item" group="SettingsNav" onactivate="SettingsHandler.navigateToTab('OnlineSettings')">
 							<Label class="settings-nav__item-label" text="#Settings_Online" />
-							<Panel class="settings-nav__subsection settings-nav__subsection--3 settings-nav__subsection--hidden">
+							<Panel class="settings-nav__subsection settings-nav__subsection--5 settings-nav__subsection--hidden">
 								<RadioButton id="ReplayRadio" class="settings-nav__subitem" group="SettingsSubNav" onactivate="SettingsHandler.navigateToSubsection('OnlineSettings', 'ReplaySubSection')">
 									<Label class="settings-nav__subitem-label" text="#Settings_OnlineReplay_Title" />
+								</RadioButton>
+								<RadioButton id="GhostRadio" class="settings-nav__subitem" group="SettingsSubNav" onactivate="SettingsHandler.navigateToSubsection('OnlineSettings', 'GhostSubSection')">
+									<Label class="settings-nav__subitem-label" text="#Settings_OnlinePlayer_Title" />
 								</RadioButton>
 								<RadioButton id="OnlineGhostRadio" class="settings-nav__subitem" group="SettingsSubNav" onactivate="SettingsHandler.navigateToSubsection('OnlineSettings', 'OnlineGhostSubSection')">
 									<Label class="settings-nav__subitem-label" text="#Settings_OnlineGhost_Title" />
 								</RadioButton>
-								<RadioButton id="GhostRadio" class="settings-nav__subitem" group="SettingsSubNav" onactivate="SettingsHandler.navigateToSubsection('OnlineSettings', 'GhostSubSection')">
-									<Label class="settings-nav__subitem-label" text="#Settings_OnlinePlayer_Title" />
+								<RadioButton id="RunAnnouncementsRadio" class="settings-nav__subitem" group="SettingsSubNav" onactivate="SettingsHandler.navigateToSubsection('OnlineSettings', 'RunAnnouncementsSubSection')">
+									<Label class="settings-nav__subitem-label" text="#Settings_RunAnnouncements_Title" />
 								</RadioButton>
 								<RadioButton id="RichPresenceRadio" class="settings-nav__subitem" group="SettingsSubNav" onactivate="SettingsHandler.navigateToSubsection('OnlineSettings', 'RichPresenceSubSection')">
 									<Label class="settings-nav__subitem-label" text="#Settings_RichPresence_Title" />
