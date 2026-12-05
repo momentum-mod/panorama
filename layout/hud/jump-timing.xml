@@ -2,17 +2,17 @@
 	<styles>
 		<include src="file://{resources}/styles/main.scss" />
 	</styles>
-	
+
 	<scripts>
 		<include type="module" src="file://{scripts}/hud/jump-timing.ts" />
 	</scripts>
-	
-	<MomHudJumpTiming class="bhopjump__component">
-		<ConVarEnabler id="JumpTimingContainer" class="bhopjump__outer-container" convar="mom_hud_jump_timing" togglevisibility="true">
+
+	<MomHudJumpTiming class="bhopjump">
+		<Panel id="JumpTimingContainer" class="bhopjump__outer-container bhopjump__outer-container--hidden">
 			<Panel class="bhopjump__bar-container">
-				<ConVarEnabler convar="mom_hud_jump_timing_text" class="bhopjump__text-wrapper" togglevisibility="true">
-					<Label id="JumpEarlyLabel" class="bhopjump__text-wrapper--early" text="0" />
-				</ConVarEnabler>
+				<Panel class="bhopjump__text-wrapper">
+					<Label id="JumpEarlyLabel" class="bhopjump__text bhopjump__text--early" text="0" />
+				</Panel>
 				<Panel class="bhopjump__bar-tick-container">
 					<Panel id="BufferedJumpZones" class="bhopjump__bar-wrapper">
 						<Panel id="JumpEarlyZone" class="bhopjump__zone" />
@@ -25,11 +25,11 @@
 					</Panel>
 					<Panel id="JumpTickMarker" class="bhopjump__tick-marker" />
 				</Panel>
-				<ConVarEnabler convar="mom_hud_jump_timing_text" class="bhopjump__text-wrapper" togglevisibility="true">
-					<Label id="JumpLateLabel" class="bhopjump__text-wrapper--late" text="0" />
-				</ConVarEnabler>
+				<Panel class="bhopjump__text-wrapper">
+					<Label id="JumpLateLabel" class="bhopjump__text bhopjump__text--late" text="0" />
+				</Panel>
 			</Panel>
 			<Label id="JumpPerfPercentLabel" class="bhopjump__perf-percent" text="#JumpTiming_Label_PerfPercent" />
-		</ConVarEnabler>
+		</Panel>
 	</MomHudJumpTiming>
 </root>

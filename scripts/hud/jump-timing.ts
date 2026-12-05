@@ -1,8 +1,7 @@
 import { PanelHandler } from 'util/module-helpers';
-import { RegisterHUDPanelForGamemode } from 'util/register-for-gamemodes';
 import { RgbaTuple, tupleToRgbaString } from 'util/colors';
-import { GamemodeCategory } from 'common/web/enums/gamemode.enum';
-import { GamemodeCategories } from 'common/web/maps/gamemodes.map';
+import { GamemodeCategory, GamemodeCategoryToGamemode } from 'common/web/enums/gamemode.enum';
+import { CustomizerPropertyType, registerHUDCustomizerComponent } from 'common/hud-customizer';
 
 const Colors = {
 	RED: [255, 0, 0, 255] as RgbaTuple,
@@ -10,6 +9,8 @@ const Colors = {
 	DARK_RED: [80, 0, 0, 255] as RgbaTuple,
 	DARK_GREEN: [0, 80, 0, 255] as RgbaTuple
 };
+
+const PREVIEW_PERF_PERCENT = 0.75;
 
 @PanelHandler()
 class JumpTimingHandler {
@@ -28,58 +29,119 @@ class JumpTimingHandler {
 		tickMarker: $<Panel>('#JumpTickMarker')
 	};
 
+	// Customizable
+	maxEarlyTiming = 4;
+	maxLateTiming = 3;
+	/** Seconds */
+	displayTime = 2;
+	showPerfPercent = true;
+
 	perfWindow: number;
-	maxEarlyTiming: number;
-	maxLateTiming: number;
 	bufferedJumpingEnabled: boolean;
-	displayTime: number;
-	displayStartTime: number;
+	displayStartTime = 0;
+	previewing = false;
 
 	constructor() {
-		RegisterHUDPanelForGamemode({
-			gamemodes: [
-				//...GamemodeCategories.get(GamemodeCategory.BHOP), // TODO: Add stamina bhop game mode when it's in the game
-				...GamemodeCategories.get(GamemodeCategory.CLIMB)
+		registerHUDCustomizerComponent($.GetContextPanel(), {
+			name: $.Localize('#Customizer_Jump_Timing_Name'),
+			resizeX: true,
+			resizeY: false,
+			gamemode: GamemodeCategoryToGamemode.get(GamemodeCategory.CLIMB),
+			events: {
+				event: 'JumpTimingDataUpdate',
+				panel: this.panels.container,
+				callbackFn: (jumpTiming, perfPercent) => this.onJumpTimingUpdate(jumpTiming, perfPercent)
+			},
+			unhandledEvents: [
+				{ event: 'JumpTimingSettingChanged', callbackFn: () => this.onSettingsChanged() },
+				{ event: 'HudThink', callbackFn: () => this.updateVisibility() },
+				{ event: 'HudCustomizer_Opened', callbackFn: () => this.startPreview() },
+				{ event: 'HudCustomizer_Closed', callbackFn: () => this.stopPreview() }
 			],
-			onLoad: () => this.onMapInit(),
-			events: [
-				{
-					event: 'JumpTimingSettingChanged',
-					callback: () => this.updateSettings()
+			dynamicStyles: {
+				earlyRange: {
+					name: $.Localize('#Customizer_Jump_Timing_EarlyRange'),
+					type: CustomizerPropertyType.NUMBER_ENTRY,
+					settingProps: { min: 1, max: 8 },
+					callbackFunc: (_, value) => (this.maxEarlyTiming = value),
+					onChanged: () => this.onSettingsChanged()
 				},
-				{
-					event: 'HudThink',
-					callback: () => this.updateVisibility()
+				lateRange: {
+					name: $.Localize('#Customizer_Jump_Timing_LateRange'),
+					type: CustomizerPropertyType.NUMBER_ENTRY,
+					settingProps: { min: 1, max: 8 },
+					callbackFunc: (_, value) => (this.maxLateTiming = value),
+					onChanged: () => this.onSettingsChanged()
+				},
+				displayTime: {
+					name: $.Localize('#Customizer_Jump_Timing_DisplayTime'),
+					type: CustomizerPropertyType.SLIDER,
+					settingProps: { min: 0.5, max: 5, increment: 0.1 },
+					callbackFunc: (_, value) => (this.displayTime = value)
+				},
+				showText: {
+					name: $.Localize('#Customizer_Jump_Timing_ShowText'),
+					type: CustomizerPropertyType.CHECKBOX,
+					// Only the labels, so their columns keep the bar's width
+					targetPanel: '.bhopjump__text',
+					callbackFunc: (panel, value) => panel.SetHasClass('transparent', !value)
+				},
+				showPerfPercent: {
+					name: $.Localize('#Customizer_Jump_Timing_ShowPerfPercent'),
+					type: CustomizerPropertyType.CHECKBOX,
+					callbackFunc: (_, value) => (this.showPerfPercent = value),
+					onChanged: () => this.onSettingsChanged()
+				},
+				fontStyling: {
+					name: $.Localize('#Customizer_FontStyling'),
+					type: CustomizerPropertyType.NONE,
+					expandable: true,
+					children: [{ styleID: 'font' }, { styleID: 'fontSize' }, { styleID: 'fontColor' }]
+				},
+				font: {
+					name: $.Localize('#Customizer_Font'),
+					type: CustomizerPropertyType.FONT_PICKER,
+					targetPanel: ['.bhopjump__text', '.bhopjump__perf-percent'],
+					styleProperty: 'fontFamily',
+					valueFn: (value) => `"${value}"`
+				},
+				fontSize: {
+					name: $.Localize('#Customizer_FontSize'),
+					type: CustomizerPropertyType.NUMBER_ENTRY,
+					targetPanel: '.bhopjump__text',
+					styleProperty: 'fontSize',
+					valueFn: (value) => `${value}px`,
+					// The tick labels sit in fixed-width columns beside the bar
+					settingProps: { min: 8, max: 32 }
+				},
+				fontColor: {
+					name: $.Localize('#Customizer_FontColor'),
+					type: CustomizerPropertyType.COLOR_PICKER,
+					targetPanel: ['.bhopjump__text', '.bhopjump__perf-percent'],
+					styleProperty: 'color'
 				}
-			],
-			handledEvents: [
-				{
-					event: 'JumpTimingDataUpdate',
-					panel: this.panels.container,
-					callback: (jumpTiming, perfPercent) => this.onJumpTimingUpdate(jumpTiming, perfPercent)
-				}
-			]
+			},
+			postInit: () => this.updateSettings()
 		});
 
-		this.panels.container.visible = false;
 		this.panels.scrollLateZone1.style.backgroundColor = tupleToRgbaString(Colors.RED);
 		this.panels.scrollLateZone2.style.backgroundColor = tupleToRgbaString(Colors.DARK_RED);
 	}
 
-	onMapInit() {
+	onSettingsChanged() {
 		this.updateSettings();
+		if (this.previewing) this.showPreview();
 	}
 
 	updateSettings() {
-		this.maxEarlyTiming = GameInterfaceAPI.GetSettingInt('mom_hud_jump_timing_early_range');
-		this.maxLateTiming = GameInterfaceAPI.GetSettingInt('mom_hud_jump_timing_late_range');
 		this.perfWindow = GameInterfaceAPI.GetSettingInt('mom_mv_buffered_jump_perf_window');
 		this.bufferedJumpingEnabled = GameInterfaceAPI.GetSettingInt('mom_mv_autohop_mode') === 2;
-		this.displayTime = GameInterfaceAPI.GetSettingFloat('mom_hud_jump_timing_display_time');
 
 		this.panels.earlyLabel.visible = this.bufferedJumpingEnabled;
 		this.panels.bufferedJumpZones.visible = this.bufferedJumpingEnabled;
 		this.panels.scrollZones.visible = !this.bufferedJumpingEnabled;
+
+		if (!this.showPerfPercent) this.panels.perfPercentLabel.visible = false;
 
 		if (this.bufferedJumpingEnabled) {
 			const maxTimingWindow = this.maxEarlyTiming + this.maxLateTiming;
@@ -96,14 +158,35 @@ class JumpTimingHandler {
 		}
 	}
 
+	startPreview() {
+		this.previewing = true;
+		this.showPreview();
+	}
+
+	stopPreview() {
+		this.previewing = false;
+		this.setShown(false);
+	}
+
+	showPreview() {
+		// One tick early, or one tick late when scrolling
+		this.onJumpTimingUpdate(this.bufferedJumpingEnabled ? -1 : 1, PREVIEW_PERF_PERCENT);
+	}
+
+	setShown(shown: boolean) {
+		this.panels.container.SetHasClass('bhopjump__outer-container--hidden', !shown);
+	}
+
 	updateVisibility() {
+		if (this.previewing) return;
+
 		if (MomentumMovementAPI.GetCurrentTime() - this.displayStartTime > this.displayTime) {
-			this.panels.container.visible = false;
+			this.setShown(false);
 		}
 	}
 
 	onJumpTimingUpdate(jumpTiming: number, perfPercent: float) {
-		this.panels.container.visible = true;
+		this.setShown(true);
 		this.displayStartTime = MomentumMovementAPI.GetCurrentTime();
 
 		const clampedJumpTiming = Math.max(Math.min(jumpTiming, this.maxLateTiming), -this.maxEarlyTiming);
@@ -158,7 +241,7 @@ class JumpTimingHandler {
 		this.panels.lateLabel.text = jumpTiming > 0 ? jumpTiming : 0;
 
 		// Display perfect jump percent
-		if (perfPercent < 0) {
+		if (!this.showPerfPercent || perfPercent < 0) {
 			this.panels.perfPercentLabel.visible = false;
 		} else {
 			this.panels.perfPercentLabel.visible = true;
