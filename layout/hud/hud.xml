@@ -56,12 +56,12 @@
         <MomHudDFJump id="DFJump"/>
         <MomHudPowerupTimer id="PowerupTimer"/>
         <MomHudAhopSprint id="AhopSprint"/>
+        <MomHudJumpTiming id="JumpTiming" />
 
         <!-- Not in customizer -->
 		<ConVarEnabler class="full" convar="mom_zoning_enable" togglevisibility="true" hittest="false" hittestchildren="false">
 			<MomHudZoning />
 		</ConVarEnabler>
-        <MomHudJumpTiming />
         <HudHintText id="HudHintText" /> <!-- TODO: No idea how to even check what this does -->
 
         <!-- Old, broken hud elements, might get revived some day, not important -->
