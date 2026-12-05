@@ -15,13 +15,13 @@
 
 	&__bar-container {
 		width: 100%;
-		height: $bhopjump-height;
+		height: fit-children;
 		flow-children: right;
 	}
 
 	&__bar-tick-container {
 		width: fill-parent-flow(1);
-		height: 20px;
+		height: $bhopjump-height;
 		vertical-align: center;
 	}
 
@@ -37,8 +37,8 @@
 
 	&__text-wrapper {
 		width: 64px;
-		height: $bhopjump-height;
-		vertical-align: top;
+		height: fit-children;
+		vertical-align: center;
 	}
 
 	&__text {
@@ -54,6 +54,11 @@
 			horizontal-align: left;
 			padding-left: $bhopjump-padding;
 		}
+	}
+
+	&__single {
+		horizontal-align: center;
+		flow-children: right;
 	}
 
 	&__zone {
