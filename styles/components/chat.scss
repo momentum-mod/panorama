@@ -236,7 +236,8 @@
 
 .chatmsg-chat,
 .chatmsg-lobby,
-.chatmsg-map {
+.chatmsg-map,
+.chatmsg-timer {
 	&__user {
 		font-weight: bold;
 	}

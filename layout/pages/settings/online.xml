@@ -123,6 +123,40 @@
 
 			<Panel class="settings-page__spacer" />
 
+			<Panel id="RunAnnouncementsSubSection" class="settings-group">
+				<Panel class="settings-group__header">
+					<Label class="settings-group__title" text="#Settings_RunAnnouncements_Title" tags="online,lobby,multiplayer,notification,toast,wr,pb" />
+
+					<TooltipPanel class="settings-group__reset" tooltip="#Settings_General_Reset">
+						<Button class="button" onactivate="SettingsPage.resetSettings('RunAnnouncementsSubSection');">
+							<Image class="button__icon" src="file://{images}/reset.svg" />
+						</Button>
+					</TooltipPanel>
+				</Panel>
+
+				<SettingsEnum text="#Settings_RunAnnouncements_Map" convar="mom_run_announcements_map" infomessage="#Settings_RunAnnouncements_Map_Info" tags="world record">
+					<RadioButton group="runannouncementsmap" text="#Common_Off" value="0" />
+					<RadioButton group="runannouncementsmap" text="#Common_On" value="1" />
+				</SettingsEnum>
+
+				<SettingsEnum text="#Settings_RunAnnouncements_Lobby" convar="mom_run_announcements_lobby" infomessage="#Settings_RunAnnouncements_Lobby_Info" tags="personal best,world record">
+					<RadioButton group="runannouncementslobby" text="#Common_Off" value="0" />
+					<RadioButton group="runannouncementslobby" text="#Common_On" value="1" />
+				</SettingsEnum>
+
+				<SettingsEnum text="#Settings_RunAnnouncements_LobbyStages" convar="mom_run_announcements_lobby_stages" infomessage="#Settings_RunAnnouncements_LobbyStages_Info" tags="world record">
+					<RadioButton group="runannouncementslobbystages" text="#Common_Off" value="0" />
+					<RadioButton group="runannouncementslobbystages" text="#Common_On" value="1" />
+				</SettingsEnum>
+
+				<SettingsEnum text="#Settings_RunAnnouncements_Spectate" convar="mom_run_announcements_spectate" infomessage="#Settings_RunAnnouncements_Spectate_Info" tags="spectator,spectating">
+					<RadioButton group="runannouncementsspectate" text="#Common_Off" value="0" />
+					<RadioButton group="runannouncementsspectate" text="#Common_On" value="1" />
+				</SettingsEnum>
+			</Panel>
+
+			<Panel class="settings-page__spacer" />
+
 			<Panel id="RichPresenceSubSection" class="settings-group">
 				<Panel class="settings-group__header">
 					<Label class="settings-group__title" text="#Settings_RichPresence_Title" />
