@@ -1773,36 +1773,72 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					const slider = panel.FindChildTraverse<Slider>('Slider')!;
 					const textEntry = panel.FindChildTraverse<TextEntry>('Value')!;
 
-					textEntry.text = component.dynamicStyles[styleID]?.value.toString() ?? 0;
-
 					if (dynamicStyle.properties.settingProps) {
 						Object.assign(slider, dynamicStyle.properties.settingProps);
 					}
 
-					slider.SetPanelEvent('onvaluechanged', () => {
-						textEntry.text = slider.value.toFixed(0);
+					// As many decimals as the increment has. It's stored as a float, so 0.1 comes back as 0.10000000149
+					const scaledIncrement = (decimals: number) => slider.increment * 10 ** decimals;
+					let decimals = 0;
+					while (
+						decimals < 4 &&
+						Math.abs(scaledIncrement(decimals) - Math.round(scaledIncrement(decimals))) > 1e-4
+					)
+						decimals++;
+					const round = (value: number) => +value.toFixed(decimals);
+					const snapToSlider = (value: number) => {
+						const snapped =
+							slider.min + Math.round((value - slider.min) / slider.increment) * slider.increment;
+						return round(Math.min(Math.max(snapped, slider.min), slider.max));
+					};
 
-						component.setDynamicStyle(styleID, slider.value);
-						updateChildVisibility(styleID, slider.value);
+					const initialValue = (resolveValue(component.dynamicStyles[styleID]?.value) as number) ?? 0;
+					slider.value = initialValue;
+					textEntry.text = initialValue.toFixed(decimals);
+					let typedValue = round(initialValue);
+
+					const applyValue = (value: number) => {
+						component.setDynamicStyle(styleID, value);
+						updateChildVisibility(styleID, value);
 
 						// Wait for panorama to layout the panel in case the size changes
 						$.Schedule(0.1, () => this.updateActiveComponentOverlayPosition());
+					};
+
+					slider.SetPanelEvent('onvaluechanged', () => {
+						const value = round(slider.value);
+						// Leave the text alone when this is the typed value, or a trailing decimal point gets eaten
+						if (value !== typedValue) {
+							typedValue = value;
+							textEntry.text = value.toFixed(decimals);
+						}
+
+						applyValue(value);
 					});
 
 					textEntry.SetPanelEvent('ontextentrychange', () => {
-						slider.value = +textEntry.text;
+						const typed = +textEntry.text;
+						if (textEntry.text.trim() === '' || Number.isNaN(typed)) return;
 
-						component.setDynamicStyle(styleID, slider.value);
-						updateChildVisibility(styleID, slider.value);
-
-						// Wait for panorama to layout the panel in case the size changes
-						$.Schedule(0.1, () => this.updateActiveComponentOverlayPosition());
+						typedValue = snapToSlider(typed);
+						slider.value = typedValue;
+						applyValue(typedValue);
 					});
+
+					// The text keeps what was typed until it's done, then shows the value that was applied
+					const commitText = () => {
+						const value = round(slider.value);
+						typedValue = value;
+						textEntry.text = value.toFixed(decimals);
+					};
+					textEntry.SetPanelEvent('oninputsubmit', commitText);
+					textEntry.SetPanelEvent('onblur', commitText);
 
 					refreshMap.set(styleID, () => {
 						const newValue = resolveValue(component.dynamicStyles[styleID]?.value) as number;
 						slider.value = newValue;
-						textEntry.text = newValue.toFixed(0);
+						typedValue = round(newValue);
+						textEntry.text = newValue.toFixed(decimals);
 					});
 
 					break;
