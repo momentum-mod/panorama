@@ -12,8 +12,6 @@ const Colors = {
 };
 
 const PREVIEW_PERF_PERCENT = 0.75;
-/** Layout pixels */
-const TICK_MARKER_WIDTH = 2;
 
 @PanelHandler()
 class JumpTimingHandler {
@@ -43,6 +41,8 @@ class JumpTimingHandler {
 	maxEarlyTiming = 4;
 	maxLateTiming = 3;
 	barStyle: 'zones' | 'line' = 'zones';
+	/** Layout pixels */
+	tickWidth = 3;
 	colorTick = false;
 	showText = true;
 	colorByTiming = false;
@@ -91,6 +91,7 @@ class JumpTimingHandler {
 						{ styleID: 'earlyRange', showWhen: true },
 						{ styleID: 'lateRange', showWhen: true },
 						{ styleID: 'barStyle', showWhen: true },
+						{ styleID: 'tickWidth', showWhen: true },
 						{ styleID: 'colorTick', showWhen: true }
 					],
 					callbackFunc: (_, value) => (this.showBar = value),
@@ -118,6 +119,13 @@ class JumpTimingHandler {
 						{ label: $.Localize('#Customizer_Jump_Timing_BarStyle_Line'), value: 'line' }
 					],
 					callbackFunc: (_, value) => (this.barStyle = value as 'zones' | 'line'),
+					onChanged: () => this.onSettingsChanged()
+				},
+				tickWidth: {
+					name: $.Localize('#Customizer_Jump_Timing_TickWidth'),
+					type: CustomizerPropertyType.NUMBER_ENTRY,
+					settingProps: { min: 1, max: 10 },
+					callbackFunc: (_, value) => (this.tickWidth = value),
 					onChanged: () => this.onSettingsChanged()
 				},
 				colorTick: {
@@ -348,12 +356,12 @@ class JumpTimingHandler {
 
 		// A bar that hasn't been laid out since it was shown has no position yet
 		if (!Number.isFinite(trackX) || trackWidth <= 0) {
-			marker.style.width = `${TICK_MARKER_WIDTH}px`;
+			marker.style.width = `${this.tickWidth}px`;
 			marker.style.marginLeft = `${fraction * 100}%`;
 			return;
 		}
 
-		const width = Math.max(1, Math.round(TICK_MARKER_WIDTH * scale));
+		const width = Math.max(1, Math.round(this.tickWidth * scale));
 		const left = Math.round(trackX + Math.min(fraction * trackWidth, trackWidth - width)) - trackX;
 
 		marker.style.width = `${width / scale}px`;
