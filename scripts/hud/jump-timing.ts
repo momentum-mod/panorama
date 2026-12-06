@@ -49,7 +49,8 @@ class JumpTimingHandler {
 	timingColors = {
 		perfect: 'rgba(0, 220, 80, 1)' as rgbaColor,
 		nearPerfect: 'rgba(255, 170, 0, 1)' as rgbaColor,
-		off: 'rgba(235, 40, 40, 1)' as rgbaColor
+		off: 'rgba(235, 40, 40, 1)' as rgbaColor,
+		early: 'rgba(60, 150, 255, 1)' as rgbaColor
 	};
 	fontColor = 'rgba(255, 255, 255, 1)' as rgbaColor;
 	/** Seconds */
@@ -154,7 +155,12 @@ class JumpTimingHandler {
 					tooltip: $.Localize('#Customizer_Jump_Timing_TimingColors_Tooltip'),
 					type: CustomizerPropertyType.NONE,
 					expandable: true,
-					children: [{ styleID: 'perfectColor' }, { styleID: 'nearPerfectColor' }, { styleID: 'offColor' }]
+					children: [
+						{ styleID: 'perfectColor' },
+						{ styleID: 'nearPerfectColor' },
+						{ styleID: 'offColor' },
+						{ styleID: 'earlyColor' }
+					]
 				},
 				perfectColor: {
 					name: $.Localize('#Customizer_Jump_Timing_Perfect'),
@@ -174,6 +180,13 @@ class JumpTimingHandler {
 					tooltip: $.Localize('#Customizer_Jump_Timing_Off_Tooltip'),
 					type: CustomizerPropertyType.COLOR_PICKER,
 					callbackFunc: (_, value) => (this.timingColors.off = value as rgbaColor),
+					onChanged: () => this.onSettingsChanged()
+				},
+				earlyColor: {
+					name: $.Localize('#Customizer_Jump_Timing_Early'),
+					tooltip: $.Localize('#Customizer_Jump_Timing_Early_Tooltip'),
+					type: CustomizerPropertyType.COLOR_PICKER,
+					callbackFunc: (_, value) => (this.timingColors.early = value as rgbaColor),
 					onChanged: () => this.onSettingsChanged()
 				},
 				displayTime: {
@@ -319,7 +332,7 @@ class JumpTimingHandler {
 
 		const earlyTicks = -jumpTiming;
 		if (earlyTicks <= this.perfWindow) return this.timingColors.perfect;
-		return earlyTicks <= this.nearPerfWindow ? this.timingColors.nearPerfect : this.timingColors.off;
+		return earlyTicks <= this.nearPerfWindow ? this.timingColors.nearPerfect : this.timingColors.early;
 	}
 
 	updateTickMarkerColor() {
