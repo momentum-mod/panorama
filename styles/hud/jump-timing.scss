@@ -35,6 +35,15 @@
 		vertical-align: center;
 	}
 
+	&__bar-line {
+		width: 100%;
+		height: 2px;
+		background-color: $white;
+		opacity: $bhopjump-opacity;
+		vertical-align: center;
+		visibility: collapse;
+	}
+
 	&__text-wrapper {
 		width: 64px;
 		height: fit-children;
