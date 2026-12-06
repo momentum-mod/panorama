@@ -12,6 +12,8 @@ const Colors = {
 };
 
 const PREVIEW_PERF_PERCENT = 0.75;
+/** Layout pixels */
+const TICK_MARKER_WIDTH = 2;
 
 @PanelHandler()
 class JumpTimingHandler {
@@ -336,6 +338,28 @@ class JumpTimingHandler {
 		this.panels.tickLabel.style.color = color;
 	}
 
+	/** Both edges land on whole screen pixels, or the marker's drawn width changes with its position */
+	positionTickMarker(fraction: number) {
+		const marker = this.panels.tickMarker;
+		const track = marker.GetParent();
+		const scale = track.actualuiscale_x;
+		const trackWidth = track.actuallayoutwidth;
+		const trackX = (track.GetPositionWithinWindow() as { x: number; y: number }).x;
+
+		// A bar that hasn't been laid out since it was shown has no position yet
+		if (!Number.isFinite(trackX) || trackWidth <= 0) {
+			marker.style.width = `${TICK_MARKER_WIDTH}px`;
+			marker.style.marginLeft = `${fraction * 100}%`;
+			return;
+		}
+
+		const width = Math.max(1, Math.round(TICK_MARKER_WIDTH * scale));
+		const left = Math.round(trackX + Math.min(fraction * trackWidth, trackWidth - width)) - trackX;
+
+		marker.style.width = `${width / scale}px`;
+		marker.style.marginLeft = `${left / scale}px`;
+	}
+
 	updateBar(jumpTiming: number) {
 		const clampedJumpTiming = Math.max(Math.min(jumpTiming, this.maxLateTiming), -this.maxEarlyTiming);
 
@@ -349,15 +373,7 @@ class JumpTimingHandler {
 			tickPosition = (clampedJumpTiming / this.maxLateTiming) * 100;
 		}
 
-		if (tickPosition < 100) {
-			this.panels.tickMarker.style.marginLeft = `${tickPosition}%`;
-			this.panels.tickMarker.style.horizontalAlign = 'left';
-		} else {
-			// Note: This is needed to prevent the tick from going past the full width of the bar
-			this.panels.tickMarker.style.marginLeft = '0%';
-			this.panels.tickMarker.style.horizontalAlign = 'right';
-		}
-
+		this.positionTickMarker(tickPosition / 100);
 		this.panels.tickMarker.visible = true;
 
 		// Update zones based on jump timing
