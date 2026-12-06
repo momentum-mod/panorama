@@ -23,6 +23,7 @@
 						<Panel id="ScrollLateZone1" class="bhopjump__zone" />
 						<Panel id="ScrollLateZone2" class="bhopjump__zone" />
 					</Panel>
+					<Panel id="JumpBarLine" class="bhopjump__bar-line" />
 					<Panel id="JumpTickMarker" class="bhopjump__tick-marker" />
 				</Panel>
 				<Panel class="bhopjump__text-wrapper">

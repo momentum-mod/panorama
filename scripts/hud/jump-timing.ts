@@ -7,7 +7,8 @@ const Colors = {
 	RED: [255, 0, 0, 255] as RgbaTuple,
 	GREEN: [0, 255, 0, 255] as RgbaTuple,
 	DARK_RED: [80, 0, 0, 255] as RgbaTuple,
-	DARK_GREEN: [0, 80, 0, 255] as RgbaTuple
+	DARK_GREEN: [0, 80, 0, 255] as RgbaTuple,
+	WHITE: [255, 255, 255, 255] as RgbaTuple
 };
 
 const PREVIEW_PERF_PERCENT = 0.75;
@@ -31,6 +32,7 @@ class JumpTimingHandler {
 		scrollLateZone1: $<Panel>('#ScrollLateZone1'),
 		scrollLateZone2: $<Panel>('#ScrollLateZone2'),
 		perfPercentLabel: $<Label>('#JumpPerfPercentLabel'),
+		barLine: $<Panel>('#JumpBarLine'),
 		tickMarker: $<Panel>('#JumpTickMarker')
 	};
 
@@ -38,6 +40,8 @@ class JumpTimingHandler {
 	showBar = true;
 	maxEarlyTiming = 4;
 	maxLateTiming = 3;
+	barStyle: 'zones' | 'line' = 'zones';
+	colorTick = false;
 	showText = true;
 	colorByTiming = false;
 	timingColors = {
@@ -83,7 +87,9 @@ class JumpTimingHandler {
 					type: CustomizerPropertyType.CHECKBOX,
 					children: [
 						{ styleID: 'earlyRange', showWhen: true },
-						{ styleID: 'lateRange', showWhen: true }
+						{ styleID: 'lateRange', showWhen: true },
+						{ styleID: 'barStyle', showWhen: true },
+						{ styleID: 'colorTick', showWhen: true }
 					],
 					callbackFunc: (_, value) => (this.showBar = value),
 					onChanged: () => this.onSettingsChanged()
@@ -102,6 +108,23 @@ class JumpTimingHandler {
 					callbackFunc: (_, value) => (this.maxLateTiming = value),
 					onChanged: () => this.onSettingsChanged()
 				},
+				barStyle: {
+					name: $.Localize('#Customizer_Jump_Timing_BarStyle'),
+					type: CustomizerPropertyType.DROPDOWN,
+					options: [
+						{ label: $.Localize('#Customizer_Jump_Timing_BarStyle_Zones'), value: 'zones' },
+						{ label: $.Localize('#Customizer_Jump_Timing_BarStyle_Line'), value: 'line' }
+					],
+					callbackFunc: (_, value) => (this.barStyle = value as 'zones' | 'line'),
+					onChanged: () => this.onSettingsChanged()
+				},
+				colorTick: {
+					name: $.Localize('#Customizer_Jump_Timing_ColorTick'),
+					tooltip: $.Localize('#Customizer_Jump_Timing_ColorTick_Tooltip'),
+					type: CustomizerPropertyType.CHECKBOX,
+					callbackFunc: (_, value) => (this.colorTick = value),
+					onChanged: () => this.onSettingsChanged()
+				},
 				showText: {
 					name: $.Localize('#Customizer_Jump_Timing_ShowText'),
 					tooltip: $.Localize('#Customizer_Jump_Timing_ShowText_Tooltip'),
@@ -113,13 +136,15 @@ class JumpTimingHandler {
 				colorByTiming: {
 					name: $.Localize('#Customizer_Jump_Timing_ColorByTiming'),
 					type: CustomizerPropertyType.CHECKBOX,
-					children: [
-						{ styleID: 'perfectColor', showWhen: true },
-						{ styleID: 'nearPerfectColor', showWhen: true },
-						{ styleID: 'offColor', showWhen: true }
-					],
 					callbackFunc: (_, value) => (this.colorByTiming = value),
 					onChanged: () => this.onSettingsChanged()
+				},
+				timingColors: {
+					name: $.Localize('#Customizer_Jump_Timing_TimingColors'),
+					tooltip: $.Localize('#Customizer_Jump_Timing_TimingColors_Tooltip'),
+					type: CustomizerPropertyType.NONE,
+					expandable: true,
+					children: [{ styleID: 'perfectColor' }, { styleID: 'nearPerfectColor' }, { styleID: 'offColor' }]
 				},
 				perfectColor: {
 					name: $.Localize('#Customizer_Jump_Timing_Perfect'),
@@ -208,12 +233,15 @@ class JumpTimingHandler {
 		this.panels.lateLabel.SetHasClass('transparent', !this.showText);
 
 		this.panels.earlyLabel.visible = this.bufferedJumpingEnabled;
-		this.panels.bufferedJumpZones.visible = this.bufferedJumpingEnabled;
-		this.panels.scrollZones.visible = !this.bufferedJumpingEnabled;
+		const showZones = this.barStyle === 'zones';
+		this.panels.bufferedJumpZones.visible = this.bufferedJumpingEnabled && showZones;
+		this.panels.scrollZones.visible = !this.bufferedJumpingEnabled && showZones;
+		this.panels.barLine.visible = !showZones;
 
 		if (!this.showPerfPercent) this.panels.perfPercentLabel.visible = false;
 
 		this.updateTickLabels();
+		this.updateTickMarkerColor();
 
 		if (this.bufferedJumpingEnabled) {
 			const maxTimingWindow = this.maxEarlyTiming + this.maxLateTiming;
@@ -264,6 +292,7 @@ class JumpTimingHandler {
 
 		if (this.showBar) this.updateBar(jumpTiming);
 		this.updateTickLabels();
+		this.updateTickMarkerColor();
 
 		// Display perfect jump percent
 		if (!this.showPerfPercent || perfPercent < 0) {
@@ -281,6 +310,12 @@ class JumpTimingHandler {
 		const earlyTicks = -jumpTiming;
 		if (earlyTicks <= this.perfWindow) return this.timingColors.perfect;
 		return earlyTicks <= this.nearPerfWindow ? this.timingColors.nearPerfect : this.timingColors.off;
+	}
+
+	updateTickMarkerColor() {
+		this.panels.tickMarker.style.backgroundColor = this.colorTick
+			? this.getTimingColor(this.lastJumpTiming)
+			: tupleToRgbaString(Colors.WHITE);
 	}
 
 	updateTickLabels() {
