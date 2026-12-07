@@ -326,8 +326,11 @@ export class TrackSelectorHandler {
 		const groups = this.panels.container.Children();
 		groups.forEach((group, index) => group.SetHasClass('tracks-container--last', index === groups.length - 1));
 
+		// Only tracks that got a panel can be selected (hidden tracks are skipped on the map selector).
+		const selectable = tracks.filter((t) => this.trackPanels.has(TrackSelectorHandler.trackKey(t)));
+
 		// Keep the user's track selection across re-renders instead of snapping back to main.
-		const remembered = tracks.find((t) => TrackSelectorHandler.trackKey(t) === this.selectedTrackKey);
+		const remembered = selectable.find((t) => TrackSelectorHandler.trackKey(t) === this.selectedTrackKey);
 		if (reuse && remembered) {
 			// The selected panel stays selected through an in-place update, so don't reselect (that
 			// would reset the leaderboard's page) -- just refresh its rank/total for the current style.
@@ -335,8 +338,9 @@ export class TrackSelectorHandler {
 			this.refreshSelectedTrackStats(remembered);
 		} else {
 			// Rebuilt panels start unselected: select the remembered track, or main if it's gone.
+			// If Main doesn't exist select the first track that does.
 			// SetSelected fires onselect, which loads that track's leaderboard.
-			const target = remembered ?? tracks.find((t) => t.trackType === TrackType.MAIN) ?? tracks[0];
+			const target = remembered ?? selectable.find((t) => t.trackType === TrackType.MAIN) ?? selectable[0];
 			if (target) {
 				this.selectedTrackKey = TrackSelectorHandler.trackKey(target);
 				this.trackPanels.get(this.selectedTrackKey)?.SetSelected(true);
