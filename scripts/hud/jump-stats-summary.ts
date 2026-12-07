@@ -75,6 +75,7 @@ class JumpStatsSummaryHandler extends JumpStatsComponent {
 						{ styleID: 'showStrafes' },
 						{ styleID: 'showSync' },
 						{ styleID: 'showMaxSpeed' },
+						{ styleID: 'showSpeedGain' },
 						{ styleID: 'showHeight' },
 						{ styleID: 'showAirtime' }
 					]
@@ -93,6 +94,10 @@ class JumpStatsSummaryHandler extends JumpStatsComponent {
 				showMaxSpeed: {
 					name: $.Localize('#Customizer_Jump_Stats_ShowMaxSpeed'),
 					...line('max-speed')
+				},
+				showSpeedGain: {
+					name: $.Localize('#Customizer_Jump_Stats_Summary_ShowSpeedGain'),
+					...line('speed-gain')
 				},
 				showHeight: { name: $.Localize('#Customizer_Jump_Stats_Summary_ShowHeight'), ...line('height') },
 				showAirtime: {
@@ -115,6 +120,7 @@ class JumpStatsSummaryHandler extends JumpStatsComponent {
 		cp.SetDialogVariableInt('strafes', stats.strafeCount);
 		cp.SetDialogVariable('sync', `${(stats.sync * 100).toFixed(0)}%`);
 		cp.SetDialogVariable('max_speed', stats.maxSpeed.toFixed(1));
+		cp.SetDialogVariable('speed_gain', (stats.maxSpeed - stats.prestrafe).toFixed(1));
 		cp.SetDialogVariable('height', stats.height.toFixed(1));
 		cp.SetDialogVariable('airtime', stats.airtime.toFixed(3));
 

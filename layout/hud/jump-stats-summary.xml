@@ -15,6 +15,7 @@
 			<Label class="jumpstats-summary__line jumpstats-summary__line--strafes" text="#JumpStats_Summary_Strafes" />
 			<Label class="jumpstats-summary__line jumpstats-summary__line--sync" text="#JumpStats_Summary_Sync" />
 			<Label class="jumpstats-summary__line jumpstats-summary__line--max-speed" text="#JumpStats_Summary_MaxSpeed" />
+			<Label class="jumpstats-summary__line jumpstats-summary__line--speed-gain" text="#JumpStats_Summary_SpeedGain" />
 			<Label class="jumpstats-summary__line jumpstats-summary__line--height" text="#JumpStats_Summary_Height" />
 			<Label class="jumpstats-summary__line jumpstats-summary__line--airtime" text="#JumpStats_Summary_Airtime" />
 		</Panel>
