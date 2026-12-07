@@ -114,6 +114,8 @@ export class TrackSelectorHandler {
 	updateTrackData(completions: MapUserCompletions, loading = false) {
 		if (!this.leaderboards || !completions) return;
 
+		const gamemodeChanged = this.leaderboards.handler.state.gamemode !== completions.gamemode;
+
 		this.leaderboards.handler.setMapID(completions.mapID);
 		this.leaderboards.handler.setGamemode(completions.gamemode);
 		this.leaderboards.handler.setLocalOnly(false);
@@ -124,7 +126,7 @@ export class TrackSelectorHandler {
 		const tracks = completions.tracks ?? [];
 
 		this.setWaitingForTracks(loading && tracks.length === 0);
-		this.renderTracks(tracks);
+		this.renderTracks(tracks, gamemodeChanged);
 
 		// No track gets selected, so nothing would replace the previous map's records
 		if (tracks.length === 0) {
@@ -215,7 +217,8 @@ export class TrackSelectorHandler {
 		this.selectedTrackKey = null;
 	}
 
-	private renderTracks(tracks: TrackEntry[]) {
+	/** `refetchRecords`: the leaderboard's query changed, so a kept selection still has to reload its records. */
+	private renderTracks(tracks: TrackEntry[], refetchRecords = false) {
 		const signature = tracks.map((t) => TrackSelectorHandler.trackKey(t)).join('|');
 
 		// Reuse existing panels when the track set is unchanged (i.e. a style switch), so only the
@@ -328,7 +331,9 @@ export class TrackSelectorHandler {
 
 		// Keep the user's track selection across re-renders instead of snapping back to main.
 		const remembered = tracks.find((t) => TrackSelectorHandler.trackKey(t) === this.selectedTrackKey);
-		if (reuse && remembered) {
+		if (reuse && remembered && refetchRecords) {
+			this.applyTrackSelection(remembered);
+		} else if (reuse && remembered) {
 			// The selected panel stays selected through an in-place update, so don't reselect (that
 			// would reset the leaderboard's page) -- just refresh its rank/total for the current style.
 			// The records themselves are refetched by the caller's setStyle on a style switch.
