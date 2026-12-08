@@ -126,18 +126,15 @@ export class TrackSelectorHandler {
 		const tracks = completions.tracks ?? [];
 
 		this.setWaitingForTracks(loading && tracks.length === 0);
-		this.renderTracks(tracks, gamemodeChanged);
-
-		// No track gets selected, so nothing would replace the previous map's records
-		if (tracks.length === 0) {
-			this.leaderboards.handler.clearRecords(
-				loading
-					? LeaderboardStatusType.TIMES_LOADING
-					: completions.fetchFailed
-						? LeaderboardStatusType.SERVER_ERROR
-						: LeaderboardStatusType.NO_TIMES_RETURNED
-			);
-		}
+		this.renderTracks(
+			tracks,
+			gamemodeChanged,
+			loading
+				? LeaderboardStatusType.TIMES_LOADING
+				: completions.fetchFailed
+					? LeaderboardStatusType.SERVER_ERROR
+					: LeaderboardStatusType.NO_TIMES_RETURNED
+		);
 	}
 
 	private setWaitingForTracks(waiting: boolean) {
@@ -217,8 +214,15 @@ export class TrackSelectorHandler {
 		this.selectedTrackKey = null;
 	}
 
-	/** `refetchRecords`: the leaderboard's query changed, so a kept selection still has to reload its records. */
-	private renderTracks(tracks: TrackEntry[], refetchRecords = false) {
+	/**
+	 * `refetchRecords`: the leaderboard's query changed, so a kept selection still has to reload its records.
+	 * `emptyStatus`: the leaderboard status shown when no track can be selected.
+	 */
+	private renderTracks(
+		tracks: TrackEntry[],
+		refetchRecords = false,
+		emptyStatus = LeaderboardStatusType.NO_TIMES_RETURNED
+	) {
 		const signature = tracks.map((t) => TrackSelectorHandler.trackKey(t)).join('|');
 
 		// Reuse existing panels when the track set is unchanged (i.e. a style switch), so only the
@@ -353,6 +357,12 @@ export class TrackSelectorHandler {
 				if (reuse) {
 					this.applyTrackSelection(target);
 				}
+			} else {
+				// No track to select (all hidden), clear leaderboards
+				this.selectedTrackKey = null;
+				this.leaderboards?.handler.setCurrentUserRank(undefined);
+				this.leaderboards?.handler.setTotalCompletions(undefined);
+				this.leaderboards?.handler.clearRecords(emptyStatus);
 			}
 		}
 	}
