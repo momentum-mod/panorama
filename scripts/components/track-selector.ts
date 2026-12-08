@@ -124,18 +124,14 @@ export class TrackSelectorHandler {
 		const tracks = completions.tracks ?? [];
 
 		this.setWaitingForTracks(loading && tracks.length === 0);
-		this.renderTracks(tracks);
-
-		// No track gets selected, so nothing would replace the previous map's records
-		if (tracks.length === 0) {
-			this.leaderboards.handler.clearRecords(
-				loading
-					? LeaderboardStatusType.TIMES_LOADING
-					: completions.fetchFailed
-						? LeaderboardStatusType.SERVER_ERROR
-						: LeaderboardStatusType.NO_TIMES_RETURNED
-			);
-		}
+		this.renderTracks(
+			tracks,
+			loading
+				? LeaderboardStatusType.TIMES_LOADING
+				: completions.fetchFailed
+					? LeaderboardStatusType.SERVER_ERROR
+					: LeaderboardStatusType.NO_TIMES_RETURNED
+		);
 	}
 
 	private setWaitingForTracks(waiting: boolean) {
@@ -215,7 +211,7 @@ export class TrackSelectorHandler {
 		this.selectedTrackKey = null;
 	}
 
-	private renderTracks(tracks: TrackEntry[]) {
+	private renderTracks(tracks: TrackEntry[], emptyStatus = LeaderboardStatusType.NO_TIMES_RETURNED) {
 		const signature = tracks.map((t) => TrackSelectorHandler.trackKey(t)).join('|');
 
 		// Reuse existing panels when the track set is unchanged (i.e. a style switch), so only the
@@ -348,6 +344,12 @@ export class TrackSelectorHandler {
 				if (reuse) {
 					this.applyTrackSelection(target);
 				}
+			} else {
+				// No track to select (all hidden), clear leaderboards
+				this.selectedTrackKey = null;
+				this.leaderboards?.handler.setCurrentUserRank(undefined);
+				this.leaderboards?.handler.setTotalCompletions(undefined);
+				this.leaderboards?.handler.clearRecords(emptyStatus);
 			}
 		}
 	}
