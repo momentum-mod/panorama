@@ -2857,6 +2857,27 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		const savedLayout = preset && this.getPresetLayout(preset);
 		this.currentPreset = savedLayout ? preset : 'default';
 		HudCustomizerHandler.presetLayout = savedLayout ? savedLayout : { ...HudCustomizerHandler.defaultLayout };
+
+		this.loadCustomComponents();
+	}
+
+	/**
+	 * Creates panels for components that only custom default layouts (hud_default_<id>, <gamemode>_default_<id>) define
+	 */
+	loadCustomComponents() {
+		const hud = this.panels.customizer.GetParent()!;
+		for (const id of Object.keys(HudCustomizerHandler.defaultLayout)) {
+			if (hud.FindChildTraverse(id)) continue;
+
+			const panel = $.CreatePanel('MomHudCustomComponent', hud, id);
+			hud.MoveChildBefore(panel, this.panels.customizer);
+
+			const layoutPath = `layout/hud/custom/${id.toLowerCase()}.xml`;
+			if (!panel.LoadLayout(`file://{resources}/${layoutPath}`, true, false)) {
+				$.Warning(`HudCustomizer: Could not load ${layoutPath} for custom component "${id}"`);
+				panel.DeleteAsync(0);
+			}
+		}
 	}
 }
 
