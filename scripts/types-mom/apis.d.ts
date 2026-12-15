@@ -223,9 +223,9 @@ declare namespace MomentumReplayAPI {
 	interface ReplayProgress {
 		curtick: int32;
 		totalticks: int32;
-		curtime: float;
-		starttime: float;
-		endtime: float;
+		curtime: double;
+		starttime: double;
+		endtime: double;
 	}
 
 	function GetReplayState(): ReplayState;

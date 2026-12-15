@@ -600,7 +600,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					name: $.Localize('#Customizer_Customizer_DefaultStyles'),
 					type: CustomizerPropertyType.NONE,
 					expandable: true,
-					children: [{ styleID: 'fontStyles' }, { styleID: 'colors' }]
+					children: [{ styleID: 'fontStyles' }, { styleID: 'colors' }, { styleID: 'timePrecision' }]
 				},
 				fontStyles: {
 					name: $.Localize('#Customizer_Customizer_FontStyles'),
@@ -628,6 +628,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 						{ styleID: 'fontColor' },
 						{ styleID: 'gainColor' },
 						{ styleID: 'lossColor' },
+						{ styleID: 'neutralColor' },
 						{ styleID: 'progressBarBackgroundGradient' },
 						{ styleID: 'progressBarFillGradient' },
 						{ styleID: 'progressBarBlockedGradient' }
@@ -651,6 +652,12 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					callbackFunc: (_, value) => (Component.referencedValues['lossColor'] = value),
 					onChanged: (value) => this.updateReferencedValue('lossColor', value)
 				},
+				neutralColor: {
+					name: $.Localize('#Customizer_Neutral'),
+					type: CustomizerPropertyType.COLOR_PICKER,
+					callbackFunc: (_, value) => (Component.referencedValues['neutralColor'] = value),
+					onChanged: (value) => this.updateReferencedValue('neutralColor', value)
+				},
 				progressBarBackgroundGradient: {
 					name: $.Localize('#Customizer_Customizer_ProgressBarBackgroundGradient'),
 					type: CustomizerPropertyType.GRADIENT_PICKER,
@@ -668,6 +675,13 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					type: CustomizerPropertyType.GRADIENT_PICKER,
 					callbackFunc: (_, value) => (Component.referencedValues['progressBarBlockedGradient'] = value),
 					onChanged: (value) => this.updateReferencedValue('progressBarBlockedGradient', value)
+				},
+				timePrecision: {
+					name: $.Localize('#Customizer_TimePrecision'),
+					type: CustomizerPropertyType.NUMBER_ENTRY,
+					callbackFunc: (_, value) => (Component.referencedValues['timePrecision'] = value),
+					onChanged: (value) => this.updateReferencedValue('timePrecision', value),
+					settingProps: { min: 0, max: 3 }
 				}
 			},
 			postInit: () => {

@@ -58,7 +58,7 @@ export interface LeaderboardRecord {
 	rank: int32;
 	playerName: string;
 	steamID: string;
-	runTime: float;
+	runTime: double;
 	/** Run date as a Unix timestamp (seconds); a uint64 marshalled to a JS string. */
 	date: uint64_str;
 	trackId: int32;

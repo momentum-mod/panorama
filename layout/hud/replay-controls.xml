@@ -30,7 +30,7 @@
 	<MomHudReplayControls class="replaycontrols">
 		<Panel class="replaycontrols__left">
 			<Label class="replaycontrols__text replaycontrols__text--typeof" text="#Common_Time" />
-			<Label class="replaycontrols__text replaycontrols__text--time" text="{g:time:curr_time} / {g:time:end_time}" />
+			<Label class="replaycontrols__text replaycontrols__text--time" text="{s:curr_time} / {s:end_time}" />
 
 			<Label class="replaycontrols__text replaycontrols__text--typeof" text="#Common_Tick" />
 			<Label class="replaycontrols__text replaycontrols__text--ticks" text="{i:curr_tick} / {i:total_ticks}" />
