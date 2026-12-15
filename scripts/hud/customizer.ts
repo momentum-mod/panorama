@@ -628,6 +628,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 						{ styleID: 'fontColor' },
 						{ styleID: 'gainColor' },
 						{ styleID: 'lossColor' },
+						{ styleID: 'neutralColor' },
 						{ styleID: 'progressBarBackgroundGradient' },
 						{ styleID: 'progressBarFillGradient' },
 						{ styleID: 'progressBarBlockedGradient' }
@@ -650,6 +651,12 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					type: CustomizerPropertyType.COLOR_PICKER,
 					callbackFunc: (_, value) => (Component.referencedValues['lossColor'] = value),
 					onChanged: (value) => this.updateReferencedValue('lossColor', value)
+				},
+				neutralColor: {
+					name: $.Localize('#Customizer_Neutral'),
+					type: CustomizerPropertyType.COLOR_PICKER,
+					callbackFunc: (_, value) => (Component.referencedValues['neutralColor'] = value),
+					onChanged: (value) => this.updateReferencedValue('neutralColor', value)
 				},
 				progressBarBackgroundGradient: {
 					name: $.Localize('#Customizer_Customizer_ProgressBarBackgroundGradient'),

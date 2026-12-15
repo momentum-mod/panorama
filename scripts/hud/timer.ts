@@ -19,7 +19,7 @@ const Colors = {
 	// Comparison colors
 	INCREASE: 'rgba(24, 150, 211, 1)' as rgbaColor,
 	DECREASE: 'rgba(255, 106, 106, 1)' as rgbaColor,
-	INVISIBLE: 'rgba(0, 0, 0, 0)' as rgbaColor
+	NEUTRAL: 'rgba(210, 210, 210, 1)' as rgbaColor
 };
 
 @PanelHandler()
@@ -201,7 +201,11 @@ class HudTimerHandler {
 					name: $.Localize('#Customizer_Timer_ComparisonColors'),
 					type: CustomizerPropertyType.NONE,
 					expandable: true,
-					children: [{ styleID: 'comparisonGainColor' }, { styleID: 'comparisonLossColor' }]
+					children: [
+						{ styleID: 'comparisonGainColor' },
+						{ styleID: 'comparisonLossColor' },
+						{ styleID: 'comparisonNeutralColor' }
+					]
 				},
 				comparisonGainColor: {
 					name: $.Localize('#Customizer_Timer_ComparisonGainColor'),
@@ -212,6 +216,11 @@ class HudTimerHandler {
 					name: $.Localize('#Customizer_Timer_ComparisonLossColor'),
 					type: CustomizerPropertyType.COLOR_PICKER,
 					callbackFunc: (_, value) => (Colors.DECREASE = value as rgbaColor)
+				},
+				comparisonNeutralColor: {
+					name: $.Localize('#Customizer_Neutral'),
+					type: CustomizerPropertyType.COLOR_PICKER,
+					callbackFunc: (_, value) => (Colors.NEUTRAL = value as rgbaColor)
 				},
 				alignText: {
 					name: $.Localize('#Customizer_AlignText'),
@@ -309,8 +318,8 @@ class HudTimerHandler {
 			this.panels.comparison.style.color = Colors.INCREASE;
 			this.panels.comparison.style.textShadowFast = getTextShadowFast(Colors.INCREASE, 0.9);
 		} else {
-			this.panels.comparison.style.color = Colors.INVISIBLE;
-			this.panels.comparison.style.textShadowFast = getTextShadowFast(Colors.INVISIBLE, 0.9);
+			this.panels.comparison.style.color = Colors.NEUTRAL;
+			this.panels.comparison.style.textShadowFast = getTextShadowFast(Colors.NEUTRAL, 0.9);
 		}
 
 		this.cancelFadeout();
