@@ -344,7 +344,7 @@ $button-text-color: $font-default-color !default;
 $button-text-disabled: $font-disabled-color !default;
 $button-text-hover: $button-text-color !default;
 
-$button-shadow: 0px 1px 0px rgba(0, 0, 0, 0.5) !default;
+$button-shadow: 0px 1px 0px rgba(0, 0, 0, 0.5),  !default;
 $button-radius: 1px !default;
 $button-border: 1px solid rgba(255, 255, 255, 0.175) !default;
 
@@ -651,7 +651,7 @@ $rightnav-width: 50px;
 $card-background: rgba(0, 0, 0, 0.2);
 $card-border: 1px solid rgba(255, 255, 255, 0.1);
 $card-radius: 4px;
-$card-shadow: 2px 4px 16px 0 rgba(0, 0, 0, 0.8);
+$card-shadow: 1px 3px 16px 0 rgba(0, 0, 0, 0.6);
 
 // ===================================== HUD =====================================
 

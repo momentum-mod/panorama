@@ -6,8 +6,6 @@
 
 $main-border: 1px solid rgba(70, 70, 70, 0.55);
 
-// ─── Main Container ───────────────────────────────────────────────────────────
-
 .leaderboards {
 	flow-children: down;
 	width: 100%;
@@ -15,17 +13,14 @@ $main-border: 1px solid rgba(70, 70, 70, 0.55);
 	background-color: $card-background;
 	border: $card-border;
 	border-radius: $card-radius;
+	box-shadow: $card-shadow;
 }
-
-// ─── Layout regions ───────────────────────────────────────────────────────────
 
 .leaderboard-bottom {
 	width: 100%;
 	vertical-align: bottom;
 	padding: 8px;
-}
-
-// ─── Content containers ───────────────────────────────────────────────────────
+} 
 
 .leaderboard-radio {
 	width: 100%;
@@ -38,10 +33,10 @@ $main-border: 1px solid rgba(70, 70, 70, 0.55);
 
 		width: fill-parent-flow(1);
 		height: 100%;
-		background-color: rgb(0 0 0 / 0.2);
+		background-color: rgb(0 0 0 / 0.3);
 		border-right: $main-border;
 		border-bottom: $main-border;
-		box-shadow: inset rgba(0, 0, 0, 0.4) -2px 2px 16px 4px;
+		box-shadow: inset rgba(0, 0, 0, 0.2) -2px 2px 16px 4px;
 
 		&--saved {
 			width: fill-parent-flow(1.5);

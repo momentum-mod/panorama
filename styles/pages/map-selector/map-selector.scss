@@ -1,5 +1,6 @@
 @use '../../config' as *;
 @use '../../abstract/mixin';
+@use '../../abstract/function';
 @use '../../core/animations';
 @use 'sass:map';
 @use 'sass:color';
@@ -507,11 +508,11 @@ $notch-width: 10px;
 		@include mixin.font-header();
 		font-weight: bold;
 		font-size: 80px;
-		text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.85);
-
-		&--extra-shadow {
-			text-shadow: 2px 3px 8px rgba(0, 0, 0, 0.7);
-		}
+		wash-color: gradient(linear, 0% 0%, 0% 100%, from(#fff), to(#bcd1e3));
+		padding-right: 8px; // For shadow
+		text-shadow:
+			0px 1px 2px rgba(0, 0, 0, 1),
+			2px 3px 8px rgba(0, 0, 0, 0.7);
 	}
 
 	&__description {

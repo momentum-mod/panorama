@@ -4,9 +4,16 @@ import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 class ControlsLibraryHandler implements OnPanelLoad {
 	progressBar1 = $<ProgressBar>('#ProgressBar1');
 	updatingProgressBars = true;
+	animToggles = $.GetContextPanel().FindChildrenWithClassTraverse('controls-library__anim-toggle');
 
 	onPanelLoad() {
 		this.updateProgressBars();
+		this.toggleAnimations();
+	}
+
+	toggleAnimations() {
+		for (const panel of this.animToggles) panel.ToggleClass('controls-library__anim-toggle--on');
+		$.Schedule(2, () => this.toggleAnimations());
 	}
 
 	updateProgressBars() {

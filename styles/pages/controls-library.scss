@@ -19,3 +19,303 @@
 	brightness: 2;
 	contrast: 2;
 }
+
+.controls-library {
+	&__shadow-card {
+		width: 180px;
+		height: 100px;
+		margin: 24px;
+		padding: 12px;
+		border-radius: 8px;
+		background-color: #2a2f38;
+
+		&--elevated {
+			box-shadow: #00000080 0px 1px 2px 0px, #00000060 0px 4px 8px 0px, #00000040 0px 12px 24px 0px;
+		}
+
+		&--ring {
+			box-shadow: #4f8ff7 0px 0px 0px 3px, #4f8ff780 0px 0px 20px 6px;
+		}
+
+		&--bevel {
+			box-shadow: inset #ffffff30 0px 1px 0px 0px, inset #00000060 0px -2px 0px 0px, #00000080 0px 4px 12px 0px;
+		}
+
+		&--offsets {
+			box-shadow: #ff4f6a 6px 6px 0px 0px, #ffcc4f 12px 12px 0px 0px, #4fd8ff 18px 18px 0px 0px;
+		}
+
+		&--hover {
+			transition: box-shadow 0.3s ease-in-out 0s;
+			box-shadow: #00000080 0px 2px 4px 0px;
+
+			&:hover {
+				box-shadow: #00000080 0px 2px 4px 0px, #b36bff80 0px 8px 24px 4px, #4f8ff760 0px 0px 0px 2px;
+			}
+		}
+
+		&--inset-blur {
+			border-radius: 16px;
+			box-shadow: inset #000000d0 0px 0px 32px 4px;
+		}
+
+		&--inset-border {
+			border: 10px solid #4f8ff7;
+			border-radius: 4px;
+			box-shadow: inset #000000c0 0px 0px 12px 4px;
+		}
+	}
+
+	&__text-shadow {
+		margin: 16px 32px 16px 0px;
+		font-size: 56px;
+		font-weight: bold;
+		color: #ffffff;
+
+		&--neon {
+			color: #ffe0f0;
+			text-shadow: 0px 0px 2px 2 #ff2d95, 0px 0px 12px 1.5 #ff2d95, 0px 0px 32px 1 #7a00ff;
+		}
+
+		&--outline {
+			text-shadow: 0px 0px 1px 4 #000000, 4px 4px 4px 1 #4f8ff7;
+		}
+
+		&--fast {
+			text-shadow-fast: 3px 3px #ff4f6a, 6px 6px #4fd8ff;
+		}
+	}
+
+	&__wash-text {
+		margin: 0px 32px 0px 0px;
+		font-size: 48px;
+		font-weight: bold;
+		color: #ffffff;
+
+		&--horizontal {
+			wash-color: gradient(linear, 0% 0%, 100% 0%, from(#ff4f6a), to(#4f8ff7));
+		}
+
+		&--vertical {
+			width: 340px;
+			wash-color: gradient(linear, 0% 0%, 0% 100%, from(#ffe14f), color-stop(0.5, #ff4fd8), to(#4fd8ff));
+		}
+
+		&--hover {
+			transition: wash-color 0.4s ease-in-out 0s;
+			wash-color: #ffffff;
+
+			&:hover {
+				wash-color: gradient(linear, 0% 0%, 100% 100%, from(#4fffa0), to(#a04fff));
+			}
+		}
+	}
+
+	&__wash-icon {
+		width: 120px;
+		height: 120px;
+		margin-right: 32px;
+		wash-color: gradient(radial, 50% 50%, 0% 0%, 50% 50%, from(#ffe14f), to(#ff2d2d));
+	}
+
+	&__wash-group {
+		flow-children: right;
+		margin-right: 32px;
+		wash-color: gradient(linear, 0% 0%, 100% 100%, from(#4fffa0), to(#a04fff));
+	}
+
+	&__wash-group-icon {
+		width: 96px;
+		height: 96px;
+		vertical-align: center;
+	}
+
+	&__wash-group-label {
+		margin-left: 12px;
+		vertical-align: center;
+		font-size: 56px;
+		font-weight: bold;
+		color: #ffffff;
+	}
+
+	&__spacing {
+		margin-right: 32px;
+		background-color: #2a2f38;
+		border-radius: 8px;
+
+		&--padding {
+			padding: 8px;
+			transition: padding 0.3s ease-in-out 0s;
+
+			&:hover {
+				padding: 32px;
+			}
+		}
+
+		&--margin {
+			width: 260px;
+
+			& .controls-library__spacing-inner {
+				transition: margin 0.3s ease-in-out 0s;
+				margin: 8px;
+			}
+
+			&:hover .controls-library__spacing-inner {
+				margin: 8px 8px 8px 120px;
+			}
+		}
+	}
+
+	&__spacing-inner {
+		padding: 12px;
+		background-color: #4f8ff7;
+		border-radius: 4px;
+	}
+
+	&__blur-demo {
+		width: 640px;
+		height: 200px;
+	}
+
+	&__blur-target {
+		width: 100%;
+		height: 100%;
+		blur: fastgaussian(6, 6, 6);
+	}
+
+	&__blur-backdrop {
+		width: 100%;
+		height: 100%;
+		flow-children: right;
+	}
+
+	&__blur-stripe {
+		width: fill-parent-flow(1);
+		height: 100%;
+	}
+
+	&__blur-card {
+		width: 360px;
+		height: 120px;
+		horizontal-align: center;
+		vertical-align: center;
+		padding: 16px;
+		border-radius: 24px;
+		background-color: #ffffff30;
+	}
+}
+
+.controls-library {
+	&__anim-shadow {
+		animation: ControlsLibraryShadow 4s ease-in-out 0s infinite alternate none;
+	}
+
+	&__anim-sweep {
+		animation: ControlsLibrarySweep 3s linear 0s infinite normal none;
+	}
+
+	&__anim-radial {
+		animation: ControlsLibraryRadial 2s ease-in-out 0s infinite alternate none;
+	}
+
+	&__anim-text-shadow {
+		animation: ControlsLibraryTextShadow 2s linear 0s infinite normal none;
+	}
+
+	&__anim-cycle {
+		animation: ControlsLibraryWashCycle 4s ease-in-out 0s infinite alternate none;
+	}
+
+	// Keyframe animations don't affect layout, so these are transitions toggled by script
+	&__anim-padding {
+		padding: 4px;
+		transition: padding 1.8s ease-in-out 0s;
+
+		&.controls-library__anim-toggle--on {
+			padding: 32px 64px 32px 8px;
+		}
+	}
+
+	&__anim-margin {
+		width: 260px;
+
+		& .controls-library__spacing-inner {
+			margin: 8px;
+			transition: margin 1.8s ease-in-out 0s;
+		}
+
+		&.controls-library__anim-toggle--on .controls-library__spacing-inner {
+			margin: 8px 8px 8px 140px;
+		}
+	}
+
+	&__anim-blur-card {
+		horizontal-align: left;
+		margin-left: 0px;
+		transition: margin 1.8s ease-in-out 0s;
+
+		&.controls-library__anim-toggle--on {
+			margin-left: 280px;
+		}
+	}
+}
+
+@keyframes ControlsLibraryShadow {
+	0% {
+		box-shadow: #00000080 0px 2px 4px 0px;
+	}
+	33% {
+		box-shadow: #00000080 0px 2px 4px 0px, #ff4f6a 8px 8px 0px 0px;
+	}
+	66% {
+		box-shadow: #00000080 0px 2px 4px 0px, #ff4f6a 8px 8px 0px 0px, #ffcc4f 16px 16px 0px 0px;
+	}
+	100% {
+		box-shadow: #4f8ff7 0px 0px 0px 3px, #ff4f6a -8px 8px 0px 0px, #ffcc4f -16px 16px 0px 0px, #b36bff80 0px 0px 32px 8px;
+	}
+}
+
+@keyframes ControlsLibrarySweep {
+	0% {
+		wash-color: gradient(linear, -100% 0%, 0% 0%, from(#ffffff), color-stop(0.5, #ff4fd8), to(#ffffff));
+	}
+	100% {
+		wash-color: gradient(linear, 100% 0%, 200% 0%, from(#ffffff), color-stop(0.5, #ff4fd8), to(#ffffff));
+	}
+}
+
+@keyframes ControlsLibraryRadial {
+	0% {
+		wash-color: gradient(radial, 50% 50%, 0% 0%, 10% 10%, from(#ffffff), to(#ff2d2d));
+	}
+	100% {
+		wash-color: gradient(radial, 50% 50%, 0% 0%, 70% 70%, from(#ffe14f), to(#4f8ff7));
+	}
+}
+
+@keyframes ControlsLibraryTextShadow {
+	0% {
+		text-shadow: 6px 0px 2px 1 #ff4f6a, -6px 0px 2px 1 #4fd8ff;
+	}
+	25% {
+		text-shadow: 0px 6px 2px 1 #ff4f6a, 0px -6px 2px 1 #4fd8ff;
+	}
+	50% {
+		text-shadow: -6px 0px 2px 1 #ff4f6a, 6px 0px 2px 1 #4fd8ff;
+	}
+	75% {
+		text-shadow: 0px -6px 2px 1 #ff4f6a, 0px 6px 2px 1 #4fd8ff;
+	}
+	100% {
+		text-shadow: 6px 0px 2px 1 #ff4f6a, -6px 0px 2px 1 #4fd8ff;
+	}
+}
+
+@keyframes ControlsLibraryWashCycle {
+	0% {
+		wash-color: #4fd8ff;
+	}
+	100% {
+		wash-color: gradient(linear, 0% 0%, 100% 0%, from(#ffe14f), color-stop(0.5, #ff4f6a), to(#b36bff));
+	}
+}

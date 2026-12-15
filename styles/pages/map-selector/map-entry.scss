@@ -77,8 +77,7 @@ $image-width: 92px;
 			#{$root}:selected & {
 				margin-left: 24px;
 				background-color: rgba(0, 0, 0, 0.4);
-				box-shadow: inset rgb(0 0 0 / 0.3) -6px 6px 12px 12px;
-				border: 1px solid rgba(255, 255, 255, 0.1);
+				box-shadow: inset rgb(0 0 0 / 0.2) -6px 6px 12px 12px;
 			}
 		}
 

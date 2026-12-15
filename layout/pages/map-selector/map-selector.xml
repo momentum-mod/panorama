@@ -227,12 +227,7 @@
 			<Panel class="mapselector__right">
 				<Panel class="mapselector__right-top">
 					<Panel id="MapInfo" class="mapselector-info" acceptsinput="true">
-						<Panel>
-							<!-- We don't have support for parsing/rendering multiple shadows, this is important enough
-								 that worth having a hack shadow. -->
-							<Label class="mapselector-info__name" text="{s:name}" />
-							<Label class="mapselector-info__name mapselector-info__name--extra-shadow" text="{s:name}" />
-						</Panel>
+						<Label class="mapselector-info__name" text="{s:name}" />
 						<Panel class="flow-right">
 							<Label class="mapselector-info__description" text="#MapInfo_Tier" />
 							<Label id="MapInfoLinearSeparator" class="mapselector-info__description" text="|" />

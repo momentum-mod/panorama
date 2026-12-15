@@ -830,6 +830,120 @@
 				
 			</Panel>
 
+			<Label class="text-h1 mt-3" text="Effects" />
+			<Label class="text-sm" text="Hover the examples marked with * to see their transitions." />
+
+			<Label class="text-h4 mt-3" text="Box shadows" />
+			<Label class="text-sm" text="Up to 4 comma separated shadows, the first is drawn on top." />
+			<Panel class="row my-3">
+				<Panel class="controls-library__shadow-card controls-library__shadow-card--elevated">
+					<Label class="text-xs" text="Layered elevation" />
+				</Panel>
+				<Panel class="controls-library__shadow-card controls-library__shadow-card--ring">
+					<Label class="text-xs" text="Ring + glow" />
+				</Panel>
+				<Panel class="controls-library__shadow-card controls-library__shadow-card--bevel">
+					<Label class="text-xs" text="Inset highlight + outer" />
+				</Panel>
+				<Panel class="controls-library__shadow-card controls-library__shadow-card--offsets">
+					<Label class="text-xs" text="Stacked offsets" />
+				</Panel>
+				<Panel class="controls-library__shadow-card controls-library__shadow-card--hover">
+					<Label class="text-xs" text="1 to 3 shadows *" />
+				</Panel>
+			</Panel>
+			<Panel class="row my-3">
+				<Panel class="controls-library__shadow-card controls-library__shadow-card--inset-blur">
+					<Label class="text-xs" text="Large inset blur" />
+				</Panel>
+				<Panel class="controls-library__shadow-card controls-library__shadow-card--inset-border">
+					<Label class="text-xs" text="Inset, radius under border width" />
+				</Panel>
+			</Panel>
+
+			<Label class="text-h4 mt-3" text="Text shadows" />
+			<Panel class="row my-3">
+				<Label class="controls-library__text-shadow controls-library__text-shadow--neon" text="Neon" />
+				<Label class="controls-library__text-shadow controls-library__text-shadow--outline" text="Outline" />
+				<Label class="controls-library__text-shadow controls-library__text-shadow--fast" text="Fast stacked" />
+			</Panel>
+
+			<Label class="text-h4 mt-3" text="Gradient wash" />
+			<Label class="text-sm" text="wash-color can take a gradient, which tints the panel and all of its children across the panel's box." />
+			<Panel class="row my-3">
+				<Label class="controls-library__wash-text controls-library__wash-text--horizontal" text="Gradient text" />
+				<Label class="controls-library__wash-text controls-library__wash-text--vertical" text="Spanning multiple lines of text" />
+				<Image class="controls-library__wash-icon" src="file://{images}/alert.svg" />
+				<Panel class="controls-library__wash-group">
+					<Image class="controls-library__wash-group-icon" src="file://{images}/adjust.svg" />
+					<Label class="controls-library__wash-group-label" text="Icon + text" />
+				</Panel>
+				<Label class="controls-library__wash-text controls-library__wash-text--hover" text="Hover me *" />
+			</Panel>
+
+			<Label class="text-h4 mt-3" text="Margin and padding transitions" />
+			<Panel class="row my-3">
+				<Panel class="controls-library__spacing controls-library__spacing--padding">
+					<Label class="controls-library__spacing-inner text-xs" text="padding *" />
+				</Panel>
+				<Panel class="controls-library__spacing controls-library__spacing--margin">
+					<Label class="controls-library__spacing-inner text-xs" text="margin *" />
+				</Panel>
+			</Panel>
+
+			<Label class="text-h4 mt-3" text="Rounded blur" />
+			<Label class="text-sm" text="Blur behind a panel is clipped to its border-radius." />
+			<Panel class="controls-library__blur-demo my-3">
+				<BaseBlurTarget class="controls-library__blur-target" blurrects="ControlsLibraryBlurCard">
+					<Panel class="controls-library__blur-backdrop">
+						<Panel class="controls-library__blur-stripe bg-blue" />
+						<Panel class="controls-library__blur-stripe bg-pink" />
+						<Panel class="controls-library__blur-stripe bg-yellow" />
+						<Panel class="controls-library__blur-stripe bg-green" />
+						<Panel class="controls-library__blur-stripe bg-purple" />
+						<Panel class="controls-library__blur-stripe bg-orange" />
+					</Panel>
+				</BaseBlurTarget>
+				<Panel id="ControlsLibraryBlurCard" class="controls-library__blur-card">
+					<Label class="text-xs" text="border-radius: 24px" />
+				</Panel>
+			</Panel>
+
+			<Label class="text-h4 mt-3" text="Animated" />
+			<Label class="text-sm" text="Looping animations of each of the above. Keyframes don't affect layout, so padding, margin and the blur card use transitions toggled by script." />
+			<Panel class="row my-3">
+				<Panel class="controls-library__shadow-card controls-library__anim-shadow">
+					<Label class="text-xs" text="box-shadow, 1 to 4" />
+				</Panel>
+				<Label class="controls-library__wash-text controls-library__anim-sweep" text="Sweeping gradient" />
+				<Image class="controls-library__wash-icon controls-library__anim-radial" src="file://{images}/alert.svg" />
+				<Label class="controls-library__text-shadow controls-library__anim-text-shadow" text="Orbit" />
+			</Panel>
+			<Panel class="row my-3">
+				<Label class="controls-library__wash-text controls-library__anim-cycle" text="Color to gradient and back" />
+				<Panel class="controls-library__spacing controls-library__anim-padding controls-library__anim-toggle">
+					<Label class="controls-library__spacing-inner text-xs" text="padding" />
+				</Panel>
+				<Panel class="controls-library__spacing controls-library__anim-margin controls-library__anim-toggle">
+					<Label class="controls-library__spacing-inner text-xs" text="margin" />
+				</Panel>
+			</Panel>
+			<Panel class="controls-library__blur-demo my-3">
+				<BaseBlurTarget class="controls-library__blur-target" blurrects="ControlsLibraryAnimBlurCard">
+					<Panel class="controls-library__blur-backdrop">
+						<Panel class="controls-library__blur-stripe bg-blue" />
+						<Panel class="controls-library__blur-stripe bg-pink" />
+						<Panel class="controls-library__blur-stripe bg-yellow" />
+						<Panel class="controls-library__blur-stripe bg-green" />
+						<Panel class="controls-library__blur-stripe bg-purple" />
+						<Panel class="controls-library__blur-stripe bg-orange" />
+					</Panel>
+				</BaseBlurTarget>
+				<Panel id="ControlsLibraryAnimBlurCard" class="controls-library__blur-card controls-library__anim-blur-card controls-library__anim-toggle">
+					<Label class="text-xs" text="Sliding rounded blur" />
+				</Panel>
+			</Panel>
+
 			<Label class="text-h1 mt-3 overflow-noclip" text="THIS LETS ME SEE THE STUFF AT THE BOTTOM IN WINDOWED MODE :)" />
 		</Panel>
 	</Panel>

@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use 'sass:math';
 @use 'sass:string';
 @use 'sass:meta';
 
@@ -34,4 +35,27 @@
 
 @function gradient-radial-button($color1, $color2) {
 	@return gradient(radial, 50% 100%, 0% 0%, 100% 100%, from($color1), to($color2));
+}
+
+/// Converts a CSS linear-gradient angle (0deg points up, increasing clockwise) into the start and end points Panorama's
+/// gradient(linear, ...) takes, e.g. `gradient(linear, #{gradient-angle(135deg)}, from(red), to(blue))`.
+/// Like CSS, the gradient line is long enough for the corners to reach the first and last stops. Panorama's points are
+/// percentages of width and height separately, so pass the panel's width / height as $aspect to get the exact CSS angle
+/// on a non-square panel.
+@function gradient-angle($angle, $aspect: 1) {
+	@if math.is-unitless($angle) {
+		$angle: $angle * 1deg;
+	}
+
+	$sin: math.sin($angle);
+	$cos: math.cos($angle);
+	$dx: 50 * $sin * (math.abs($sin) + math.div(math.abs($cos), $aspect));
+	$dy: -50 * $cos * ($aspect * math.abs($sin) + math.abs($cos));
+
+	@return _gradient-percent(50 - $dx) _gradient-percent(50 - $dy), _gradient-percent(50 + $dx) _gradient-percent(50 + $dy);
+}
+
+// Rounds away float noise like 6.12e-15 from sin/cos
+@function _gradient-percent($value) {
+	@return math.div(math.round($value * 1000), 1000) * 1%;
 }
