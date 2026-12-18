@@ -42,6 +42,8 @@ echo "Removing unwanted files"
 cd ./scripts/common/web || exit 1
 rm index.ts types/models/prisma-correspondence.ts
 rm -rf types/queries/*
+# Tests run on the website (node:test), they don't build here
+find . -name '*.test.ts' -delete
 cd ../../..
 
 echo "Running prettier"
