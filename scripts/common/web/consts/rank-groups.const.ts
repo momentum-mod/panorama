@@ -3,12 +3,14 @@ import { CompletionGroup } from '../enums/completion-group.enum';
 /**
  * "Octave Ladder" group system:
  *   X = Number of completions
- *   1. Ranks 1-10 are fixed (world record + top 10). Numbered groups start at rank 11.
+ *   1. Ranks 1-10 are fixed (world record + top 10). Numbered groups start at
+ *      rank 11.
  *   2. Group 1 ends at:  g1 = max(15, 2% of X + 10)
  *   3. The last grouped rank is max(100, 67% of X). Ranks past it have no group
  *   4. Groups 1-6 end at geometric steps from g1 to the last grouped rank
  *      end(i) = g1 * ratio^(i-1),   ratio = (lastRank / g1)^(1/5)
- *   5. Every group is at least 5 ranks wide. On tiny tracks the lowest groups end up empty.
+ *   5. Every group is at least 5 ranks wide. On tiny tracks the lowest groups
+ *      end up empty.
  */
 
 /** Fixed size top group */
@@ -17,13 +19,11 @@ export const RANK_GROUP_TOP_RANKS = 10;
 const G1_SHARE_PERCENT = 2;
 /** Minimum last rank of group 1. */
 const G1_MIN_END = 15;
-/** Where the geometric ladder ends (% of completions). */
-const LADDER_END_PERCENT = 67;
 /** Ranks past this share of completions have no group (%). */
 const GROUPING_CUTOFF_PERCENT = 67;
-/** Boards with at most this many completions are always fully grouped ( GROUPING_CUTOFF_PERCENT doesn't apply below this number ) */
+/** Boards with at most this many completions are always fully grouped */
 const ALWAYS_GROUPED_RANKS = 100;
-/** Minimum number of ranks per group. Groups that can't fit end up empty on tiny boards. */
+/** Minimum number of ranks per group */
 const MIN_GROUP_WIDTH = 5;
 /** Geometrically spaced groups, in order */
 const LOG_GROUPS = [
@@ -34,7 +34,7 @@ const LOG_GROUPS = [
 	CompletionGroup.GROUP_5,
 	CompletionGroup.GROUP_6
 ];
-/** k: extra evenly split groups after the ladder, in order. Currently unused */
+/** Extra evenly split groups after the ladder, in order */
 const LINEAR_GROUPS: CompletionGroup[] = [];
 
 /** Every numbered group in rank order; index matches getRankGroupEnds. */
@@ -44,7 +44,8 @@ const NUMBERED_GROUPS = [...LOG_GROUPS, ...LINEAR_GROUPS];
 export const RANK_GROUP_COUNT = NUMBERED_GROUPS.length;
 
 /**
- * Last rank of each numbered group (index 0 = group 1). Never exceeds the board size.
+ * Last rank of each numbered group (index 0 = group 1). Never exceeds the board
+ * size.
  */
 export function getRankGroupEnds(completions: number): number[] {
 	const total = Math.max(0, Math.floor(completions));
@@ -58,7 +59,7 @@ export function getRankGroupEnds(completions: number): number[] {
 	// End of the geometric ladder
 	const ladderEnd = Math.max(
 		group1End,
-		Math.min(Math.max((total * LADDER_END_PERCENT) / 100, ALWAYS_GROUPED_RANKS), lastRank)
+		Math.min(Math.max((total * GROUPING_CUTOFF_PERCENT) / 100, ALWAYS_GROUPED_RANKS), lastRank)
 	);
 
 	const ends: number[] = [];
@@ -91,7 +92,8 @@ export function getRankGroupEnds(completions: number): number[] {
 }
 
 /**
- * Returns null if the user hasn't completed the track, or if the rank is past the last group's cutoff
+ * Null if the user hasn't completed the track, or the rank is past the last
+ * group
  */
 export function getCompletionGroup(rank: number | null, ends: number[]): CompletionGroup | null {
 	if (rank == null) return null;
