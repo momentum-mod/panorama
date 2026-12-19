@@ -1,0 +1,4 @@
+<root>
+	<!-- Placeholder, the HUD customizer loads the custom component's own layout into this panel -->
+	<MomHudCustomComponent />
+</root>
