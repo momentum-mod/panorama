@@ -294,3 +294,8 @@ interface HudCustomizer extends AbstractPanel<'HudCustomizer'> {
 	/** Lists all the filenames in cfg/hud/, omitting extension. */
 	listLayouts(): string[];
 }
+
+interface SettingsKeyBinder {
+	/** Gamemode whose binds this edits, or 0 for the binds shared by all gamemodes */
+	gamemode: number;
+}
