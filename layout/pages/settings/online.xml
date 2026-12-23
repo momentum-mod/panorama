@@ -134,22 +134,22 @@
 					</TooltipPanel>
 				</Panel>
 
-				<SettingsEnum text="#Settings_RunAnnouncements_Map" convar="mom_run_announcements_map" infomessage="#Settings_RunAnnouncements_Map_Info" tags="world record">
+				<SettingsEnum text="#Settings_RunAnnouncements_Map" convar="mom_api_announcements_map" infomessage="#Settings_RunAnnouncements_Map_Info" tags="world record">
 					<RadioButton group="runannouncementsmap" text="#Common_Off" value="0" />
 					<RadioButton group="runannouncementsmap" text="#Common_On" value="1" />
 				</SettingsEnum>
 
-				<SettingsEnum text="#Settings_RunAnnouncements_Lobby" convar="mom_run_announcements_lobby" infomessage="#Settings_RunAnnouncements_Lobby_Info" tags="personal best,world record">
+				<SettingsEnum text="#Settings_RunAnnouncements_Lobby" convar="mom_api_announcements_lobby" infomessage="#Settings_RunAnnouncements_Lobby_Info" tags="personal best,world record">
 					<RadioButton group="runannouncementslobby" text="#Common_Off" value="0" />
 					<RadioButton group="runannouncementslobby" text="#Common_On" value="1" />
 				</SettingsEnum>
 
-				<SettingsEnum text="#Settings_RunAnnouncements_LobbyStages" convar="mom_run_announcements_lobby_stages" infomessage="#Settings_RunAnnouncements_LobbyStages_Info" tags="world record">
+				<SettingsEnum text="#Settings_RunAnnouncements_LobbyStages" convar="mom_api_announcements_lobby_stages" infomessage="#Settings_RunAnnouncements_LobbyStages_Info" tags="world record">
 					<RadioButton group="runannouncementslobbystages" text="#Common_Off" value="0" />
 					<RadioButton group="runannouncementslobbystages" text="#Common_On" value="1" />
 				</SettingsEnum>
 
-				<SettingsEnum text="#Settings_RunAnnouncements_Spectate" convar="mom_run_announcements_spectate" infomessage="#Settings_RunAnnouncements_Spectate_Info" tags="spectator,spectating">
+				<SettingsEnum text="#Settings_RunAnnouncements_Spectate" convar="mom_api_announcements_spectate" infomessage="#Settings_RunAnnouncements_Spectate_Info" tags="spectator,spectating">
 					<RadioButton group="runannouncementsspectate" text="#Common_Off" value="0" />
 					<RadioButton group="runannouncementsspectate" text="#Common_On" value="1" />
 				</SettingsEnum>
