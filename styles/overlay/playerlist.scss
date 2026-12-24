@@ -7,6 +7,8 @@ $player-border: 1px solid rgba(70, 70, 70, 0.5);
 .playerlist__frame {
 	flow-children: down;
 	width: 550px;
+	max-height: 723px; // Lines the voice toggle's bottom edge up with the leaderboard's
+	overflow: squish scroll;
 	background-color: rgba(0, 0, 0, 0.5);
 }
 
