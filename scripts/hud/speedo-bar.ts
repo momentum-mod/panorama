@@ -148,9 +148,6 @@ class SpeedoBarHandler implements OnPanelLoad {
 					targetPanel: '.speedobar__marker',
 					styleProperty: 'backgroundColor'
 				}
-			},
-			postInit: () => {
-				this.createMarkers();
 			}
 		});
 	}
