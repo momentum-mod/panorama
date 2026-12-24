@@ -20,6 +20,7 @@ export class StyleSelectorHandler {
 	private gamemode: Gamemode | null = null;
 	private styles: Style[] = [];
 	private selectedStyle: Style = Style.NORMAL;
+	private isFollowingPlayer = false;
 	private onStyleChanged: ((style: Style) => void) | null = null;
 
 	constructor() {
@@ -37,14 +38,28 @@ export class StyleSelectorHandler {
 	}
 
 	/**
+	 * Select the style the player just switched to. Unlike a dropdown pick, this only lasts until the
+	 * next {@link setGamemode} call, since the player's own style resets on map load.
+	 */
+	followPlayerStyle(style: Style) {
+		if (style === this.selectedStyle || !this.styles.includes(style)) return;
+
+		this.selectedStyle = style;
+		this.isFollowingPlayer = true;
+		this.panels.dropdown.SetSelected(StyleSelectorHandler.optionId(style));
+		this.onStyleChanged?.(style);
+	}
+
+	/**
 	 * Rebuild the list for a gamemode, resetting to that mode's default leaderboard style. Styles are
 	 * per-gamemode, so this must be called whenever the mode being viewed changes. Doesn't fire the
 	 * style changed callback - callers changing gamemode are reloading their data anyway, and should
 	 * read {@link style} for the style to load.
 	 */
 	setGamemode(gamemode: Gamemode) {
-		if (this.gamemode === gamemode) return;
+		if (this.gamemode === gamemode && !this.isFollowingPlayer) return;
 		this.gamemode = gamemode;
+		this.isFollowingPlayer = false;
 
 		this.styles = [...(GamemodeStyles.get(gamemode) ?? [Style.NORMAL])];
 
@@ -75,6 +90,7 @@ export class StyleSelectorHandler {
 		if (selected == null || selected === this.selectedStyle) return;
 
 		this.selectedStyle = selected;
+		this.isFollowingPlayer = false;
 		this.onStyleChanged?.(selected);
 	}
 
