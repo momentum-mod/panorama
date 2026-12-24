@@ -2,14 +2,14 @@ import { CustomizerPropertyType, registerHUDCustomizerComponent } from 'common/h
 import { SpeedometerColorType, SpeedometerType } from 'common/speedometer';
 import { GamemodeCategory, GamemodeCategoryToGamemode } from 'common/web/enums/gamemode.enum';
 import { GamemodeCategories } from 'common/web/maps/gamemodes.map';
-import { RgbaTuple, rgbaStringToTuple, tupleToRgbaString } from 'util/colors';
+import { rgbaStringToTuple, RgbaTuple, tupleToRgbaString } from 'util/colors';
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 
-// copied from `hud/speedometer.ts`, should probably be imported from a util file instead
 interface Range {
 	min: number;
 	max: number;
-	color: rgbaColor;
+	/** Gradient made from the range's color, built once since it's read on every speed update */
+	fill: color;
 }
 type RuntimeSettings = SpeedometerSettingsAPI.Settings & { range_colors?: Range[] };
 
@@ -23,39 +23,46 @@ const maxSpeed = {
 	vertical: 2200
 };
 
-const settings: RuntimeSettings = {
-	enabled_axes: [false, false, false],
-	custom_label: 'speedoBar',
-	type: SpeedometerType.OVERALL_VELOCITY,
-	color_type: SpeedometerColorType.RANGE,
-	range_colors: []
-};
-const horizontalSettings: RuntimeSettings = {
-	enabled_axes: [true, true, false],
-	custom_label: settings.custom_label,
-	type: settings.type,
-	color_type: settings.color_type,
-	range_colors: [
-		{ min: 0, max: 700, color: 'rgba(147, 147, 147, 1)' },
-		{ min: 700, max: 855, color: 'rgba(35, 125, 235, 1)' },
-		{ min: 855, max: 895, color: 'rgba(0, 255, 85, 1)' },
-		{ min: 895, max: 1200, color: 'rgba(35, 125, 235, 1)' },
-		{ min: 1200, max: 3500, color: 'rgba(147, 147, 147, 1)' }
-	]
-};
-const verticalSettings: RuntimeSettings = {
-	enabled_axes: [false, false, true],
-	custom_label: settings.custom_label,
-	type: settings.type,
-	color_type: settings.color_type,
-	range_colors: [
-		{ min: 0, max: 900, color: 'rgba(147, 147, 147, 1)' },
-		{ min: 900, max: 1100, color: 'rgba(35, 125, 235, 1)' },
-		{ min: 1100, max: 1200, color: 'rgba(0, 255, 85, 1)' },
-		{ min: 1200, max: 1400, color: 'rgba(35, 125, 235, 1)' },
-		{ min: 1400, max: 3500, color: 'rgba(147, 147, 147, 1)' }
-	]
-};
+// dropdown value for not using a range color profile
+const NO_PROFILE = 'noprofile';
+
+// range color highlight amount
+const RANGE_HIGHLIGHT = 75;
+
+interface SpeedoBar {
+	meter: ProgressBar;
+	settings: RuntimeSettings;
+	maxSpeed: number;
+	speed: number;
+	fill?: color;
+}
+
+function createSpeedoBar(meter: ProgressBar, enabledAxes: [boolean, boolean, boolean], maxSpeed: number): SpeedoBar {
+	return {
+		meter,
+		settings: {
+			enabled_axes: enabledAxes,
+			custom_label: 'speedoBar',
+			type: SpeedometerType.OVERALL_VELOCITY,
+			color_type: SpeedometerColorType.NONE
+		},
+		maxSpeed,
+		speed: 0
+	};
+}
+
+function createGradient(from: string, to: string): color {
+	return `gradient(linear, 0% 0%, 100% 0%, from (${from}), to(${to}))` as color;
+}
+
+function createRangeGradient(rangeColor: rgbaColor): color {
+	const [red, green, blue, alpha] = rgbaStringToTuple(rangeColor);
+	const highlight = [red, green, blue].map((channel) => Math.min(channel + RANGE_HIGHLIGHT, 255));
+	return createGradient(rangeColor, tupleToRgbaString([...highlight, alpha] as RgbaTuple));
+}
+
+/** Fill for speeds outside of every range */
+const OUT_OF_RANGE_FILL = createRangeGradient('rgba(255, 255, 255, 1)');
 
 @PanelHandler()
 class SpeedoBarHandler implements OnPanelLoad {
@@ -65,11 +72,28 @@ class SpeedoBarHandler implements OnPanelLoad {
 		verticalMeter: $<ProgressBar>('#VerticalSpeedoBarMeter')
 	};
 
+	readonly bars = {
+		horizontal: createSpeedoBar(this.panels.horizontalMeter, [true, true, false], maxSpeed.horizontal),
+		vertical: createSpeedoBar(this.panels.verticalMeter, [false, false, true], maxSpeed.vertical)
+	};
+
+	/** Shared by both profile dropdowns. Updated in place, since the customizer keeps a reference to it */
+	readonly profileOptions: Array<{ label: string; value: string }> = [];
+
+	/** Fill for bars without a range color profile */
+	defaultFill: color | undefined;
+
 	verticalMeterLength: number | undefined;
 
 	constructor() {
 		$.RegisterForUnhandledEvent('OnSpeedometerUpdate', () => this.onSpeedoBarsUpdate());
 		$.RegisterForUnhandledEvent('HudThink', () => this.updateVerticalMeterLength());
+
+		// Same events as the speedometers: color profiles load before speedometer settings, but can be saved separately
+		$.RegisterForUnhandledEvent('OnSpeedometerSettingsLoaded', (success) => this.onColorProfilesUpdate(success));
+		$.RegisterForUnhandledEvent('OnRangeColorProfilesSaved', (success) => this.onColorProfilesUpdate(success));
+		this.updateProfileOptions();
+
 		registerHUDCustomizerComponent($.GetContextPanel(), {
 			name: 'Speedo Bars', // #LOCALIZE_ME
 			resizeX: true,
@@ -124,6 +148,8 @@ class SpeedoBarHandler implements OnPanelLoad {
 					children: [
 						{ styleID: 'backgroundGradient' },
 						{ styleID: 'fillGradient' },
+						{ styleID: 'horizontalColorProfile' },
+						{ styleID: 'verticalColorProfile' },
 						{ styleID: 'markerColor' }
 					]
 				},
@@ -132,18 +158,28 @@ class SpeedoBarHandler implements OnPanelLoad {
 					type: CustomizerPropertyType.GRADIENT_PICKER,
 					targetPanel: '.speedobar__meter',
 					styleProperty: 'backgroundColor',
-					valueFn: (value) => {
-						return `gradient(linear, 0% 0%, 100% 0%, from (${value[0]}), to(${value[1]}))` as color;
-					}
+					valueFn: (value) => createGradient(value[0], value[1])
 				},
 				fillGradient: {
 					name: $.Localize('#Customizer_Fill'),
 					type: CustomizerPropertyType.GRADIENT_PICKER,
-					targetPanel: '.ProgressBarLeft',
-					styleProperty: 'backgroundColor',
-					valueFn: (value) => {
-						return `gradient(linear, 0% 0%, 100% 0%, from (${value[0]}), to(${value[1]}))` as color;
+					callbackFunc: (_, value) => {
+						this.defaultFill = createGradient(value[0], value[1]);
+						this.colorBar(this.bars.horizontal);
+						this.colorBar(this.bars.vertical);
 					}
+				},
+				horizontalColorProfile: {
+					name: 'Horizontal Color Profile', // #LOCALIZE_ME
+					type: CustomizerPropertyType.DROPDOWN,
+					options: this.profileOptions,
+					callbackFunc: (_, value) => this.setColorProfile(this.bars.horizontal, value)
+				},
+				verticalColorProfile: {
+					name: 'Vertical Color Profile', // #LOCALIZE_ME
+					type: CustomizerPropertyType.DROPDOWN,
+					options: this.profileOptions,
+					callbackFunc: (_, value) => this.setColorProfile(this.bars.vertical, value)
 				},
 				markerColor: {
 					name: 'Marker Color', // #LOCALIZE_ME
@@ -188,44 +224,77 @@ class SpeedoBarHandler implements OnPanelLoad {
 
 	onSpeedoBarsUpdate() {
 		const velocity = MomentumPlayerAPI.GetVelocity();
-		this.updateMeter(this.panels.horizontalMeter, velocity, horizontalSettings, maxSpeed.horizontal);
-		this.updateMeter(this.panels.verticalMeter, velocity, verticalSettings, maxSpeed.vertical);
+		this.updateBar(this.bars.horizontal, velocity);
+		this.updateBar(this.bars.vertical, velocity);
 	}
 
-	updateMeter(panel: ProgressBar, velocity: vec3, settings: RuntimeSettings, maxSpeed: number) {
-		const speed = this.getSpeedFromVelocity(velocity, settings);
-		const speedPercentage = speed / maxSpeed;
-		panel.value = speedPercentage;
-
-		// this.colorMeter(panel, speed, settings);
+	updateBar(bar: SpeedoBar, velocity: vec3) {
+		bar.speed = this.getSpeedFromVelocity(velocity, bar.settings);
+		bar.meter.value = bar.speed / bar.maxSpeed;
+		this.colorBar(bar);
 	}
 
-	// colorMeter(panel: ProgressBar, speed: number, settings: RuntimeSettings) {
-	// 	let progressBarLeft = panel.FindChildrenWithClassTraverse('ProgressBarLeft');
+	colorBar(bar: SpeedoBar) {
+		const fill = this.getFill(bar);
+		if (!fill || fill === bar.fill) return;
 
-	// 	if (settings.color_type === SpeedometerColorType.RANGE && settings.range_colors) {
-	// 		for (const range of settings.range_colors) {
-	// 			if (speed >= range.min && speed <= range.max) {
-	// 				// set highlight color to a lighter shade of range color
-	// 				let highlightColorTuple: RgbaTuple = rgbaStringToTuple(range.color);
-	// 				for (let i = 0; i < highlightColorTuple.length - 1; i++) {
-	// 					highlightColorTuple[i] += 75;
-	// 					if (highlightColorTuple[i] > 255) {
-	// 						highlightColorTuple[i] = 255;
-	// 					}
-	// 				}
-	// 				let highlightColor: rgbaColor = tupleToRgbaString(highlightColorTuple);
+		bar.fill = fill;
+		for (const panel of bar.meter.FindChildrenWithClassTraverse('ProgressBarLeft')) {
+			panel.style.backgroundColor = fill;
+		}
+	}
 
-	// 				progressBarLeft[0].style.backgroundColor =
-	// 					'gradient(linear, 0% 0%, 100% 0%, from(' +
-	// 					range.color +
-	// 					'), to(' +
-	// 					highlightColor +
-	// 					')) !default';
-	// 			}
-	// 		}
-	// 	}
-	// }
+	getFill({ settings, speed }: SpeedoBar): color | undefined {
+		if (settings.color_type !== SpeedometerColorType.RANGE || !settings.range_colors) return this.defaultFill;
+
+		// Like the speedometers, the last matching range wins, and speeds outside of every range are white
+		let fill = OUT_OF_RANGE_FILL;
+		for (const range of settings.range_colors) {
+			if (speed >= range.min && speed <= range.max) fill = range.fill;
+		}
+		return fill;
+	}
+
+	setColorProfile(bar: SpeedoBar, profileName: string) {
+		const hasProfile = profileName !== NO_PROFILE;
+		bar.settings.color_type = hasProfile ? SpeedometerColorType.RANGE : SpeedometerColorType.NONE;
+		bar.settings.range_color_profile = hasProfile ? profileName : undefined;
+		this.updateRangeColors(bar);
+	}
+
+	/** Reads the ranges of the bar's color profile. Without any, e.g. if it was deleted, the default fill is used */
+	updateRangeColors(bar: SpeedoBar) {
+		const profile = SpeedometerSettingsAPI.GetColorProfiles()?.find(
+			({ profile_name }) => profile_name === bar.settings.range_color_profile
+		);
+		bar.settings.range_colors = profile?.profile_ranges?.map(({ min, max, color }) => ({
+			min,
+			max,
+			fill: createRangeGradient(tupleToRgbaString(color))
+		}));
+		this.colorBar(bar);
+	}
+
+	updateProfileOptions() {
+		const profiles = SpeedometerSettingsAPI.GetColorProfiles() ?? [];
+		this.profileOptions.splice(
+			0,
+			this.profileOptions.length,
+			{ label: $.Localize('#Settings_Speedometer_ColorProfile_Type0'), value: NO_PROFILE },
+			...profiles.map(({ profile_name }) => ({ label: $.Localize(profile_name), value: profile_name }))
+		);
+	}
+
+	onColorProfilesUpdate(success: boolean) {
+		if (!success) {
+			$.Warning('Failed to load range color profiles for speedo bars!');
+			return;
+		}
+
+		this.updateProfileOptions();
+		this.updateRangeColors(this.bars.horizontal);
+		this.updateRangeColors(this.bars.vertical);
+	}
 
 	// copied from `hud/speedometer.ts`, should probably be imported from a util file instead
 	getSpeedFromVelocity({ x, y, z }: vec3, settings: SpeedometerSettingsAPI.Settings): float {
@@ -248,27 +317,4 @@ class SpeedoBarHandler implements OnPanelLoad {
 			return 0;
 		}
 	}
-	// appendRangeColorProfileInfo(
-	// 	speedoData: RuntimeSettings,
-	// 	colorProfData: SpeedometerSettingsAPI.ColorProfile[]
-	// ): Range {
-	// 	if (speedoData.color_type !== SpeedometerColorType.RANGE) return;
-
-	// 	// const colorProf = speedoData.range_color_profile;
-	// 	// if (!colorProf) return;
-
-	// 	// const foundProfile = colorProfData.find((profile) => colorProf === profile.profile_name);
-	// 	// if (!foundProfile) return;
-
-	// 	// const ranges = foundProfile.profile_ranges;
-	// 	// if (!ranges) return;
-
-	// 	// speedoData.range_colors = ranges.map((range) => ({
-	// 	// 	min: range.min,
-	// 	// 	max: range.max,
-	// 	// 	color: tupleToRgbaString(range.color)
-	// 	// }));
-
-	// 	speedoData.range_colors = [{ min: 850, max: 900, color: tupleToRgbaString([255, 0, 255, 255]) }];
-	// }
 }
