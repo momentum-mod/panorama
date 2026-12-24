@@ -38,6 +38,9 @@ $speedoBarMarkerThickness: 2px;
 	}
 	.speedobar__meter {
 		border-style: solid;
-		background-color: transparent;
+
+		.ProgressBarRight {
+			background-color: transparent;
+		}
 	}
 }

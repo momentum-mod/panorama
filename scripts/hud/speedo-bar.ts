@@ -130,7 +130,7 @@ class SpeedoBarHandler implements OnPanelLoad {
 				backgroundGradient: {
 					name: $.Localize('#Customizer_Background'),
 					type: CustomizerPropertyType.GRADIENT_PICKER,
-					targetPanel: '.ProgressBarRight',
+					targetPanel: '.speedobar__meter',
 					styleProperty: 'backgroundColor',
 					valueFn: (value) => {
 						return `gradient(linear, 0% 0%, 100% 0%, from (${value[0]}), to(${value[1]}))` as color;
