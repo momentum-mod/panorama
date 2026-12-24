@@ -37,6 +37,8 @@ interface SpeedoBar {
 	/** Speed at which the bar is full */
 	maxSpeed: number;
 	isVertical: boolean;
+	visible: boolean;
+	thickness: number;
 	markerSpeeds: number[];
 	markers: Panel[];
 	speed: number;
@@ -54,6 +56,8 @@ function createSpeedoBar(meter: ProgressBar, enabledAxes: [boolean, boolean, boo
 		},
 		maxSpeed: 1, // set by the customizer
 		isVertical,
+		visible: true,
+		thickness: 1, // set by the customizer
 		markerSpeeds: [],
 		markers: [],
 		speed: 0
@@ -92,6 +96,8 @@ class SpeedoBarHandler {
 	/** Fill for bars without a range color profile */
 	defaultFill: color | undefined;
 
+	markersVisible = true;
+	markerWidth = 1;
 	markerColor: color | undefined;
 
 	verticalMeterLength: number | undefined;
@@ -111,6 +117,16 @@ class SpeedoBarHandler {
 			resizeY: true,
 			gamemode: GamemodeCategoryToGamemode.get(GamemodeCategory.SJ),
 			dynamicStyles: {
+				showHorizontalBar: {
+					name: 'Show Horizontal Bar', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.CHECKBOX,
+					callbackFunc: (_, value) => this.setBarVisible(this.bars.horizontal, value)
+				},
+				showVerticalBar: {
+					name: 'Show Vertical Bar', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.CHECKBOX,
+					callbackFunc: (_, value) => this.setBarVisible(this.bars.vertical, value)
+				},
 				colors: {
 					name: $.Localize('#Customizer_Colors'),
 					type: CustomizerPropertyType.NONE,
@@ -164,7 +180,31 @@ class SpeedoBarHandler {
 					name: 'Markers', // TODO: LOCALIZE_ME
 					type: CustomizerPropertyType.NONE,
 					expandable: true,
-					children: [{ styleID: 'horizontalMarkers' }, { styleID: 'verticalMarkers' }]
+					children: [
+						{ styleID: 'showMarkers' },
+						{ styleID: 'markerWidth' },
+						{ styleID: 'horizontalMarkers' },
+						{ styleID: 'verticalMarkers' }
+					]
+				},
+				showMarkers: {
+					name: 'Show Markers', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.CHECKBOX,
+					callbackFunc: (_, value) => {
+						this.markersVisible = value;
+						this.updateMarkers(this.bars.horizontal);
+						this.updateMarkers(this.bars.vertical);
+					}
+				},
+				markerWidth: {
+					name: $.Localize('#Customizer_Width'),
+					type: CustomizerPropertyType.NUMBER_ENTRY,
+					callbackFunc: (_, value) => {
+						this.markerWidth = value;
+						this.updateMarkers(this.bars.horizontal);
+						this.updateMarkers(this.bars.vertical);
+					},
+					settingProps: { min: 1, max: 20 }
 				},
 				horizontalMarkers: {
 					name: 'Horizontal', // TODO: LOCALIZE_ME
@@ -197,6 +237,24 @@ class SpeedoBarHandler {
 					type: CustomizerPropertyType.NUMBER_ENTRY,
 					callbackFunc: (_, value) => this.setMaxSpeed(this.bars.vertical, value),
 					settingProps: { min: 1, max: SPEED_LIMIT }
+				},
+				thickness: {
+					name: 'Bar Thickness', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.NONE,
+					expandable: true,
+					children: [{ styleID: 'horizontalThickness' }, { styleID: 'verticalThickness' }]
+				},
+				horizontalThickness: {
+					name: 'Horizontal', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.NUMBER_ENTRY,
+					callbackFunc: (_, value) => this.setThickness(this.bars.horizontal, value),
+					settingProps: { min: 1, max: 100 }
+				},
+				verticalThickness: {
+					name: 'Vertical', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.NUMBER_ENTRY,
+					callbackFunc: (_, value) => this.setThickness(this.bars.vertical, value),
+					settingProps: { min: 1, max: 100 }
 				},
 				borderStyles: {
 					name: $.Localize('#Customizer_Sticky_Charge_BorderStyles'),
@@ -243,6 +301,20 @@ class SpeedoBarHandler {
 		});
 	}
 
+	setBarVisible(bar: SpeedoBar, visible: boolean) {
+		bar.visible = visible;
+		bar.meter.visible = visible;
+		this.updateMarkers(bar);
+	}
+
+	setThickness(bar: SpeedoBar, thickness: number) {
+		bar.thickness = thickness;
+		bar.meter.style.height = `${thickness}px`;
+		// the vertical bar is a horizontal one rotated around its top left corner, which moves it out by its thickness
+		if (bar.isVertical) bar.meter.style.transform = `rotateZ(270deg) translateY(${thickness}px)`;
+		this.updateMarkers(bar);
+	}
+
 	setMaxSpeed(bar: SpeedoBar, maxSpeed: number) {
 		bar.maxSpeed = Math.max(maxSpeed, 1);
 		bar.meter.value = bar.speed / bar.maxSpeed;
@@ -255,10 +327,11 @@ class SpeedoBarHandler {
 		this.updateMarkers(bar);
 	}
 
-	/** Matches the bar's marker panels to its marker speeds, max speed and the marker color */
+	/** Matches the bar's marker panels to the bar and marker settings */
 	updateMarkers(bar: SpeedoBar) {
 		// markers past the end of the bar aren't shown
-		const speeds = bar.markerSpeeds.filter((speed) => speed <= bar.maxSpeed);
+		const speeds =
+			bar.visible && this.markersVisible ? bar.markerSpeeds.filter((speed) => speed <= bar.maxSpeed) : [];
 
 		while (bar.markers.length > speeds.length) bar.markers.pop()!.DeleteAsync(0);
 		while (bar.markers.length < speeds.length) {
@@ -271,7 +344,18 @@ class SpeedoBarHandler {
 
 		for (const [i, marker] of bar.markers.entries()) {
 			const percentage = (speeds[i] / bar.maxSpeed) * 100;
-			marker.style.position = bar.isVertical ? `0 ${-percentage}% 0` : `${percentage}% 0 0`;
+			// offset by half the marker's width, so it's centered on its speed
+			if (bar.isVertical) {
+				marker.style.position = `0 ${-percentage}% 0`;
+				marker.style.width = `${bar.thickness}px`;
+				marker.style.height = `${this.markerWidth}px`;
+				marker.style.transform = `translateY(${this.markerWidth / 2}px)`;
+			} else {
+				marker.style.position = `${percentage}% 0 0`;
+				marker.style.width = `${this.markerWidth}px`;
+				marker.style.height = `${bar.thickness}px`;
+				marker.style.marginLeft = `${-this.markerWidth / 2}px`;
+			}
 			if (this.markerColor) marker.style.backgroundColor = this.markerColor;
 		}
 	}
