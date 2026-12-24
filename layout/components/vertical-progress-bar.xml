@@ -1,0 +1,13 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+
+	<scripts>
+		<include type="module" src="file://{scripts}/components/vertical-progress-bar.ts" />
+	</scripts>
+
+	<Panel class="verticalprogressbar">
+		<Panel id="Fill" class="verticalprogressbar__fill" />
+	</Panel>
+</root>

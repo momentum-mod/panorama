@@ -16,6 +16,7 @@ declare interface PanelTagNameMap {
 	TrackSelector: TrackSelector;
 	StyleSelector: StyleSelector;
 	MapInfo: MapInfo;
+	VerticalProgressBar: VerticalProgressBar;
 	MomHudTimer: MomHudTimer;
 	MomHudStatus: MomHudStatus;
 	MomHudMapInfo: MomHudMapInfo;
@@ -86,6 +87,11 @@ declare interface MapInfo extends AbstractPanel<'MapInfo'> {
 	handler: import('components/map-info').MapInfoHandler;
 }
 UiToolkitAPI.RegisterPanel2d('MapInfo', 'file://{resources}/layout/components/map-info.xml');
+
+declare interface VerticalProgressBar extends AbstractPanel<'VerticalProgressBar'> {
+	handler: import('components/vertical-progress-bar').VerticalProgressBarHandler;
+}
+UiToolkitAPI.RegisterPanel2d('VerticalProgressBar', 'file://{resources}/layout/components/vertical-progress-bar.xml');
 
 /**
  * MODALS

@@ -8,7 +8,9 @@
 	</scripts>
 
 	<MomHudSpeedoBars class="speedobars">
-                <ProgressBar id="HorizontalSpeedoBarMeter" class="speedobar__meter speedobar__horizontal" />
-                <ProgressBar id="VerticalSpeedoBarMeter" class="speedobar__meter speedobar__vertical" />
+		<Panel id="HorizontalSpeedoBarContainer" class="speedobar__horizontal">
+			<ProgressBar id="HorizontalSpeedoBarMeter" class="speedobar__meter" />
+		</Panel>
+		<VerticalProgressBar id="VerticalSpeedoBarMeter" class="speedobar__meter speedobar__vertical" />
 	</MomHudSpeedoBars>
 </root>

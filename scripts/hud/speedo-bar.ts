@@ -32,7 +32,9 @@ const NO_PROFILE = 'noprofile';
 const RANGE_HIGHLIGHT = 75;
 
 interface SpeedoBar {
-	meter: ProgressBar;
+	meter: ProgressBar | VerticalProgressBar;
+	/** Sets how much of the meter is filled, from 0 to 1 */
+	setValue: (value: number) => void;
 	settings: RuntimeSettings;
 	/** Speed at which the bar is full */
 	maxSpeed: number;
@@ -43,11 +45,21 @@ interface SpeedoBar {
 	markers: Panel[];
 	speed: number;
 	fill?: color;
+	/** Fill when the bar has no range color profile */
+	defaultFill?: color;
+	/** Fill for speeds outside of every range */
+	outOfRangeFill: color;
 }
 
-function createSpeedoBar(meter: ProgressBar, enabledAxes: [boolean, boolean, boolean], isVertical: boolean): SpeedoBar {
+function createSpeedoBar(
+	meter: ProgressBar | VerticalProgressBar,
+	setValue: (value: number) => void,
+	enabledAxes: [boolean, boolean, boolean],
+	isVertical: boolean
+): SpeedoBar {
 	return {
 		meter,
+		setValue,
 		settings: {
 			enabled_axes: enabledAxes,
 			custom_label: 'speedoBar',
@@ -60,51 +72,59 @@ function createSpeedoBar(meter: ProgressBar, enabledAxes: [boolean, boolean, boo
 		thickness: 1, // set by the customizer
 		markerSpeeds: [],
 		markers: [],
-		speed: 0
+		speed: 0,
+		outOfRangeFill: createRangeGradient('rgba(255, 255, 255, 1)', isVertical)
 	};
 }
 
-function createGradient(from: string, to: string): color {
-	return `gradient(linear, 0% 0%, 100% 0%, from (${from}), to(${to}))` as color;
+/** Gradient along the length of a bar, from left to right or from bottom to top */
+function createGradient(from: string, to: string, isVertical: boolean): color {
+	const points = isVertical ? '0% 100%, 0% 0%' : '0% 0%, 100% 0%';
+	return `gradient(linear, ${points}, from (${from}), to(${to}))` as color;
 }
 
-function createRangeGradient(rangeColor: rgbaColor): color {
+function createRangeGradient(rangeColor: rgbaColor, isVertical: boolean): color {
 	const [red, green, blue, alpha] = rgbaStringToTuple(rangeColor);
 	const highlight = [red, green, blue].map((channel) => Math.min(channel + RANGE_HIGHLIGHT, 255));
-	return createGradient(rangeColor, tupleToRgbaString([...highlight, alpha] as RgbaTuple));
+	return createGradient(rangeColor, tupleToRgbaString([...highlight, alpha] as RgbaTuple), isVertical);
 }
-
-/** Fill for speeds outside of every range */
-const OUT_OF_RANGE_FILL = createRangeGradient('rgba(255, 255, 255, 1)');
 
 @PanelHandler()
 class SpeedoBarHandler {
 	readonly panels = {
 		cp: $.GetContextPanel<MomHudSpeedoBars>(),
+		horizontalContainer: $<Panel>('#HorizontalSpeedoBarContainer'),
 		horizontalMeter: $<ProgressBar>('#HorizontalSpeedoBarMeter'),
-		verticalMeter: $<ProgressBar>('#VerticalSpeedoBarMeter')
+		verticalMeter: $<VerticalProgressBar>('#VerticalSpeedoBarMeter')
 	};
 
 	readonly bars = {
-		horizontal: createSpeedoBar(this.panels.horizontalMeter, [true, true, false], false),
-		vertical: createSpeedoBar(this.panels.verticalMeter, [false, false, true], true)
+		horizontal: createSpeedoBar(
+			this.panels.horizontalMeter,
+			(value) => (this.panels.horizontalMeter.value = value),
+			[true, true, false],
+			false
+		),
+		vertical: createSpeedoBar(
+			this.panels.verticalMeter,
+			(value) => (this.panels.verticalMeter.handler.value = value),
+			[false, false, true],
+			true
+		)
 	};
 
 	/** Shared by both profile dropdowns. Updated in place, since the customizer keeps a reference to it */
 	readonly profileOptions: Array<{ label: string; value: string }> = [];
 
-	/** Fill for bars without a range color profile */
-	defaultFill: color | undefined;
-
 	markersVisible = true;
 	markerWidth = 1;
 	markerColor: color | undefined;
 
-	verticalMeterLength: number | undefined;
+	horizontalMeterLength = 0;
 
 	constructor() {
 		$.RegisterForUnhandledEvent('OnSpeedometerUpdate', () => this.onSpeedoBarsUpdate());
-		$.RegisterForUnhandledEvent('HudThink', () => this.updateVerticalMeterLength());
+		$.RegisterForUnhandledEvent('HudThink', () => this.updateHorizontalMeterLength());
 
 		// Same events as the speedometers: color profiles load before speedometer settings, but can be saved separately
 		$.RegisterForUnhandledEvent('OnSpeedometerSettingsLoaded', (success) => this.onColorProfilesUpdate(success));
@@ -155,17 +175,20 @@ class SpeedoBarHandler {
 					name: 'No Profile Fill', // TODO: LOCALIZE_ME
 					type: CustomizerPropertyType.GRADIENT_PICKER,
 					callbackFunc: (_, value) => {
-						this.defaultFill = createGradient(value[0], value[1]);
-						this.colorBar(this.bars.horizontal);
-						this.colorBar(this.bars.vertical);
+						for (const bar of [this.bars.horizontal, this.bars.vertical]) {
+							bar.defaultFill = createGradient(value[0], value[1], bar.isVertical);
+							this.colorBar(bar);
+						}
 					}
 				},
 				backgroundGradient: {
 					name: $.Localize('#Customizer_Background'),
 					type: CustomizerPropertyType.GRADIENT_PICKER,
-					targetPanel: '.speedobar__meter',
-					styleProperty: 'backgroundColor',
-					valueFn: (value) => createGradient(value[0], value[1])
+					callbackFunc: (_, value) => {
+						for (const { meter, isVertical } of [this.bars.horizontal, this.bars.vertical]) {
+							meter.style.backgroundColor = createGradient(value[0], value[1], isVertical);
+						}
+					}
 				},
 				markerColor: {
 					name: 'Marker Color', // TODO: LOCALIZE_ME
@@ -292,7 +315,7 @@ class SpeedoBarHandler {
 				fillRadius: {
 					name: $.Localize('#Customizer_Fill'),
 					type: CustomizerPropertyType.NUMBER_ENTRY,
-					targetPanel: '.ProgressBarLeft',
+					targetPanel: ['.ProgressBarLeft', '.verticalprogressbar__fill'],
 					styleProperty: 'borderRadius',
 					valueFn: (value) => `${value}px`,
 					settingProps: { min: 0, max: 10 }
@@ -304,20 +327,21 @@ class SpeedoBarHandler {
 	setBarVisible(bar: SpeedoBar, visible: boolean) {
 		bar.visible = visible;
 		bar.meter.visible = visible;
+		this.updateHorizontalLayout();
 		this.updateMarkers(bar);
 	}
 
 	setThickness(bar: SpeedoBar, thickness: number) {
 		bar.thickness = thickness;
-		bar.meter.style.height = `${thickness}px`;
-		// the vertical bar is a horizontal one rotated around its top left corner, which moves it out by its thickness
-		if (bar.isVertical) bar.meter.style.transform = `rotateZ(270deg) translateY(${thickness}px)`;
+		if (bar.isVertical) bar.meter.style.width = `${thickness}px`;
+		else bar.meter.style.height = `${thickness}px`;
+		this.updateHorizontalLayout();
 		this.updateMarkers(bar);
 	}
 
 	setMaxSpeed(bar: SpeedoBar, maxSpeed: number) {
 		bar.maxSpeed = Math.max(maxSpeed, 1);
-		bar.meter.value = bar.speed / bar.maxSpeed;
+		bar.setValue(bar.speed / bar.maxSpeed);
 		this.updateMarkers(bar);
 	}
 
@@ -360,13 +384,28 @@ class SpeedoBarHandler {
 		}
 	}
 
-	updateVerticalMeterLength() {
-		const { actuallayoutheight, actualuiscale_y } = this.panels.cp;
-		const length = actuallayoutheight / actualuiscale_y;
-		if (!Number.isFinite(length) || length === this.verticalMeterLength) return;
+	updateHorizontalMeterLength() {
+		const { actuallayoutwidth, actualuiscale_x } = this.panels.cp;
+		const length = actuallayoutwidth / actualuiscale_x;
+		if (!Number.isFinite(length) || length === this.horizontalMeterLength) return;
 
-		this.verticalMeterLength = length;
-		this.panels.verticalMeter.style.width = `${length}px`;
+		this.horizontalMeterLength = length;
+		this.updateHorizontalLayout();
+	}
+
+	/**
+	 * Cuts off the start of the horizontal bar halfway underneath the vertical bar, so it can't show around the vertical
+	 * bar's outer edge. The meter keeps its full length, so its speeds still line up with the markers.
+	 */
+	updateHorizontalLayout() {
+		const { horizontalContainer, horizontalMeter } = this.panels;
+		const { vertical } = this.bars;
+		const start = vertical.visible ? Math.floor(vertical.thickness / 2) : 0;
+
+		horizontalContainer.style.marginLeft = `${start}px`;
+		horizontalContainer.style.width = `${Math.max(this.horizontalMeterLength - start, 0)}px`;
+		horizontalMeter.style.width = `${this.horizontalMeterLength}px`;
+		horizontalMeter.style.position = `${-start}px 0px 0px`;
 	}
 
 	onSpeedoBarsUpdate() {
@@ -377,7 +416,7 @@ class SpeedoBarHandler {
 
 	updateBar(bar: SpeedoBar, velocity: vec3) {
 		bar.speed = this.getSpeedFromVelocity(velocity, bar.settings);
-		bar.meter.value = bar.speed / bar.maxSpeed;
+		bar.setValue(bar.speed / bar.maxSpeed);
 		this.colorBar(bar);
 	}
 
@@ -386,16 +425,17 @@ class SpeedoBarHandler {
 		if (!fill || fill === bar.fill) return;
 
 		bar.fill = fill;
-		for (const panel of bar.meter.FindChildrenWithClassTraverse('ProgressBarLeft')) {
+		const fillClass = bar.isVertical ? 'verticalprogressbar__fill' : 'ProgressBarLeft';
+		for (const panel of bar.meter.FindChildrenWithClassTraverse(fillClass)) {
 			panel.style.backgroundColor = fill;
 		}
 	}
 
-	getFill({ settings, speed }: SpeedoBar): color | undefined {
-		if (settings.color_type !== SpeedometerColorType.RANGE || !settings.range_colors) return this.defaultFill;
+	getFill({ settings, speed, defaultFill, outOfRangeFill }: SpeedoBar): color | undefined {
+		if (settings.color_type !== SpeedometerColorType.RANGE || !settings.range_colors) return defaultFill;
 
 		// Like the speedometers, the last matching range wins, and speeds outside of every range are white
-		let fill = OUT_OF_RANGE_FILL;
+		let fill = outOfRangeFill;
 		for (const range of settings.range_colors) {
 			if (speed >= range.min && speed <= range.max) fill = range.fill;
 		}
@@ -417,7 +457,7 @@ class SpeedoBarHandler {
 		bar.settings.range_colors = profile?.profile_ranges?.map(({ min, max, color }) => ({
 			min,
 			max,
-			fill: createRangeGradient(tupleToRgbaString(color))
+			fill: createRangeGradient(tupleToRgbaString(color), bar.isVertical)
 		}));
 		this.colorBar(bar);
 	}
