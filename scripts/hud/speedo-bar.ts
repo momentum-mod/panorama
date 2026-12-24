@@ -65,8 +65,11 @@ class SpeedoBarHandler implements OnPanelLoad {
 		verticalMeter: $<ProgressBar>('#VerticalSpeedoBarMeter')
 	};
 
+	verticalMeterLength: number | undefined;
+
 	constructor() {
 		$.RegisterForUnhandledEvent('OnSpeedometerUpdate', () => this.onSpeedoBarsUpdate());
+		$.RegisterForUnhandledEvent('HudThink', () => this.updateVerticalMeterLength());
 		registerHUDCustomizerComponent($.GetContextPanel(), {
 			name: 'Speedo Bars', // #LOCALIZE_ME
 			resizeX: true,
@@ -174,9 +177,16 @@ class SpeedoBarHandler implements OnPanelLoad {
 		}
 	}
 
+	updateVerticalMeterLength() {
+		const { actuallayoutheight, actualuiscale_y } = this.panels.cp;
+		const length = actuallayoutheight / actualuiscale_y;
+		if (!Number.isFinite(length) || length === this.verticalMeterLength) return;
+
+		this.verticalMeterLength = length;
+		this.panels.verticalMeter.style.width = `${length}px`;
+	}
+
 	onSpeedoBarsUpdate() {
-		// set vertical meter width to container height
-		$('#VerticalSpeedoBarMeter').style.width = `${this.panels.cp.actuallayoutheight}px`;
 		const velocity = MomentumPlayerAPI.GetVelocity();
 		this.updateMeter(this.panels.horizontalMeter, velocity, horizontalSettings, maxSpeed.horizontal);
 		this.updateMeter(this.panels.verticalMeter, velocity, verticalSettings, maxSpeed.vertical);
