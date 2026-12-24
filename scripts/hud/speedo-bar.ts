@@ -95,11 +95,57 @@ class SpeedoBarHandler implements OnPanelLoad {
 		this.updateProfileOptions();
 
 		registerHUDCustomizerComponent($.GetContextPanel(), {
-			name: 'Speedo Bars', // #LOCALIZE_ME
+			name: 'Speedo Bars', // TODO: LOCALIZE_ME
 			resizeX: true,
 			resizeY: true,
 			gamemode: GamemodeCategoryToGamemode.get(GamemodeCategory.SJ),
 			dynamicStyles: {
+				colors: {
+					name: $.Localize('#Customizer_Colors'),
+					type: CustomizerPropertyType.NONE,
+					expandable: true,
+					children: [
+						{ styleID: 'horizontalColorProfile' },
+						{ styleID: 'verticalColorProfile' },
+						{ styleID: 'fillGradient' },
+						{ styleID: 'backgroundGradient' },
+						{ styleID: 'markerColor' }
+					]
+				},
+				horizontalColorProfile: {
+					name: 'Horizontal Color Profile', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.DROPDOWN,
+					options: this.profileOptions,
+					callbackFunc: (_, value) => this.setColorProfile(this.bars.horizontal, value)
+				},
+				verticalColorProfile: {
+					name: 'Vertical Color Profile', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.DROPDOWN,
+					options: this.profileOptions,
+					callbackFunc: (_, value) => this.setColorProfile(this.bars.vertical, value)
+				},
+				fillGradient: {
+					name: 'No Profile Fill', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.GRADIENT_PICKER,
+					callbackFunc: (_, value) => {
+						this.defaultFill = createGradient(value[0], value[1]);
+						this.colorBar(this.bars.horizontal);
+						this.colorBar(this.bars.vertical);
+					}
+				},
+				backgroundGradient: {
+					name: $.Localize('#Customizer_Background'),
+					type: CustomizerPropertyType.GRADIENT_PICKER,
+					targetPanel: '.speedobar__meter',
+					styleProperty: 'backgroundColor',
+					valueFn: (value) => createGradient(value[0], value[1])
+				},
+				markerColor: {
+					name: 'Marker Color', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.COLOR_PICKER,
+					targetPanel: '.speedobar__marker',
+					styleProperty: 'backgroundColor'
+				},
 				borderStyles: {
 					name: $.Localize('#Customizer_Sticky_Charge_BorderStyles'),
 					type: CustomizerPropertyType.NONE,
@@ -140,52 +186,6 @@ class SpeedoBarHandler implements OnPanelLoad {
 					styleProperty: 'borderRadius',
 					valueFn: (value) => `${value}px`,
 					settingProps: { min: 0, max: 10 }
-				},
-				colors: {
-					name: $.Localize('#Customizer_Colors'),
-					type: CustomizerPropertyType.NONE,
-					expandable: true,
-					children: [
-						{ styleID: 'backgroundGradient' },
-						{ styleID: 'fillGradient' },
-						{ styleID: 'horizontalColorProfile' },
-						{ styleID: 'verticalColorProfile' },
-						{ styleID: 'markerColor' }
-					]
-				},
-				backgroundGradient: {
-					name: $.Localize('#Customizer_Background'),
-					type: CustomizerPropertyType.GRADIENT_PICKER,
-					targetPanel: '.speedobar__meter',
-					styleProperty: 'backgroundColor',
-					valueFn: (value) => createGradient(value[0], value[1])
-				},
-				fillGradient: {
-					name: $.Localize('#Customizer_Fill'),
-					type: CustomizerPropertyType.GRADIENT_PICKER,
-					callbackFunc: (_, value) => {
-						this.defaultFill = createGradient(value[0], value[1]);
-						this.colorBar(this.bars.horizontal);
-						this.colorBar(this.bars.vertical);
-					}
-				},
-				horizontalColorProfile: {
-					name: 'Horizontal Color Profile', // #LOCALIZE_ME
-					type: CustomizerPropertyType.DROPDOWN,
-					options: this.profileOptions,
-					callbackFunc: (_, value) => this.setColorProfile(this.bars.horizontal, value)
-				},
-				verticalColorProfile: {
-					name: 'Vertical Color Profile', // #LOCALIZE_ME
-					type: CustomizerPropertyType.DROPDOWN,
-					options: this.profileOptions,
-					callbackFunc: (_, value) => this.setColorProfile(this.bars.vertical, value)
-				},
-				markerColor: {
-					name: 'Marker Color', // #LOCALIZE_ME
-					type: CustomizerPropertyType.COLOR_PICKER,
-					targetPanel: '.speedobar__marker',
-					styleProperty: 'backgroundColor'
 				}
 			}
 		});
