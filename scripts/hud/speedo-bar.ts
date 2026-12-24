@@ -3,7 +3,7 @@ import { SpeedometerColorType, SpeedometerType } from 'common/speedometer';
 import { GamemodeCategory, GamemodeCategoryToGamemode } from 'common/web/enums/gamemode.enum';
 import { GamemodeCategories } from 'common/web/maps/gamemodes.map';
 import { rgbaStringToTuple, RgbaTuple, tupleToRgbaString } from 'util/colors';
-import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
+import { PanelHandler } from 'util/module-helpers';
 
 interface Range {
 	min: number;
@@ -13,14 +13,16 @@ interface Range {
 }
 type RuntimeSettings = SpeedometerSettingsAPI.Settings & { range_colors?: Range[] };
 
-// settings are temporarily hardcoded, should be replaced with an api call later
-const markers = {
-	horizontal: [855, 895],
-	vertical: [450, 1100]
-};
-const maxSpeed = {
-	horizontal: 1750,
-	vertical: 2200
+// Highest speed that can be entered for a bar's max speed and markers
+const SPEED_LIMIT = 3500;
+
+// TODO: LOCALIZE_ME
+const MARKER_LIST_FIELDS = [{ name: 'Speed', min: 0, max: SPEED_LIMIT }];
+const MARKER_LIST_LABELS = {
+	item: 'Marker %n%',
+	add: 'Add Marker',
+	none: 'No Markers',
+	delete: 'Delete Marker'
 };
 
 // dropdown value for not using a range color profile
@@ -32,12 +34,16 @@ const RANGE_HIGHLIGHT = 75;
 interface SpeedoBar {
 	meter: ProgressBar;
 	settings: RuntimeSettings;
+	/** Speed at which the bar is full */
 	maxSpeed: number;
+	isVertical: boolean;
+	markerSpeeds: number[];
+	markers: Panel[];
 	speed: number;
 	fill?: color;
 }
 
-function createSpeedoBar(meter: ProgressBar, enabledAxes: [boolean, boolean, boolean], maxSpeed: number): SpeedoBar {
+function createSpeedoBar(meter: ProgressBar, enabledAxes: [boolean, boolean, boolean], isVertical: boolean): SpeedoBar {
 	return {
 		meter,
 		settings: {
@@ -46,7 +52,10 @@ function createSpeedoBar(meter: ProgressBar, enabledAxes: [boolean, boolean, boo
 			type: SpeedometerType.OVERALL_VELOCITY,
 			color_type: SpeedometerColorType.NONE
 		},
-		maxSpeed,
+		maxSpeed: 1, // set by the customizer
+		isVertical,
+		markerSpeeds: [],
+		markers: [],
 		speed: 0
 	};
 }
@@ -65,7 +74,7 @@ function createRangeGradient(rangeColor: rgbaColor): color {
 const OUT_OF_RANGE_FILL = createRangeGradient('rgba(255, 255, 255, 1)');
 
 @PanelHandler()
-class SpeedoBarHandler implements OnPanelLoad {
+class SpeedoBarHandler {
 	readonly panels = {
 		cp: $.GetContextPanel<MomHudSpeedoBars>(),
 		horizontalMeter: $<ProgressBar>('#HorizontalSpeedoBarMeter'),
@@ -73,8 +82,8 @@ class SpeedoBarHandler implements OnPanelLoad {
 	};
 
 	readonly bars = {
-		horizontal: createSpeedoBar(this.panels.horizontalMeter, [true, true, false], maxSpeed.horizontal),
-		vertical: createSpeedoBar(this.panels.verticalMeter, [false, false, true], maxSpeed.vertical)
+		horizontal: createSpeedoBar(this.panels.horizontalMeter, [true, true, false], false),
+		vertical: createSpeedoBar(this.panels.verticalMeter, [false, false, true], true)
 	};
 
 	/** Shared by both profile dropdowns. Updated in place, since the customizer keeps a reference to it */
@@ -82,6 +91,8 @@ class SpeedoBarHandler implements OnPanelLoad {
 
 	/** Fill for bars without a range color profile */
 	defaultFill: color | undefined;
+
+	markerColor: color | undefined;
 
 	verticalMeterLength: number | undefined;
 
@@ -143,8 +154,49 @@ class SpeedoBarHandler implements OnPanelLoad {
 				markerColor: {
 					name: 'Marker Color', // TODO: LOCALIZE_ME
 					type: CustomizerPropertyType.COLOR_PICKER,
-					targetPanel: '.speedobar__marker',
-					styleProperty: 'backgroundColor'
+					callbackFunc: (_, value) => {
+						this.markerColor = value as color;
+						this.updateMarkers(this.bars.horizontal);
+						this.updateMarkers(this.bars.vertical);
+					}
+				},
+				markers: {
+					name: 'Markers', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.NONE,
+					expandable: true,
+					children: [{ styleID: 'horizontalMarkers' }, { styleID: 'verticalMarkers' }]
+				},
+				horizontalMarkers: {
+					name: 'Horizontal', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.NUMBER_LIST,
+					listFields: MARKER_LIST_FIELDS,
+					listLabels: MARKER_LIST_LABELS,
+					callbackFunc: (_, value) => this.setMarkers(this.bars.horizontal, value)
+				},
+				verticalMarkers: {
+					name: 'Vertical', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.NUMBER_LIST,
+					listFields: MARKER_LIST_FIELDS,
+					listLabels: MARKER_LIST_LABELS,
+					callbackFunc: (_, value) => this.setMarkers(this.bars.vertical, value)
+				},
+				maxSpeeds: {
+					name: 'Max Speed', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.NONE,
+					expandable: true,
+					children: [{ styleID: 'horizontalMaxSpeed' }, { styleID: 'verticalMaxSpeed' }]
+				},
+				horizontalMaxSpeed: {
+					name: 'Horizontal', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.NUMBER_ENTRY,
+					callbackFunc: (_, value) => this.setMaxSpeed(this.bars.horizontal, value),
+					settingProps: { min: 1, max: SPEED_LIMIT }
+				},
+				verticalMaxSpeed: {
+					name: 'Vertical', // TODO: LOCALIZE_ME
+					type: CustomizerPropertyType.NUMBER_ENTRY,
+					callbackFunc: (_, value) => this.setMaxSpeed(this.bars.vertical, value),
+					settingProps: { min: 1, max: SPEED_LIMIT }
 				},
 				borderStyles: {
 					name: $.Localize('#Customizer_Sticky_Charge_BorderStyles'),
@@ -191,25 +243,36 @@ class SpeedoBarHandler implements OnPanelLoad {
 		});
 	}
 
-	onPanelLoad() {
-		this.createMarkers();
+	setMaxSpeed(bar: SpeedoBar, maxSpeed: number) {
+		bar.maxSpeed = Math.max(maxSpeed, 1);
+		bar.meter.value = bar.speed / bar.maxSpeed;
+		this.updateMarkers(bar);
 	}
 
-	createMarkers() {
-		// create markers
-		for (const speed of markers.horizontal) {
-			let speedPercentage = (speed / maxSpeed.horizontal) * 100;
-			const newPanel = $.CreatePanel('Panel', this.panels.cp, '', {
-				class: `speedobar__marker speedobar__marker__horizontal`
-			});
-			newPanel.style.position = `${speedPercentage}% 0 0`;
+	setMarkers(bar: SpeedoBar, speeds: number[]) {
+		// a hand-edited value might not be a list
+		bar.markerSpeeds = Array.isArray(speeds) ? speeds : [];
+		this.updateMarkers(bar);
+	}
+
+	/** Matches the bar's marker panels to its marker speeds, max speed and the marker color */
+	updateMarkers(bar: SpeedoBar) {
+		// markers past the end of the bar aren't shown
+		const speeds = bar.markerSpeeds.filter((speed) => speed <= bar.maxSpeed);
+
+		while (bar.markers.length > speeds.length) bar.markers.pop()!.DeleteAsync(0);
+		while (bar.markers.length < speeds.length) {
+			bar.markers.push(
+				$.CreatePanel('Panel', this.panels.cp, '', {
+					class: `speedobar__marker speedobar__marker__${bar.isVertical ? 'vertical' : 'horizontal'}`
+				})
+			);
 		}
-		for (const speed of markers.vertical) {
-			let speedPercentage = (speed / maxSpeed.vertical) * 100;
-			const newPanel = $.CreatePanel('Panel', this.panels.cp, '', {
-				class: `speedobar__marker speedobar__marker__vertical`
-			});
-			newPanel.style.position = `0 ${-speedPercentage}% 0`;
+
+		for (const [i, marker] of bar.markers.entries()) {
+			const percentage = (speeds[i] / bar.maxSpeed) * 100;
+			marker.style.position = bar.isVertical ? `0 ${-percentage}% 0` : `${percentage}% 0 0`;
+			if (this.markerColor) marker.style.backgroundColor = this.markerColor;
 		}
 	}
 
