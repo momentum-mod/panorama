@@ -123,7 +123,6 @@ class SpeedoBarHandler {
 	horizontalMeterLength = 0;
 
 	constructor() {
-		$.RegisterForUnhandledEvent('OnSpeedometerUpdate', () => this.onSpeedoBarsUpdate());
 		$.RegisterForUnhandledEvent('HudThink', () => this.updateHorizontalMeterLength());
 
 		// Same events as the speedometers: color profiles load before speedometer settings, but can be saved separately
@@ -136,6 +135,12 @@ class SpeedoBarHandler {
 			resizeX: true,
 			resizeY: true,
 			gamemode: GamemodeCategoryToGamemode.get(GamemodeCategory.SJ),
+			// not OnSpeedometerUpdate, since that only fires while the speedometers are visible
+			events: {
+				event: 'HudProcessInput',
+				panel: $.GetContextPanel(),
+				callbackFn: () => this.onSpeedoBarsUpdate()
+			},
 			dynamicStyles: {
 				showHorizontalBar: {
 					name: 'Show Horizontal Bar', // TODO: LOCALIZE_ME
