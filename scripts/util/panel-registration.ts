@@ -16,6 +16,7 @@ declare interface PanelTagNameMap {
 	TrackSelector: TrackSelector;
 	StyleSelector: StyleSelector;
 	MapInfo: MapInfo;
+	VerticalProgressBar: VerticalProgressBar;
 	MomHudTimer: MomHudTimer;
 	MomHudStatus: MomHudStatus;
 	MomHudMapInfo: MomHudMapInfo;
@@ -35,6 +36,7 @@ declare interface PanelTagNameMap {
 	ToastGeneric: ToastGeneric;
 	Gallery: Gallery;
 	GroupPill: GroupPill;
+	MomHudSpeedoBars: MomHudSpeedoBars;
 }
 
 /**
@@ -86,6 +88,11 @@ declare interface MapInfo extends AbstractPanel<'MapInfo'> {
 }
 UiToolkitAPI.RegisterPanel2d('MapInfo', 'file://{resources}/layout/components/map-info.xml');
 
+declare interface VerticalProgressBar extends AbstractPanel<'VerticalProgressBar'> {
+	handler: import('components/vertical-progress-bar').VerticalProgressBarHandler;
+}
+UiToolkitAPI.RegisterPanel2d('VerticalProgressBar', 'file://{resources}/layout/components/vertical-progress-bar.xml');
+
 /**
  * MODALS
  */
@@ -135,3 +142,6 @@ UiToolkitAPI.RegisterHUDPanel2d('MomHudKeypress', 'file://{resources}/layout/hud
 
 declare interface MomHudAhopSprint extends AbstractHudPanel<'MomHudAhopSprint'> {}
 UiToolkitAPI.RegisterHUDPanel2d('MomHudAhopSprint', 'file://{resources}/layout/hud/ahop-sprint.xml');
+
+declare interface MomHudSpeedoBars extends AbstractHudPanel<'MomHudSpeedoBars'> {}
+UiToolkitAPI.RegisterHUDPanel2d('MomHudSpeedoBars', 'file://{resources}/layout/hud/speedo-bar.xml');

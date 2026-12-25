@@ -1,0 +1,34 @@
+@use '../config' as *;
+
+// Bar thickness and marker sizes are set by the HUD customizer, see `scripts/hud/speedo-bar.ts`
+.speedobars {
+	.speedobar__horizontal {
+		overflow: clip;
+		horizontal-align: left;
+		vertical-align: bottom;
+	}
+	.speedobar__vertical {
+		height: 100%;
+		horizontal-align: left;
+		vertical-align: bottom;
+	}
+	.speedobar__marker {
+		&__vertical {
+			z-index: 1;
+			horizontal-align: left;
+			vertical-align: bottom;
+		}
+		&__horizontal {
+			z-index: 1;
+			horizontal-align: left;
+			vertical-align: bottom;
+		}
+	}
+	.speedobar__meter {
+		border-style: solid;
+
+		.ProgressBarRight {
+			background-color: transparent;
+		}
+	}
+}

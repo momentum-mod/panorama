@@ -1,0 +1,16 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/main.scss" />
+	</styles>
+	
+	<scripts>
+		<include type="module" src="file://{scripts}/hud/speedo-bar.ts" />
+	</scripts>
+
+	<MomHudSpeedoBars class="speedobars">
+		<Panel id="HorizontalSpeedoBarContainer" class="speedobar__horizontal">
+			<ProgressBar id="HorizontalSpeedoBarMeter" class="speedobar__meter" />
+		</Panel>
+		<VerticalProgressBar id="VerticalSpeedoBarMeter" class="speedobar__meter speedobar__vertical" />
+	</MomHudSpeedoBars>
+</root>
