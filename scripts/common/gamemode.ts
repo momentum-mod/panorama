@@ -38,3 +38,16 @@ export const GamemodeInfo = GamemodeInfoWeb as ReadonlyMap<Gamemode, GamemodeInf
 export const GamemodeInfoList: ReadonlyArray<GamemodeInfoProperties> = [...GamemodeInfo.values()].sort(
 	(a, b) => b.id.length - a.id.length
 );
+
+/** Finds the gamemode ID a /cfg/hud layout filename belongs to, e.g. "bhop_hl_mypreset" -> "bhop_hl" */
+export function getGamemodeForFile(name: string): string | undefined {
+	return GamemodeInfoList.find((info) => name.startsWith(info.id + '_'))?.id;
+}
+
+/**
+ * Whether a preset name (without the gamemode prefix) refers to a default layout rather than a user preset.
+ * "default" is the official default, "default_<id>" are custom defaults distributed by unofficial HUDs.
+ */
+export function isDefaultLayoutName(presetName: string): boolean {
+	return presetName === 'default' || presetName.startsWith('default_');
+}
