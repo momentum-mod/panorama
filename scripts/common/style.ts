@@ -1,4 +1,5 @@
 import { Style } from 'common/web/enums/style.enum';
+import { CompleteMap } from './web/types/utils/compete-map.type';
 
 const RunStyleNames: ReadonlyMap<Style, string> = new Map([
 	[Style.NORMAL, '#RunStyle_Normal'],
@@ -11,8 +12,12 @@ const RunStyleNames: ReadonlyMap<Style, string> = new Map([
 	[Style.BACKWARDS, '#RunStyle_Backwards'],
 	[Style.PRO, '#RunStyle_Pro'],
 	[Style.TELEPORT, '#RunStyle_Teleport'],
-	[Style.LOW_GRAVITY, '#RunStyle_LowGravity']
-]);
+	[Style.LOW_GRAVITY, '#RunStyle_LowGravity'],
+	[Style.BUFFERED_JUMP, '#RunStyle_BufferedJump'],
+	[Style.SCROLL, '#RunStyle_Scroll'],
+	[Style._400VELBUFFERED, '#RunStyle_400VelBuffered'],
+	[Style._400VELSCROLL, '#RunStyle_400VelScroll']
+]) satisfies CompleteMap<Style>;
 
 export function getRunStyleName(style: Style): string {
 	return RunStyleNames.get(style) || '#RunStyle_Unknown';
