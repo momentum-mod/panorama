@@ -57,13 +57,11 @@ export interface StartState {
 
 export type StartStateField = keyof StartState;
 
+/** The fields the zone editor shows and compares */
 export const START_STATE_FIELDS: ReadonlyArray<{ key: StartStateField; label: string }> = [
 	{ key: 'targetname', label: '#Zoning_StartState_Name' },
 	{ key: 'weapons', label: '#Zoning_StartState_Weapons' },
 	{ key: 'ammo', label: '#Zoning_StartState_Ammo' },
-	{ key: 'ammoLimit', label: '#Zoning_StartState_AmmoLimit' },
-	{ key: 'health', label: '#Zoning_StartState_Health' },
-	{ key: 'armor', label: '#Zoning_StartState_Armor' },
 	{ key: 'haste', label: '#Zoning_StartState_Haste' },
 	{ key: 'slick', label: '#Zoning_StartState_Slick' },
 	{ key: 'damageBoost', label: '#Zoning_StartState_DamageBoost' },
@@ -205,6 +203,30 @@ export function startStatesMatch(a: StartState | undefined, b: StartState | unde
 
 export function isStartStateEmpty(state: StartState | undefined): boolean {
 	return START_STATE_FIELDS.every(({ key }) => formatStartStateField(state, key) === '');
+}
+
+/** Leaves out the fields that are not shown and joins the arrivals that are then alike. */
+export function toShownArrivals(arrivals: StartStateArrival[] | undefined): StartStateArrival[] {
+	const shown: StartStateArrival[] = [];
+	for (const arrival of arrivals ?? []) {
+		const state: StartState = {};
+		for (const { key } of START_STATE_FIELDS) {
+			if (arrival.state?.[key] !== undefined) Object.assign(state, { [key]: arrival.state[key] });
+		}
+
+		const arrived = arrival.end !== StartStateArrivalEnd.NOT_ARRIVED;
+		const alike = shown.find(
+			(other) =>
+				(other.end !== StartStateArrivalEnd.NOT_ARRIVED) === arrived && startStatesMatch(other.state, state)
+		);
+		if (alike) {
+			alike.ways += arrival.ways;
+		} else {
+			shown.push({ ...arrival, state });
+		}
+	}
+
+	return shown;
 }
 
 export function copyStartState(state: StartState | undefined): StartState {

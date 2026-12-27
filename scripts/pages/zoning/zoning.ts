@@ -10,7 +10,8 @@ import {
 	isStartStateEmpty,
 	parseStartStateField,
 	startStateFieldsMatch,
-	startStatesMatch
+	startStatesMatch,
+	toShownArrivals
 } from 'pages/zoning/start-state';
 import type {
 	StartRegionId,
@@ -1535,7 +1536,10 @@ class ZoneMenuHandler {
 		);
 		if (!entry) return;
 
-		this.startStateDetections.set(entry.region, detection);
+		this.startStateDetections.set(entry.region, {
+			...detection,
+			arrivals: toShownArrivals(detection.arrivals)
+		});
 		this.startStateChoices.delete(entry.region);
 		this.anyStartStateDetected = true;
 
