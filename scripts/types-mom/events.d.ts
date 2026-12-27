@@ -254,11 +254,11 @@ interface GlobalEventNameMap {
 
 	OnChargeUpdate: (chargeEnabled: boolean, speedInUps: float, percentageCharge: float) => void;
 
-	OnStickyPanelStateChanged: (
-		panel: Panel,
-		state: import('hud/sticky-count').StickyState,
-		prevState: import('hud/sticky-count').StickyState
-	) => void;
+	/**
+	 * Fired when the state of any sticky or the sticky limit changes.
+	 * Contains one state per sticky allowed by the limit.
+	 */
+	OnStickyStatesChanged: (states: Array<import('hud/sticky-count').StickyState>) => void;
 
 	SteamLobby_Enter: (lobbyID: steamID) => void;
 
