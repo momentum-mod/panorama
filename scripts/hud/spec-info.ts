@@ -139,11 +139,7 @@ class HudSpecInfoHandler implements OnPanelLoad {
 
 		this.panels.container.visible = true;
 
-		if (this.specConfig.labelOptions === 'list') {
-			this.panels.numSpecLabel.visible = false;
-		} else {
-			this.panels.numSpecLabel.visible = true;
-		}
+		this.panels.numSpecLabel.visible = this.specConfig.labelOptions !== 'list';
 
 		if (this.specConfig.labelOptions === 'number') return;
 
@@ -175,14 +171,12 @@ class HudSpecInfoHandler implements OnPanelLoad {
 		const specCount = specList.length;
 		if (specCount > 0) {
 			this.panels.container.visible = true;
-			$.GetContextPanel().SetDialogVariableInt('numspec', specCount);
+			this.panels.cp.SetDialogVariableInt('numspec', specCount);
+			this.panels.numSpecLabel.text =
+				specCount > 1 ? $.Localize('#Spectate_Count_Plural') : $.Localize('#Spectate_Count_Singular');
 		} else this.panels.container.visible = false;
 
-		if (this.specConfig.labelOptions === 'list') {
-			this.panels.numSpecLabel.visible = false;
-		} else {
-			this.panels.numSpecLabel.visible = true;
-		}
+		this.panels.numSpecLabel.visible = this.specConfig.labelOptions !== 'list';
 
 		if (this.specConfig.labelOptions === 'number') return;
 		// 0 max names means there is no max
