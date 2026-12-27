@@ -2,6 +2,10 @@ Closes momentum-mod/game/issues/<!--(issue number here)-->
 
 <!-- Describe what your pull request is doing here -->
 
+### AI Usage (if applicable)
+
+<!-- If you've used AI in any way, please describe how (_not using AI!_) -->
+
 ### Checks
 
 -   [ ] **I have thoroughly tested all of the code I have modified/added/removed to ensure something else did not
