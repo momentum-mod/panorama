@@ -82,7 +82,7 @@ Momentum Mod Steam update!_)
 
 Since adding native TypeScript support, a Node.js installation is not technically required. However, for performance the
 built-in compiler only transpiles to JavaScript, without performing type checks. We run type checks in CI, but you
-likely also want an editor with TypeScript support, and may want to run `npm run watch` (script for
+likely also want an editor with TypeScript support, and may want to run `npm run ts:watch` (script for
 `tsc --noEmit  --watch`) to check types as you go.
 
 Linting and formatting is enforced in CI, run `npm install` to setup commit hooks for both, and use
