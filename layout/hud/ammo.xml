@@ -8,8 +8,10 @@
 	</scripts>
 
 	<MomHudAmmo>
-        <Panel class="ammo"> 
-		    <Label id="AmmoLabel" class="ammo__label"/>
-        </Panel>
+		<Panel id="AmmoContainer" class="ammo">
+			<Label id="AmmoPrimary" class="ammo__label" />
+			<Label id="AmmoSeparator" class="ammo__label ammo__separator" text="|" />
+			<Label id="AmmoSecondary" class="ammo__label ammo__secondary" />
+		</Panel>
 	</MomHudAmmo>
 </root>

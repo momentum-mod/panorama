@@ -16,6 +16,7 @@ declare interface PanelTagNameMap {
 	TrackSelector: TrackSelector;
 	StyleSelector: StyleSelector;
 	MapInfo: MapInfo;
+	MomHudAmmo: MomHudAmmo;
 	MomHudTimer: MomHudTimer;
 	MomHudStatus: MomHudStatus;
 	MomHudMapInfo: MomHudMapInfo;
@@ -106,8 +107,8 @@ UiToolkitAPI.RegisterPanel2d('ToastGeneric', 'file://{resources}/layout/modals/t
 declare interface HudShowPos extends AbstractPanel<'HudShowPos'> {}
 UiToolkitAPI.RegisterPanel2d('HudShowPos', 'file://{resources}/layout/hud/show-pos.xml');
 
-declare interface MomHudAmmo extends AbstractPanel<'MomHudAmmo'> {}
-UiToolkitAPI.RegisterPanel2d('MomHudAmmo', 'file://{resources}/layout/hud/ammo.xml');
+declare interface MomHudAmmo extends AbstractHudPanel<'MomHudAmmo'> {}
+UiToolkitAPI.RegisterHUDPanel2d('MomHudAmmo', 'file://{resources}/layout/hud/ammo.xml');
 
 declare interface MomHudTimer extends AbstractHudPanel<'MomHudTimer'> {}
 UiToolkitAPI.RegisterHUDPanel2d('MomHudTimer', 'file://{resources}/layout/hud/timer.xml');

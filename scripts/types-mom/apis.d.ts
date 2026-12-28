@@ -248,6 +248,20 @@ declare namespace MomentumWeaponAPI {
 	/** Gets the observed player's quad rocket launcher reload state */
 	function GetQuadReloadData(): QuadReloadData;
 
+	interface AmmoData {
+		/** The active weapon uses ammo */
+		hasAmmo: boolean;
+		/** -1 = infinite */
+		ammo: int32;
+		/** The active weapon also shows another ammo type (frags for the quad rocket launcher) */
+		hasSecondaryAmmo: boolean;
+		/** -1 = infinite */
+		secondaryAmmo: int32;
+	}
+
+	/** Gets the ammo of the observed player's active weapon, and of the secondary ammo type it shows, if any */
+	function GetAmmoData(): AmmoData;
+
 	/** Gets the cook state of the observed player's cooked grenade (conc, frag, ...) */
 	function GetGrenadeCookData(): GrenadeCookData;
 }

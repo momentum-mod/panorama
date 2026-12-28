@@ -1,10 +1,31 @@
 .ammo {
 	horizontal-align: right;
 	vertical-align: center;
+	flow-children: right;
 
 	&__label {
 		text-transform: uppercase;
 		letter-spacing: 1px;
 		font-weight: bold;
+		vertical-align: center;
+	}
+
+	&__separator {
+		margin: 0px 12px;
+	}
+
+	// Only one ammo type
+	&--single &__separator,
+	&--single &__secondary {
+		visibility: collapse;
+	}
+
+	&--subscript &__separator {
+		visibility: collapse;
+	}
+
+	&--subscript &__secondary {
+		margin-left: 4px;
+		vertical-align: bottom;
 	}
 }

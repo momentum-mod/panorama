@@ -8,7 +8,6 @@ interface PanelTagNameMap {
 	PlayerListPlayer: PlayerListPlayer;
 	HudShowPos: HudShowPos;
 	HudComparisons: HudComparisons;
-	MomHudAmmo: MomHudAmmo;
 	MomGrenadeEntPanel: MomGrenadeEntPanel;
 	MomHudTabMenu: MomHudTabMenu;
 	MomHudStatus: MomHudStatus;
