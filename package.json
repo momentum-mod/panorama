@@ -16,6 +16,7 @@
 		"pre-commit": "lint-staged",
 		"get-learn": "node tools/get-learn.js",
 		"get-credits": "tsx tools/get-credits.ts",
+		"get-mdi": "node tools/get-mdi.js",
 		"fetch-web": "bash tools/fetch-web.sh"
 	},
 	"type": "module",
