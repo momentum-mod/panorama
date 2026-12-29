@@ -1,14 +1,16 @@
 import { GamemodeInfo, isDefaultLayoutName } from 'common/gamemode';
 import {
+	addProfilesToBase,
 	normalizeColorProfiles,
 	normalizeSpeedometers,
+	RangeColorProfile,
 	SpeedometerColorType,
 	SpeedometerSettings,
 	SpeedometerType
 } from 'common/speedometer';
 import { isObject } from 'util/functions';
 import { resolveLayers } from 'common/hud-keyed-lists';
-import { equalData } from 'common/hud-layers';
+import { BASE_FILE_PREFIX, equalData, parseBaseFile, parseBaseRenames, serializeBaseFile } from 'common/hud-layers';
 
 const IMPORTED_FLAG = 'hud-customizer.speedometerLegacyImported';
 const SHOWN_FLAG = 'hud-customizer.speedometerShown';
@@ -96,6 +98,9 @@ const PREVIOUS_SHIPPED_DEFAULTS: Readonly<Record<string, readonly SpeedometerSet
  * as it is and stays selected, the legacy ones go into the "imported" preset. The legacy files are left on disk
  * untouched.
  *
+ * A preset that follows a base profile (base_<preset name> exists) takes its color profiles from the base, so for those
+ * the legacy profiles are added to the base's instead (see addProfilesToBase).
+ *
  * @returns Whether any preset file was written.
  */
 export function importLegacySpeedometers(customizer: HudCustomizer): boolean {
@@ -152,9 +157,13 @@ export function importLegacySpeedometers(customizer: HudCustomizer): boolean {
 			const fullName = `${info.id}_${name}`;
 			if (!savedPresets.has(fullName)) return false;
 			const preset = customizer.loadLayout(fullName) ?? {};
-			const styles = getSpeedometerStyles(resolveLayers([modeDefault, preset]));
+			const hasBase = savedPresets.has(BASE_FILE_PREFIX + name);
+			const base = hasBase ? parseBaseFile(customizer.loadLayout(BASE_FILE_PREFIX + name)) : {};
+			const styles = getSpeedometerStyles(resolveLayers([modeDefault, base, preset]));
+			if (!equalData(normalizeSpeedometers(styles.speedometers), defaultSpeedometers)) return true;
+			// With a base the legacy color profiles are added to the existing ones, so those can't be lost
 			return (
-				!equalData(normalizeSpeedometers(styles.speedometers), defaultSpeedometers) ||
+				!hasBase &&
 				!equalData(normalizeColorProfiles(styles.rangeColorProfiles), normalizeColorProfiles(modeProfiles))
 			);
 		};
@@ -174,8 +183,17 @@ export function importLegacySpeedometers(customizer: HudCustomizer): boolean {
 		const speedometerLayout = isObject(layout.Speedometer) ? { ...layout.Speedometer } : {};
 		const dynamicStyles = isObject(speedometerLayout.dynamicStyles) ? { ...speedometerLayout.dynamicStyles } : {};
 		delete dynamicStyles.speedometersDelta;
-		dynamicStyles.speedometers = legacy;
-		if (legacyProfiles) dynamicStyles.rangeColorProfiles = legacyProfiles;
+		if (legacyProfiles && savedPresets.has(BASE_FILE_PREFIX + presetName)) {
+			const repointed = addLegacyProfilesToBase(customizer, presetName, legacyProfiles, legacy, defaultProfiles);
+			if (!repointed) {
+				failed = true;
+				continue;
+			}
+			dynamicStyles.speedometers = repointed;
+		} else {
+			dynamicStyles.speedometers = legacy;
+			if (legacyProfiles) dynamicStyles.rangeColorProfiles = legacyProfiles;
+		}
 		speedometerLayout.dynamicStyles = dynamicStyles;
 		layout.Speedometer = speedometerLayout;
 
@@ -208,4 +226,29 @@ function showHiddenSpeedometer(): void {
 function getSpeedometerStyles(layout: object): Record<string, unknown> {
 	const { Speedometer: entry } = layout as Record<string, unknown>;
 	return isObject(entry) && isObject(entry.dynamicStyles) ? entry.dynamicStyles : {};
+}
+
+/**
+ * Adds the legacy color profiles to those of base_<name> (see addProfilesToBase) and writes the base if that changed
+ * anything. Returns the speedometers pointed at profiles that had to be renamed, or null if saving the base failed.
+ */
+function addLegacyProfilesToBase(
+	customizer: HudCustomizer,
+	name: string,
+	profiles: RangeColorProfile[],
+	speedometers: SpeedometerSettings[],
+	shippedProfiles: RangeColorProfile[]
+): SpeedometerSettings[] | null {
+	const fileName = BASE_FILE_PREFIX + name;
+	const raw = customizer.loadLayout(fileName);
+	const result = addProfilesToBase(parseBaseFile(raw), shippedProfiles, profiles, speedometers);
+
+	if (result.changed) {
+		const data = serializeBaseFile(result.base, parseBaseRenames(raw));
+		if (!customizer.saveLayout(fileName, data)) {
+			$.Warning(`Failed to add legacy color profiles to ${fileName}`);
+			return null;
+		}
+	}
+	return result.speedometers;
 }

@@ -15,6 +15,7 @@ import {
 	equalData,
 	LayerObject,
 	parseBaseFile,
+	parseBaseRenames,
 	planProfileRename,
 	PRESET_NAME_PATTERN,
 	PresetFile,
@@ -31,13 +32,22 @@ import {
 	SPEEDOMETER_LIST
 } from 'common/hud-keyed-lists';
 import {
+	addUsedShippedProfiles,
 	applyComponentToBase,
 	explicitComponents,
 	LayerParts,
+	onlyBaseStyles,
 	pickParts,
+	prepareSiblingForNewBase,
+	pruneRenames,
 	reducePresetToDelta,
-	resolvePreset
+	repointProfileRefs,
+	resolvePreset,
+	SPEEDOMETER_PROFILES,
+	withBaseStyles,
+	withoutBaseStyles
 } from 'common/hud-presets';
+import { addProfilesToBase } from 'common/speedometer';
 import type { CopyToOtherPresetsData } from 'modals/popups/hud-customizer-copy-to-other-presets';
 import type { HudCustomizerLayoutNamePopupData } from 'modals/popups/hud-customizer-layout-name';
 import type { HudCustomizerPartsPopupData } from 'modals/popups/hud-customizer-parts';
@@ -49,6 +59,7 @@ const NEW_PRESET_OPTION = 'PresetNew~';
 /** A loaded base_<name> file */
 interface LoadedBase {
 	layout: LayerObject;
+	renames: Record<string, string>;
 }
 
 export interface PresetComponent {
@@ -88,6 +99,10 @@ export class HudCustomizerPresets {
 	 * it exists. Always null for the default preset, which follows the shipped hud_default.
 	 */
 	baseLayout: LayerObject | null = null;
+	/** Color profile renames recorded in the base, see hud-layers' parseBaseRenames */
+	baseRenames: Record<string, string> = {};
+	/** Color profiles renamed in the editor since the last save, written into the base on save */
+	pendingRenames: Record<string, string> = {};
 	/** The current preset file as stored (L3). Null for the default preset */
 	presetFile: PresetFile | null = null;
 
@@ -450,6 +465,7 @@ export class HudCustomizerPresets {
 
 	/** Creates and selects an empty preset of this gamemode. It follows base_<name> if that exists. */
 	createPreset(name: string): boolean {
+		if (!this.addUsedShippedProfilesToNamedBase(name)) return false;
 		if (!this.writePresetFile(name, { components: {} })) return false;
 		this.changePreset(name);
 		this.updatePresetSettings();
@@ -467,7 +483,8 @@ export class HudCustomizerPresets {
 	/**
 	 * Save as new: a new preset of this gamemode that looks like the current one. Without base_<new>, the current base
 	 * (if any) is copied to it and the new preset gets the current one's own settings. With base_<new>, the new preset
-	 * follows it and stores whatever differs from it. Asks first if creating base_<new> will affect other presets.
+	 * follows it and stores whatever differs from it. The color profiles it uses are added to that base. Asks first if
+	 * creating base_<new> will affect other presets.
 	 */
 	saveAsNewPreset(name: string): void {
 		if (!this.checkNewPresetName(name)) return;
@@ -498,23 +515,31 @@ export class HudCustomizerPresets {
 
 		const loaded = this.loadBase(name);
 		let base: LayerObject | null = loaded?.layout ?? null;
-		let createdBase = false;
+		let renames: Record<string, string> = loaded?.renames ?? {};
+		let saveSiblings: (() => void) | undefined;
 		if (!base && this.baseLayout) {
 			base = cloneData(this.baseLayout);
-			const data = serializeBaseFile(base);
+			renames = { ...this.baseRenames };
+			const prepared = this.prepareSiblingsForNewBase(name, base);
+			base = prepared.base;
+			const data = serializeBaseFile(base, renames);
 			if (!this.host.customizer.saveLayout(targetBase, data)) {
 				this.showSaveFailedToast(targetBase);
 				return;
 			}
 			this.presetList.add(targetBase);
-			createdBase = true;
+			saveSiblings = prepared.saveSiblings;
+		} else if (base) {
+			const updated = this.addProfilesToNamedBase(name, base, renames, current);
+			if (!updated) return;
+			base = updated;
 		}
 
 		const defaults = this.defaultLayout;
-		const parent = resolvePreset(defaults, base, {}).parent;
-		const components = explicitComponents(parent, current);
+		const parent = resolvePreset(defaults, base, {}, renames).parent;
+		const components = explicitComponents(parent, current, base !== null);
 		if (!this.writePresetFile(name, { components })) return;
-		if (createdBase) this.reduceSiblingsForNewBase(name);
+		saveSiblings?.();
 
 		this.changePreset(name);
 		this.updatePresetSettings();
@@ -522,18 +547,118 @@ export class HudCustomizerPresets {
 	}
 
 	/**
-	 * Strips shipped defaults from existing sibling presets of `name` when `base_<name>` is newly created, so presets
-	 * saved whole-component before base profiles existed inherit from the new base instead of shadowing it.
+	 * Adds the color profiles `layout` uses to the profiles of base_<name> (see addProfilesToBase), writes the base
+	 * when that changed it, and points `layout`'s speedometers at renamed clashes. Returns the updated base, or null
+	 * if saving the base failed.
 	 */
-	reduceSiblingsForNewBase(name: string): void {
+	addProfilesToNamedBase(
+		name: string,
+		base: LayerObject,
+		renames: Record<string, string>,
+		layout: HudLayout,
+		shipped: HudLayout = this.defaultLayout
+	): LayerObject | null {
+		const styles = layout.Speedometer?.dynamicStyles;
+		if (!styles?.rangeColorProfiles) return base;
+
+		const result = addProfilesToBase(
+			base,
+			shipped.Speedometer?.dynamicStyles?.rangeColorProfiles,
+			styles.rangeColorProfiles,
+			styles.speedometers
+		);
+		if (result.changed) {
+			const baseFile = BASE_FILE_PREFIX + name;
+			const data = serializeBaseFile(result.base, renames);
+			if (!this.host.customizer.saveLayout(baseFile, data)) {
+				this.showSaveFailedToast(baseFile);
+				return null;
+			}
+		}
+		if (styles.speedometers !== undefined) styles.speedometers = result.speedometers;
+		styles.rangeColorProfiles = result.profiles;
+		return result.base;
+	}
+
+	/**
+	 * Adds the shipped color profiles this gamemode's speedometers need to base_<name>, for a new preset that follows
+	 * it (see addUsedShippedProfiles). Returns false if saving the base failed.
+	 */
+	addUsedShippedProfilesToNamedBase(name: string): boolean {
+		const loaded = this.loadBase(name);
+		if (!loaded) return true;
+
+		const { parent } = resolvePreset(this.defaultLayout, loaded.layout, {}, loaded.renames);
+		const { base, changed } = addUsedShippedProfiles(
+			loaded.layout,
+			this.defaultLayout.Speedometer?.dynamicStyles?.rangeColorProfiles,
+			parent.Speedometer?.dynamicStyles?.speedometers
+		);
+		if (!changed) return true;
+
+		const baseFile = BASE_FILE_PREFIX + name;
+		if (this.host.customizer.saveLayout(baseFile, serializeBaseFile(base, loaded.renames))) return true;
+		this.showSaveFailedToast(baseFile);
+		return false;
+	}
+
+	/**
+	 * When a brand-new base_<name> is created, prepares every existing sibling preset (<other_mode>_<name>): merges
+	 * any custom color profiles into `base`, repoints clashes, and strips shipped-default fields from pre-base saves
+	 * so siblings inherit from the new base. Call `saveSiblings` after the new base is written to disk.
+	 */
+	prepareSiblingsForNewBase(name: string, base: LayerObject): { base: LayerObject; saveSiblings: () => void } {
+		const shippedProfiles = this.defaultLayout.Speedometer?.dynamicStyles?.rangeColorProfiles;
+		let mergedBase = base;
+		const updates: Array<{ gamemodeID: string; file: PresetFile }> = [];
+
 		for (const sibling of this.getOtherPresets(name)) {
 			const mode = getGamemodeForFile(sibling);
 			if (!mode) continue;
 			const raw = this.host.customizer.loadLayout(sibling);
 			if (!raw) continue;
-			const reduced = reducePresetToDelta(this.getShippedLayout(mode), splitPresetFile(raw));
-			if (reduced) this.writePresetFile(name, reduced, mode);
+			const prepared = prepareSiblingForNewBase(
+				this.getShippedLayout(mode),
+				mergedBase,
+				shippedProfiles,
+				splitPresetFile(raw)
+			);
+			mergedBase = prepared.base;
+			if (prepared.file) updates.push({ gamemodeID: mode, file: prepared.file });
 		}
+
+		return {
+			base: mergedBase,
+			saveSiblings: () => {
+				for (const { gamemodeID, file } of updates) this.writePresetFile(name, file, gamemodeID);
+			}
+		};
+	}
+
+	/** Whether the current preset follows a base profile. */
+	hasBase(): boolean {
+		return this.baseLayout !== null;
+	}
+
+	/** Records a color profile rename to be written into the base on save. */
+	recordRename(from: string, to: string): void {
+		if (this.baseLayout && from !== to) this.pendingRenames[from] = to;
+	}
+
+	/**
+	 * Parent layout for Reset, with any unsaved color profile renames applied so Reset never points speedometers at
+	 * a renamed-away profile name.
+	 */
+	getResetParent(componentID: string): ComponentLayout {
+		const parent = this.parentLayout[componentID];
+		if (!this.baseLayout || Object.keys(this.pendingRenames).length === 0) return parent;
+		const current = this.host.getComponents()[componentID]?.getLayout();
+		if (!current) return parent;
+		const withLiveProfiles = withBaseStyles(componentID, parent, current);
+		return repointProfileRefs(componentID, withLiveProfiles, {
+			...this.baseRenames,
+			...this.pendingRenames
+		}) as ComponentLayout;
 	}
 
 	showSaveFailedToast(fileName: string): void {
@@ -722,6 +847,8 @@ export class HudCustomizerPresets {
 	 * block alone. Only components that exist in the target's gamemode are copied. The target gets the values shown
 	 * here as its own settings wherever they differ from its parent (its gamemode's shipped default and its base), so
 	 * it looks like this preset.
+	 * A target that follows a base uses the base's color profiles, so the ones the copied speedometers use are added
+	 * to that base.
 	 *
 	 * Layers are positions in this gamemode's stacks. Other gamemodes' stacks have different members, so their presets
 	 * keep their own.
@@ -737,15 +864,20 @@ export class HudCustomizerPresets {
 		const targetBase = this.loadBase(presetName);
 		const copied = cloneData(this.getCurrentLayoutForDelta());
 		const keepLayers = gamemodeID !== this.host.gamemodeInfo().id;
-		const base = targetBase?.layout ?? null;
+		let base = targetBase?.layout ?? null;
+		if (base && available.includes(SPEEDOMETER_PROFILES.component)) {
+			const updated = this.addProfilesToNamedBase(presetName, base, targetBase.renames, copied, shipped);
+			if (!updated) return;
+			base = updated;
+		}
 
 		const shown: LayerObject = {};
 		for (const id of available) {
 			if (keepLayers) delete copied[id].layer;
 			shown[id] = copied[id];
 		}
-		const parent = resolvePreset(shipped, base, {}).parent;
-		const explicit = explicitComponents(parent, shown);
+		const parent = resolvePreset(shipped, base, {}, targetBase?.renames ?? {}).parent;
+		const explicit = explicitComponents(parent, shown, base !== null);
 		for (const id of available) {
 			const layer = (target.components[id] as Partial<ComponentLayout> | undefined)?.layer;
 			const entry =
@@ -763,16 +895,26 @@ export class HudCustomizerPresets {
 	/**
 	 * Serializes all components and saves the current preset: per component, only the fields that differ from its
 	 * parent (its base, or the shipped default without one). Entries of components that aren't registered in this
-	 * gamemode are kept as they are. Returns false if writing the file failed.
+	 * gamemode are kept as they are. In a preset that follows a base, color profile edits are written to the base.
+	 * Returns false if writing the base or preset file failed.
 	 */
 	save(showToast = true): boolean {
 		if (this.currentPreset === DEFAULT_PRESET || !this.presetFile) return true;
 
 		const current = this.getCurrentLayoutForDelta();
+		const savedBase = this.saveBaseStyles(current);
+		if (savedBase === 'failed') {
+			// The preset alone can't keep the profile edits (it follows the base's), so save nothing
+			displayToast(
+				$.Localize('#Customizer_Base_SaveFailed_Header'),
+				$.Localize('#Customizer_Base_SaveFailed').replace('{base}', this.getBaseFileName())
+			);
+			return false;
+		}
 
 		const previous = this.presetFile;
 		const components: LayerObject = { ...previous.components };
-		const explicit = explicitComponents(this.parentLayout, current);
+		const explicit = explicitComponents(this.parentLayout, current, this.baseLayout !== null);
 		for (const id of Object.keys(current)) {
 			if (explicit[id]) components[id] = explicit[id];
 			else delete components[id];
@@ -780,9 +922,9 @@ export class HudCustomizerPresets {
 
 		const isNew = !this.presetList.has(this.getFullPresetName());
 		const changed = isNew || !equalData(components, previous.components);
-		if (!changed) return true;
+		if (!changed && savedBase === 'unchanged') return true;
 
-		if (!this.writePresetFile(this.currentPreset, { ...previous, components })) return false;
+		if (changed && !this.writePresetFile(this.currentPreset, { ...previous, components })) return false;
 
 		this.presetFile = { ...previous, components };
 		this.presetLayout = current;
@@ -801,13 +943,48 @@ export class HudCustomizerPresets {
 		this.explicitEntries.clear();
 	}
 
+	/**
+	 * In a preset that follows a base, writes edited base styles (color profiles) and profile renames into the base,
+	 * and updates parentLayout so the preset stores no difference for them.
+	 */
+	saveBaseStyles(current: HudLayout): 'unchanged' | 'saved' | 'failed' {
+		if (!this.baseLayout) return 'unchanged';
+
+		const { component: id, style } = SPEEDOMETER_PROFILES;
+		const base: LayerObject = { ...this.baseLayout };
+		const edited = current[id]?.dynamicStyles?.[style];
+		let changed = false;
+		if (edited !== undefined && !equalData(edited, this.parentLayout[id]?.dynamicStyles?.[style])) {
+			const entry = { ...((base[id] as LayerObject | undefined) ?? {}) };
+			entry.dynamicStyles = {
+				...((entry.dynamicStyles as LayerObject | undefined) ?? {}),
+				[style]: cloneData(edited)
+			};
+			base[id] = entry;
+			changed = true;
+		}
+
+		// Renames that can't repoint anything anymore are dropped
+		const renames = pruneRenames({ ...this.baseRenames, ...this.pendingRenames }, current[id]);
+		changed ||= !equalData(renames, this.baseRenames);
+
+		// Kept when the write fails, the next save tries again
+		if (changed && !this.writeBaseFile(base, renames, false)) return 'failed';
+		this.pendingRenames = {};
+		if (!changed) return 'unchanged';
+
+		this.setParentLayout(resolvePreset(this.defaultLayout, this.baseLayout, {}, this.baseRenames).parent);
+		return 'saved';
+	}
+
 	/** Writes base_<current preset> and keeps baseLayout up to date. */
-	writeBaseFile(layout: LayerObject, showError = true): boolean {
-		const data = serializeBaseFile(layout);
+	writeBaseFile(layout: LayerObject, renames: Record<string, string> = this.baseRenames, showError = true): boolean {
+		const data = serializeBaseFile(layout, renames);
 		const fileName = this.getBaseFileName();
 		const isSaved = this.host.customizer.saveLayout(fileName, data);
 		if (isSaved) {
 			this.baseLayout = layout;
+			this.baseRenames = renames;
 			this.presetList.add(fileName);
 		} else if (showError) {
 			this.showSaveFailedToast(fileName);
@@ -819,6 +996,8 @@ export class HudCustomizerPresets {
 
 	setBase(base: LoadedBase | null): void {
 		this.baseLayout = base?.layout ?? null;
+		this.baseRenames = base?.renames ?? {};
+		this.pendingRenames = {};
 	}
 
 	/** Number of presets, in every gamemode, of the current profile name (they all follow its base). */
@@ -840,7 +1019,7 @@ export class HudCustomizerPresets {
 			let file = splitPresetFile(raw);
 			if (!this.baseLayout) {
 				const mode = getGamemodeForFile(preset);
-				if (mode) file = reducePresetToDelta(this.getShippedLayout(mode), file) ?? file;
+				if (mode) file = reducePresetToDelta(this.getShippedLayout(mode), file, true) ?? file;
 			}
 			return file.components[component.id] !== undefined;
 		});
@@ -894,6 +1073,7 @@ export class HudCustomizerPresets {
 	 * Moves the preset's own settings of `ids` (the ticked parts) into base_<name>, creating it if needed, merged over
 	 * what the base has (see applyComponentToBase). The base is written first, then the preset, which looks exactly
 	 * the same afterwards.
+	 * A new base starts with the current preset's color profiles, with sibling presets' custom profiles merged in.
 	 */
 	applyToBase(ids: string[], parts: LayerParts): void {
 		if (this.currentPreset === DEFAULT_PRESET || (!parts.position && !parts.styles)) return;
@@ -901,8 +1081,22 @@ export class HudCustomizerPresets {
 		if (!this.save(false)) return;
 		const current = this.getCurrentLayoutForDelta();
 		const defaults = this.defaultLayout;
-		const isNewBase = this.baseLayout === null;
-		const base: LayerObject = { ...(this.baseLayout ?? {}) };
+		let base: LayerObject = { ...(this.baseLayout ?? {}) };
+		let saveSiblings: (() => void) | undefined;
+
+		if (this.baseLayout === null) {
+			// The current preset's own color profiles become the new base's starting profiles as-is, so edited or
+			// deleted shipped profiles aren't resurrected or duplicated as "(imported)". Siblings merge in on top.
+			const profiles =
+				current.Speedometer?.dynamicStyles?.rangeColorProfiles ??
+				defaults.Speedometer?.dynamicStyles?.rangeColorProfiles;
+			if (profiles !== undefined) {
+				base.Speedometer = { dynamicStyles: { rangeColorProfiles: cloneData(profiles) } };
+			}
+			const prepared = this.prepareSiblingsForNewBase(this.currentPreset, base);
+			base = prepared.base;
+			saveSiblings = prepared.saveSiblings;
+		}
 
 		const parent = this.parentLayout;
 		for (const id of ids) {
@@ -913,11 +1107,11 @@ export class HudCustomizerPresets {
 		}
 
 		if (!this.writeBaseFile(base)) return;
-		if (isNewBase) this.reduceSiblingsForNewBase(this.currentPreset);
+		saveSiblings?.();
 
-		const newParent = resolvePreset(defaults, base, {}).parent;
+		const newParent = resolvePreset(defaults, base, {}, this.baseRenames).parent;
 		this.setParentLayout(newParent);
-		const explicit = explicitComponents(newParent, current);
+		const explicit = explicitComponents(newParent, current, true);
 		const components: LayerObject = { ...this.presetFile!.components };
 		for (const id of Object.keys(current)) {
 			if (explicit[id]) components[id] = explicit[id];
@@ -940,14 +1134,14 @@ export class HudCustomizerPresets {
 		);
 	}
 
-	/** Whether base_<name> has settings for the component. */
+	/** Whether base_<name> has settings for the component, besides its color profiles. */
 	baseHasComponent(componentID: string): boolean {
-		return this.baseLayout?.[componentID] !== undefined;
+		return withoutBaseStyles(componentID, this.baseLayout?.[componentID]) !== undefined;
 	}
 
 	/**
-	 * Reset base to default for one component: removes it from base_<name>, so every preset of that
-	 * name without its own settings shows its gamemode's shipped component again.
+	 * Reset base to default for one component: removes it from base_<name> (keeping color profiles), so
+	 * every preset of that name without its own settings shows its gamemode's shipped component again.
 	 */
 	confirmResetBaseElement(component: PresetComponent): void {
 		const addsSpeedometers =
@@ -974,7 +1168,9 @@ export class HudCustomizerPresets {
 
 		if (!this.save(false)) return;
 		const base: LayerObject = { ...this.baseLayout };
-		delete base[component.id];
+		const entry = onlyBaseStyles(component.id, base[component.id]);
+		if (entry) base[component.id] = entry;
+		else delete base[component.id];
 		if (!this.writeBaseFile(base)) return;
 
 		this.updateLayers();
@@ -1003,7 +1199,8 @@ export class HudCustomizerPresets {
 		if (!this.explicitEntries.has(component.id)) {
 			const layout = this.getLayoutForDelta(component);
 			const parent = this.parentLayout[component.id];
-			this.explicitEntries.set(component.id, componentLayerDelta(component.id, parent, layout));
+			const edited = this.baseLayout ? withBaseStyles(component.id, layout, parent) : layout;
+			this.explicitEntries.set(component.id, componentLayerDelta(component.id, parent, edited));
 		}
 		return this.explicitEntries.get(component.id);
 	}
@@ -1038,7 +1235,7 @@ export class HudCustomizerPresets {
 		if (name === DEFAULT_PRESET) return null;
 		const raw = this.host.customizer.loadLayout(BASE_FILE_PREFIX + name);
 		if (!raw) return null;
-		return { layout: parseBaseFile(raw) };
+		return { layout: parseBaseFile(raw), renames: parseBaseRenames(raw) };
 	}
 
 	/**
@@ -1054,7 +1251,12 @@ export class HudCustomizerPresets {
 			return;
 		}
 
-		const { parent, resolved } = resolvePreset(defaults, this.baseLayout, this.presetFile.components);
+		const { parent, resolved } = resolvePreset(
+			defaults,
+			this.baseLayout,
+			this.presetFile.components,
+			this.baseRenames
+		);
 		this.setParentLayout(parent);
 		this.presetLayout = resolved;
 	}

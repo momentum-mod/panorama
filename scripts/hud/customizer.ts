@@ -16,7 +16,7 @@ import { Gamemode } from 'common/web/enums/gamemode.enum';
 import { PanelHandler } from 'util/module-helpers';
 import { importLegacySpeedometers } from 'common/speedometer-legacy-import';
 import { cloneData, DEFAULT_PRESET } from 'common/hud-layers';
-import { LayerParts, resetComponentLayout } from 'common/hud-presets';
+import { isBaseStyle, LayerParts, resetComponentLayout } from 'common/hud-presets';
 import { canApply, HudCustomizerPresets, setTooltip } from 'hud/customizer-presets';
 import { CopyToOtherPresetsData } from 'modals/popups/hud-customizer-copy-to-other-presets';
 
@@ -384,8 +384,8 @@ class Component {
 	 * Reset a component to the preset's parent: its base, or the shipped default without one. See resetComponentLayout
 	 * for what is reset.
 	 */
-	reset(options: ResetOptions): void {
-		const parent = this.presets.parentLayout[this.id];
+	reset(options: ResetOptions, parentOverride?: ComponentLayout): void {
+		const parent = parentOverride ?? this.presets.parentLayout[this.id];
 		if (!parent)
 			throw new Error(`HudCustomizer: Could not load default layout for HUD customizer component ${this.id}`);
 
@@ -417,8 +417,9 @@ class Component {
 	}
 
 	/** Reset a single dynamic style to it's original state */
-	resetSingle(styleID: StyleID): void {
-		const defaultValue = this.presets.parentLayout[this.id].dynamicStyles?.[styleID];
+	resetSingle(styleID: StyleID, parentOverride?: ComponentLayout): void {
+		const parent = parentOverride ?? this.presets.parentLayout[this.id];
+		const defaultValue = parent.dynamicStyles?.[styleID];
 		this.setDynamicStyle(styleID, cloneData(defaultValue));
 	}
 
@@ -1729,6 +1730,10 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					const body = $.CreatePanel('Panel', panel, '', { class: 'hud-customizer-settings__custom' });
 
 					const api: CustomizerRenderApi = {
+						...(isBaseStyle(component.id, styleID) && {
+							getBaseName: () => (this.presets.hasBase() ? this.presets.getBaseFileName() : undefined),
+							recordRename: (from: string, to: string) => this.presets.recordRename(from, to)
+						}),
 						getValue: () => {
 							// Deep clone so editors can't touch the stored value
 							return cloneData(resolveValue(component.dynamicStyles[styleID]?.value) ?? null);
@@ -1749,13 +1754,17 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 				}
 			}
 
-			if (dynamicStyle.properties.type !== CustomizerPropertyType.NONE) {
+			// Color profiles shared through a base are only removed by deleting them in the profile editor
+			if (
+				dynamicStyle.properties.type !== CustomizerPropertyType.NONE &&
+				!(isBaseStyle(component.id, styleID) && this.presets.hasBase())
+			) {
 				panel.SetPanelEvent('oncontextmenu', () => {
 					UiToolkitAPI.ShowSimpleContextMenu('', '', [
 						{
 							label: 'Reset Style',
 							jsCallback: () => {
-								component.resetSingle(styleID);
+								component.resetSingle(styleID, this.presets.getResetParent(component.id));
 								refreshMap.get(styleID)?.();
 								updateChildVisibility(styleID, resolveValue(component.dynamicStyles[styleID]?.value));
 							}
@@ -2032,7 +2041,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 
 	/** Reset: the preset's own settings of the component go, so it follows its base (or the shipped default) again. */
 	resetComponent(component: Component, options: ResetOptions): void {
-		component.reset(options);
+		component.reset(options, this.presets.getResetParent(component.id));
 
 		// Calling this ensures overlay panel and stuff get updated if you have the component selected already.
 		// If you don't, you probably want it to be!
