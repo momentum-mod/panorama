@@ -6,7 +6,9 @@ import {
 	SpeedometerSettings,
 	SpeedometerType
 } from 'common/speedometer';
-import { compareDeepIgnoreNull, isObject, mergeDeep } from 'util/functions';
+import { isObject } from 'util/functions';
+import { resolveLayers } from 'common/hud-keyed-lists';
+import { equalData } from 'common/hud-layers';
 
 const IMPORTED_FLAG = 'hud-customizer.speedometerLegacyImported';
 const SHOWN_FLAG = 'hud-customizer.speedometerShown';
@@ -117,7 +119,7 @@ export function importLegacySpeedometers(customizer: HudCustomizer): boolean {
 	// An empty legacy color profile file would wipe shipped range profiles (e.g. RJ/SJ), so treat it as missing
 	const legacyProfiles = parsedLegacyProfiles && parsedLegacyProfiles.length > 0 ? parsedLegacyProfiles : null;
 	const defaultProfiles = normalizeColorProfiles(getSpeedometerStyles(general).rangeColorProfiles);
-	const profilesDiffer = legacyProfiles !== null && !compareDeepIgnoreNull(legacyProfiles, defaultProfiles);
+	const profilesDiffer = legacyProfiles !== null && !equalData(legacyProfiles, defaultProfiles);
 
 	const savedPresets = new Set(customizer.listLayouts());
 	let wroteAny = false;
@@ -133,17 +135,15 @@ export function importLegacySpeedometers(customizer: HudCustomizer): boolean {
 
 		const legacy = normalizeSpeedometers(rawLegacy);
 
-		const modeDefault = mergeDeep(general, customizer.loadLayout(`${info.id}_default`) ?? {}) as Record<
-			string,
-			unknown
-		>;
+		// Gamemode defaults may store list deltas on the shipped base's lists
+		const modeDefault = resolveLayers([general, customizer.loadLayout(`${info.id}_default`) ?? {}]);
 		const { speedometers: modeSpeedometers, rangeColorProfiles: modeProfiles } = getSpeedometerStyles(modeDefault);
 		const defaultSpeedometers = normalizeSpeedometers(modeSpeedometers);
 
 		const previousDefault = PREVIOUS_SHIPPED_DEFAULTS[info.id];
 		const matchesShipped =
-			compareDeepIgnoreNull(legacy, defaultSpeedometers) ||
-			(previousDefault !== undefined && compareDeepIgnoreNull(legacy, previousDefault));
+			equalData(legacy, defaultSpeedometers) ||
+			(previousDefault !== undefined && equalData(legacy, previousDefault));
 		const usesRangeProfiles = legacy.some(({ color_type }) => color_type === SpeedometerColorType.RANGE);
 		if (matchesShipped && !(profilesDiffer && usesRangeProfiles)) continue;
 
@@ -151,13 +151,11 @@ export function importLegacySpeedometers(customizer: HudCustomizer): boolean {
 		const isEdited = (name: string): boolean => {
 			const fullName = `${info.id}_${name}`;
 			if (!savedPresets.has(fullName)) return false;
-			const styles = getSpeedometerStyles(mergeDeep(modeDefault, customizer.loadLayout(fullName) ?? {}));
+			const preset = customizer.loadLayout(fullName) ?? {};
+			const styles = getSpeedometerStyles(resolveLayers([modeDefault, preset]));
 			return (
-				!compareDeepIgnoreNull(normalizeSpeedometers(styles.speedometers), defaultSpeedometers) ||
-				!compareDeepIgnoreNull(
-					normalizeColorProfiles(styles.rangeColorProfiles),
-					normalizeColorProfiles(modeProfiles)
-				)
+				!equalData(normalizeSpeedometers(styles.speedometers), defaultSpeedometers) ||
+				!equalData(normalizeColorProfiles(styles.rangeColorProfiles), normalizeColorProfiles(modeProfiles))
 			);
 		};
 
@@ -175,6 +173,7 @@ export function importLegacySpeedometers(customizer: HudCustomizer): boolean {
 		const layout = (customizer.loadLayout(fullPresetName) ?? {}) as Record<string, any>;
 		const speedometerLayout = isObject(layout.Speedometer) ? { ...layout.Speedometer } : {};
 		const dynamicStyles = isObject(speedometerLayout.dynamicStyles) ? { ...speedometerLayout.dynamicStyles } : {};
+		delete dynamicStyles.speedometersDelta;
 		dynamicStyles.speedometers = legacy;
 		if (legacyProfiles) dynamicStyles.rangeColorProfiles = legacyProfiles;
 		speedometerLayout.dynamicStyles = dynamicStyles;

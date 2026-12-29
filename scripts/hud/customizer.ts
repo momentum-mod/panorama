@@ -16,6 +16,7 @@ import { Gamemode } from 'common/web/enums/gamemode.enum';
 import { PanelHandler } from 'util/module-helpers';
 import { mergeDeep, compareDeepIgnoreNull, compareDeepAsymmetric } from 'util/functions';
 import { importLegacySpeedometers } from 'common/speedometer-legacy-import';
+import { resolveLayers } from 'common/hud-keyed-lists';
 import { CopyToOtherPresetsData } from 'modals/popups/hud-customizer-copy-to-other-presets';
 
 /** Structure of layout stored out to JSON */
@@ -2884,13 +2885,16 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 			...layoutNames.filter((name) => name.startsWith(`${gamemodeID}_default_`))
 		];
 
-		return layoutsToMerge.reduce((merged: HudLayout, name) => {
+		const layers = layoutsToMerge.map((name) => {
 			const layout = $.GetContextPanel<HudCustomizer>().loadLayout(name);
 			if (!layout) {
 				throw new Error(`Could not load ${name}.kv3 from /cfg/hud`);
 			}
-			return mergeDeep(merged, layout) as HudLayout;
-		}, {});
+			return layout;
+		});
+
+		// Layers may store list deltas on the lists below them (e.g. KZ adds the jump speedometer to hud_default's)
+		return resolveLayers<HudLayout>(layers);
 	}
 
 	/** Names of every layout file in /cfg/hud, without the extension */
