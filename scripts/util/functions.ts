@@ -28,29 +28,6 @@ export function compareDeep(object1: Record<string, unknown>, object2: Record<st
 }
 
 /**
- * Compares two layouts of components.
- * Used for saving
- * If B has properties that are missing from A, components are still treated as equal
- */
-export function compareDeepAsymmetric(a: any, b: any): boolean {
-	if (a === b) return true;
-	if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {
-		return false;
-	}
-	if (Array.isArray(a)) {
-		if (!Array.isArray(b) || a.length !== b.length) return false;
-		return a.every((val, index) => compareDeepAsymmetric(val, b[index]));
-	}
-	const keysA = Object.keys(a);
-	for (const key of keysA) {
-		if (Object.hasOwn(b, key) && !compareDeepAsymmetric(a[key], b[key])) {
-			return false;
-		}
-	}
-	return true;
-}
-
-/**
  * Traverse all descendents of a Panel (depth-first). Use this to avoid ugly recursive search functions.
  * This is a generator iterator function, meaning it returns an iterable you can iterate over it directly with a
  * for...of loop.

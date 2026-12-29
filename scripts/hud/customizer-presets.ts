@@ -1,4 +1,4 @@
-import type { CustomizerComponentProperties } from 'common/hud-customizer';
+import type { CustomizerComponentProperties, StyleID } from 'common/hud-customizer';
 import {
 	GamemodeInfo,
 	GamemodeInfoList,
@@ -13,6 +13,7 @@ import {
 	cloneData,
 	DEFAULT_PRESET,
 	equalData,
+	EXPORT_FILE_PREFIX,
 	LayerObject,
 	parseBaseFile,
 	parseBaseRenames,
@@ -47,7 +48,7 @@ import {
 	withBaseStyles,
 	withoutBaseStyles
 } from 'common/hud-presets';
-import { addProfilesToBase } from 'common/speedometer';
+import { addProfilesToBase, mergeColorProfiles, SpeedometerColorType } from 'common/speedometer';
 import type { CopyToOtherPresetsData } from 'modals/popups/hud-customizer-copy-to-other-presets';
 import type { HudCustomizerLayoutNamePopupData } from 'modals/popups/hud-customizer-layout-name';
 import type { HudCustomizerPartsPopupData } from 'modals/popups/hud-customizer-parts';
@@ -341,6 +342,7 @@ export class HudCustomizerPresets {
 
 	/**
 	 * Under the preset buttons: which base the profile has and how many gamemodes use it, then Use preset as base
+	 * and Export / Import
 	 */
 	createBaseControls(parent: GenericPanel): void {
 		const isDefaultPreset = this.currentPreset === DEFAULT_PRESET;
@@ -366,6 +368,11 @@ export class HudCustomizerPresets {
 			this.confirmUsePresetAsBase()
 		);
 		usePreset.enabled = !isDefaultPreset;
+		const exportPreset = setupButton('PresetExport', '#Customizer_Preset_Export_Tooltip', () =>
+			this.exportPreset()
+		);
+		exportPreset.enabled = !isDefaultPreset;
+		setupButton('PresetImport', '#Customizer_Preset_Import_Tooltip', () => this.showImportMenu());
 	}
 
 	/** The name popup's note about names that already have a base, which a new preset of that name follows */
@@ -1269,6 +1276,164 @@ export class HudCustomizerPresets {
 	}
 
 	/**
+	 * Writes the current preset as a standalone file, cfg/hud/export_<mode>_<preset>.kv3: whole components that differ
+	 * from the shipped default, with the base's values in them, so it works without the base.
+	 */
+	exportPreset(): void {
+		if (this.currentPreset === DEFAULT_PRESET) return;
+
+		if (!this.save(false)) return;
+
+		// Whole components, not field deltas, so an export is a complete description of the components it has
+		const current = this.getCurrentLayoutForDelta();
+		const defaults = this.defaultLayout;
+		const components: HudLayout = {};
+		for (const [id, layout] of Object.entries(current)) {
+			if (id === SPEEDOMETER_PROFILES.component) {
+				// Ignore unused color profiles (e.g. from a base for other gamemodes) when deciding whether Speedometer
+				// differs from the shipped default
+				const styles = layout.dynamicStyles;
+				const usedProfiles = getUsedColorProfiles(styles);
+				const defaultUsed = getUsedColorProfiles(defaults[id]?.dynamicStyles);
+				const nonProfileChanged =
+					componentLayerDelta(id, defaults[id], withBaseStyles(id, layout, defaults[id])) !== undefined;
+				if (!nonProfileChanged && equalData(usedProfiles, defaultUsed)) continue;
+				components[id] = styles
+					? { ...layout, dynamicStyles: { ...styles, rangeColorProfiles: usedProfiles } }
+					: layout;
+				continue;
+			}
+			if (componentLayerDelta(id, defaults[id], layout) !== undefined) components[id] = layout;
+		}
+
+		const fileName = `${EXPORT_FILE_PREFIX}${this.getFullPresetName()}`;
+
+		const write = () => {
+			if (this.host.customizer.saveLayout(fileName, components)) {
+				this.presetList.add(fileName);
+				displayInfoToast(
+					$.Localize('#Customizer_Preset_Export'),
+					$.Localize('#Customizer_Preset_Exported').replace('{file}', fileName)
+				);
+			} else {
+				this.showSaveFailedToast(fileName);
+			}
+		};
+
+		if (!this.host.customizer.listLayouts().includes(fileName)) {
+			write();
+			return;
+		}
+
+		UiToolkitAPI.ShowGenericPopupYesNo(
+			$.Localize('#Customizer_Preset_Export'),
+			$.Localize('#Customizer_Preset_Export_Overwrite').replace('{file}', fileName),
+			'',
+			write,
+			() => UiToolkitAPI.CloseAllVisiblePopups()
+		);
+	}
+
+	/** File name prefix of the current gamemode's exports, `export_<mode>_`. */
+	getExportPrefix(): string {
+		return `${EXPORT_FILE_PREFIX}${this.host.gamemodeInfo().id}_`;
+	}
+
+	/** Lists the exported presets of the current gamemode to import. */
+	showImportMenu(): void {
+		const prefix = this.getExportPrefix();
+		const gamemodeID = this.host.gamemodeInfo().id;
+		// An export is named like the preset it was made from, behind the prefix
+		const gamemodeOf = (name: string) =>
+			name.startsWith(EXPORT_FILE_PREFIX) ? getGamemodeForFile(name.slice(EXPORT_FILE_PREFIX.length)) : undefined;
+		const files = this.host.customizer
+			.listLayouts()
+			.filter((name) => gamemodeOf(name) === gamemodeID)
+			.sort((a, b) => a.localeCompare(b));
+
+		if (files.length === 0) {
+			displayToast(
+				$.Localize('#Customizer_Preset_Import'),
+				$.Localize('#Customizer_Preset_Import_None').replace('{gamemode}', gamemodeID)
+			);
+			return;
+		}
+
+		UiToolkitAPI.ShowSimpleContextMenu(
+			'PresetImport',
+			'',
+			files.map((file) => ({ label: file.slice(prefix.length), jsCallback: () => this.promptImport(file) }))
+		);
+	}
+
+	promptImport(file: string): void {
+		this.showNamePopup(
+			$.Localize('#Customizer_Preset_Import_Header'),
+			$.Localize('#Customizer_Preset_Import_InputLabel'),
+			$.Localize('#Customizer_Preset_Import'),
+			this.getJoinBaseNote(),
+			(name: string) => this.importPreset(file, name),
+			file.slice(this.getExportPrefix().length)
+		);
+	}
+
+	/**
+	 * Imports an exported file (whole components) into a new preset of the current gamemode and selects it, stored as
+	 * deltas against its parent like any other preset. With base_<name> the preset follows that base, and the color
+	 * profiles the export brings are added to the base's. Without one, they are added to the shipped ones and the
+	 * preset keeps them.
+	 */
+	importPreset(file: string, name: string): void {
+		if (!this.checkNewPresetName(name)) return;
+
+		const raw = this.host.customizer.loadLayout(file);
+		if (!raw) {
+			$.Warning(`Could not load /cfg/hud/${file}.kv3`);
+			displayToast(
+				$.Localize('#Customizer_Preset_Import'),
+				$.Localize('#Customizer_Preset_Import_LoadFailed').replace('{file}', file)
+			);
+			return;
+		}
+
+		// Exports are stored like presets; resolve component entries over shipped defaults
+		const { components: importedRaw } = splitPresetFile(raw);
+		const defaults = this.defaultLayout;
+		const resolved = resolvePreset(defaults, null, importedRaw).resolved;
+
+		if (!this.save(false)) return;
+		const loadedBase = this.loadBase(name);
+		let base: LayerObject | null = loadedBase?.layout ?? null;
+		const renames: Record<string, string> = loadedBase?.renames ?? {};
+		if (base) {
+			const updated = this.addProfilesToNamedBase(name, base, renames, resolved);
+			if (!updated) return;
+			base = updated;
+		} else {
+			const styles = resolved.Speedometer?.dynamicStyles;
+			if (styles?.rangeColorProfiles) {
+				const shipped = this.defaultLayout.Speedometer?.dynamicStyles?.rangeColorProfiles;
+				const merged = mergeColorProfiles(shipped, styles.rangeColorProfiles, styles.speedometers);
+				styles.rangeColorProfiles = merged.profiles;
+				if (styles.speedometers !== undefined) styles.speedometers = merged.speedometers;
+			}
+		}
+
+		const parent = resolvePreset(defaults, base, {}, renames).parent;
+		const components = explicitComponents(parent, resolved, base !== null);
+
+		if (!this.writePresetFile(name, { components })) return;
+
+		this.changePreset(name);
+		this.updatePresetSettings();
+
+		displayInfoToast(
+			$.Localize('#Customizer_Preset_Import'),
+			$.Localize('#Customizer_Preset_Imported').replace('{file}', file).replace('{preset}', name)
+		);
+	}
+
+	/**
 	 * The shipped layout of a gamemode (L0 + L1): hud_default + <mode>_default, then the custom defaults
 	 * (hud_default_<id>, <mode>_default_<id>).
 	 *
@@ -1339,4 +1504,15 @@ function displayToast(title: string, message: string): void {
 
 function displayInfoToast(title: string, message: string): void {
 	ToastAPI.CreateToast('', title, message, 2, 5, '', 'blue');
+}
+
+/** Range color profiles actively referenced by a Speedometer's range-colored speedometers */
+function getUsedColorProfiles(styles: Record<StyleID, any> | undefined): unknown[] {
+	if (!styles || !Array.isArray(styles.rangeColorProfiles)) return [];
+	const used = new Set(
+		(Array.isArray(styles.speedometers) ? styles.speedometers : [])
+			.filter((s: { color_type?: number }) => s.color_type === SpeedometerColorType.RANGE)
+			.map((s: { range_color_profile?: string }) => s.range_color_profile)
+	);
+	return styles.rangeColorProfiles.filter((profile: { profile_name?: string }) => used.has(profile.profile_name));
 }

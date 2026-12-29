@@ -112,6 +112,9 @@ export function fieldDelta(parent: unknown, edited: unknown): unknown {
 /** File name prefix of base profiles, `cfg/hud/base_<name>.kv3` */
 export const BASE_FILE_PREFIX = 'base_';
 
+/** File name prefix of exported presets, `cfg/hud/export_<mode>_<preset>.kv3` */
+export const EXPORT_FILE_PREFIX = 'export_';
+
 /** Name of the read-only preset every gamemode has */
 export const DEFAULT_PRESET = 'default';
 
