@@ -143,7 +143,8 @@ $base-profile-accent: $mid-blue;
 
 	&__component {
 		width: 100%;
-		padding: 2px 6px;
+		// the left has room for the divergence dot
+		padding: 2px 6px 2px 14px;
 
 		background-color: rgba(255, 255, 255, 0);
 		transition: background-color 0.1s ease-in-out 0s;
@@ -209,8 +210,19 @@ $base-profile-accent: $mid-blue;
 				wash-color: $base-profile-accent;
 			}
 
+			// Apply to base, lit up while the panel has something to apply
+			&--apply Image {
+				wash-color: $base-profile-accent;
+				opacity: 0.8;
+			}
+
 			&:disabled Image {
 				opacity: 0.15;
+			}
+
+			&--apply:disabled Image {
+				wash-color: #444;
+				opacity: 1;
 			}
 		}
 	}
@@ -308,6 +320,34 @@ $base-profile-accent: $mid-blue;
 		@include name;
 		margin-top: 6px;
 		color: $gray-900;
+	}
+
+	// One setting in the active panel's list, indented for its divergence dot
+	&__setting {
+		padding-left: 10px;
+
+		&--dot {
+			width: 100%;
+			height: fit-children;
+		}
+	}
+
+	// Divergence dot: the setting is stored in this preset rather than coming from its base or the shipped default.
+	// The negative margin puts it in the left padding of the setting, or of the panel in the component list
+	&__diverged {
+		width: 5px;
+		height: 5px;
+		margin-top: 6px;
+		margin-left: -10px;
+		border-radius: 50%;
+		background-color: $base-profile-accent;
+		horizontal-align: left;
+		vertical-align: top;
+
+		&--component {
+			margin-top: 0;
+			vertical-align: center;
+		}
 	}
 
 	// Body of CustomizerPropertyType.CUSTOM rows, the component fills it with its own rows

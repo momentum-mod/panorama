@@ -18,6 +18,8 @@ import {
 	componentLayerDelta,
 	dynamicStylesOf,
 	isEmptyKeyedDelta,
+	isSpeedometerListStyle,
+	keyOf,
 	normalizeKeyedDelta,
 	resolveEntry,
 	setDeltaStyle,
@@ -369,4 +371,30 @@ export function resetComponentLayout<T extends object = LayerObject>(
 	}
 
 	return out as T;
+}
+
+/**
+ * Whether a component entry stores anything of its own. Layers don't count, as moving one component stores them for
+ * its whole stack.
+ */
+export function hasOwnSettings(entry: LayerObject | undefined): boolean {
+	return Object.keys(entry ?? {}).some((field) => field !== 'layer');
+}
+
+/** Whether a component entry has an explicit value for a dynamic style (its list delta, for keyed lists). */
+export function hasExplicitStyle(componentID: string, entry: unknown, styleID: string): boolean {
+	const styles = dynamicStylesOf(entry);
+	if (!styles) return false;
+	if (styles[styleID] !== undefined) return true;
+	return isSpeedometerListStyle(componentID, styleID) && styles[SPEEDOMETER_LIST.deltaStyle] !== undefined;
+}
+
+/** Whether a keyed list item (by key) is added, changed or replaced by a component entry's list delta. */
+export function isKeyedItemExplicit(componentID: string, entry: unknown, styleID: string, key: string): boolean {
+	const styles = dynamicStylesOf(entry);
+	if (!isSpeedometerListStyle(componentID, styleID) || !styles) return false;
+	if (Array.isArray(styles[SPEEDOMETER_LIST.style])) return true;
+	const lower = key.toLowerCase();
+	const delta = normalizeKeyedDelta(styles[SPEEDOMETER_LIST.deltaStyle]);
+	return [...delta.override, ...delta.append].some((item) => keyOf(item, SPEEDOMETER_LIST.key) === lower);
 }

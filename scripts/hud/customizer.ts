@@ -15,8 +15,15 @@ import { GamemodeInfo } from 'common/gamemode';
 import { Gamemode } from 'common/web/enums/gamemode.enum';
 import { PanelHandler } from 'util/module-helpers';
 import { importLegacySpeedometers } from 'common/speedometer-legacy-import';
-import { cloneData, DEFAULT_PRESET } from 'common/hud-layers';
-import { isBaseStyle, LayerParts, resetComponentLayout } from 'common/hud-presets';
+import { cloneData, DEFAULT_PRESET, LayerObject } from 'common/hud-layers';
+import {
+	hasExplicitStyle,
+	hasOwnSettings,
+	isBaseStyle,
+	isKeyedItemExplicit,
+	LayerParts,
+	resetComponentLayout
+} from 'common/hud-presets';
 import { canApply, HudCustomizerPresets, setTooltip } from 'hud/customizer-presets';
 import { CopyToOtherPresetsData } from 'modals/popups/hud-customizer-copy-to-other-presets';
 
@@ -570,10 +577,16 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 	readonly presets: HudCustomizerPresets;
 	gamemodeInfo: ActiveGamemodeInfo;
 
-	/** Components changed since their Apply to base button was last updated */
+	/** Components changed since their Apply to base button and divergence dots were last updated */
 	changedComponents = new Set<Component>();
 	/** Set while reloadLayout registers the components, so the component list is built once at the end */
 	reloading = false;
+	/** Divergence dots of the active component's settings, by style */
+	divergenceDots = new Map<StyleID, Panel>();
+	/** Names what the preset changes on the active component besides its settings, see createDivergedFieldsRow */
+	divergedFieldsRow?: Panel;
+	/** Divergence dots of the component list, by component */
+	componentDots = new Map<string, GenericPanel>();
 	/** Apply to base buttons of the component list, by component */
 	applyButtons = new Map<string, GenericPanel>();
 
@@ -833,7 +846,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 
 	/**
 	 * A component changed (a style, Reset, visibility). Its explicit entry is recomputed and its Apply to base button
-	 * updated a moment later, once for a burst of changes such as dragging a slider.
+	 * and divergence dots updated a moment later, once for a burst of changes such as dragging a slider.
 	 */
 	onComponentChanged(component: Component): void {
 		this.presets.explicitEntries.delete(component.id);
@@ -847,11 +860,32 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		this.changedComponents.add(component);
 	}
 
-	/** Updates the Apply to base button of a component. */
+	/** Whether the preset stores its own value for a style, or for any style under it (see getExplicitEntry). */
+	isStyleDiverged(component: Component, explicit: LayerObject | undefined, styleID: StyleID, depth = 0): boolean {
+		// Style hierarchies are at most a few levels deep; cap recursion to guard against cycles in `children`
+		if (!explicit || depth > 8) return false;
+		if (hasExplicitStyle(component.id, explicit, styleID)) return true;
+		const children = component.dynamicStyles?.[styleID]?.properties.children;
+		return (Array.isArray(children) ? children : children ? [children] : []).some(
+			(child) =>
+				this.isShownInGamemode(component.dynamicStyles[child.styleID]?.properties.gamemode) &&
+				this.isStyleDiverged(component, explicit, child.styleID, depth + 1)
+		);
+	}
+
+	/** Updates the Apply to base button and the divergence dots of a component. */
 	refreshDivergence(component: Component): void {
 		const explicit = this.presets.getExplicitEntry(component);
 		const applyButton = this.applyButtons.get(component.id);
 		if (applyButton?.IsValid()) applyButton.enabled = canApply(explicit);
+		const componentDot = this.componentDots.get(component.id);
+		if (componentDot?.IsValid()) componentDot.visible = hasOwnSettings(explicit);
+
+		if (component !== this.activeComponent) return;
+		for (const [styleID, dot] of this.divergenceDots) {
+			if (dot.IsValid()) dot.visible = this.isStyleDiverged(component, explicit, styleID);
+		}
+		this.updateDivergedFieldsRow(explicit);
 	}
 
 	/**
@@ -996,6 +1030,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		this.panels.generalComponentList.RemoveAndDeleteChildren();
 		this.panels.gamemodeComponentList.RemoveAndDeleteChildren();
 		this.applyButtons.clear();
+		this.componentDots.clear();
 
 		for (const [id, component] of Object.entries(this.components)) {
 			const parent = component.properties.gamemode
@@ -1007,6 +1042,12 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 			panel.SetDialogVariable('name', component.properties.name);
 			panel.SetSelected(this.activeComponent === component);
 			panel.SetPanelEvent('onactivate', () => this.setActiveComponentInternal(component));
+
+			// Same dot as on the settings: this preset has settings of its own for the panel
+			const dot = panel.FindChild('DivergenceDot')!;
+			setTooltip(dot, $.Localize('#Customizer_Base_DivergedMarker'));
+			dot.visible = hasOwnSettings(this.presets.getExplicitEntry(component));
+			this.componentDots.set(id, dot);
 
 			const right = panel.FindChild('Right')!;
 
@@ -1048,7 +1089,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 			if (this.presets.currentPreset !== DEFAULT_PRESET) {
 				// Apply to base: enabled while the panel has settings of its own in this preset
 				const applyButton = $.CreatePanel('Button', right, `${id}ApplyBaseButton`, {
-					class: 'hud-customizer-settings__component__button'
+					class: 'hud-customizer-settings__component__button hud-customizer-settings__component__button--apply'
 				});
 				$.CreatePanel('Image', applyButton, '', { src: 'file://{images}/cloud-upload.svg' });
 				setTooltip(
@@ -1245,6 +1286,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 	updateActiveComponentSettings(): void {
 		this.panels.activeComponentSettingsList.RemoveAndDeleteChildren();
 		this.settingRefreshers = new Map();
+		this.divergenceDots.clear();
 		if (this.presets.currentPreset === DEFAULT_PRESET) return;
 
 		const resolveValue = (val: any) => {
@@ -1280,6 +1322,8 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 			nameLabel.ClearPanelEvent('onmouseout');
 		}
 
+		const explicit = this.presets.getExplicitEntry(component);
+
 		const childVisibilityMap = new Map<StyleID, Array<{ panel: Panel; showWhen?: any[] }>>();
 		const refreshMap = this.settingRefreshers;
 
@@ -1296,7 +1340,11 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 
 		const createStylePanel = (styleID: StyleID, dynamicStyle: DynamicStyle, parent: Panel) => {
 			const tooltip = dynamicStyle.properties.tooltip;
-			const panel = $.CreatePanel('Panel', parent, tooltip ? `${styleID}Row` : '');
+			// Holds the row and, in its left padding, the divergence dot, which would shift the row's controls inside it
+			const setting = $.CreatePanel('Panel', parent, '', {
+				class: 'hud-customizer-settings__setting hud-customizer-settings__setting--dot'
+			});
+			const panel = $.CreatePanel('Panel', setting, tooltip ? `${styleID}Row` : '');
 
 			if (tooltip) {
 				panel.AddClass('hud-customizer-settings__row-wrapper--tooltip');
@@ -1329,7 +1377,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					expanded = !expanded;
 					arrow.SetHasClass('hud-customizer-settings__expand-arrow--expanded', expanded);
 
-					const childrenWrapper = button.GetParent().GetParent().FindChild(`${styleID}Children`);
+					const childrenWrapper = parent.FindChild(`${styleID}Children`);
 					childrenWrapper.SetHasClass('hud-customizer-settings__row-wrapper--children-hidden', !expanded);
 				});
 			}
@@ -1730,6 +1778,8 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					const body = $.CreatePanel('Panel', panel, '', { class: 'hud-customizer-settings__custom' });
 
 					const api: CustomizerRenderApi = {
+						isItemExplicit: (key: string) =>
+							isKeyedItemExplicit(component.id, this.presets.getExplicitEntry(component), styleID, key),
 						...(isBaseStyle(component.id, styleID) && {
 							getBaseName: () => (this.presets.hasBase() ? this.presets.getBaseFileName() : undefined),
 							recordRename: (from: string, to: string) => this.presets.recordRename(from, to)
@@ -1754,6 +1804,15 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 				}
 			}
 
+			if (dynamicStyle.properties.type !== CustomizerPropertyType.NONE || dynamicStyle.properties.children) {
+				// Set in this preset rather than coming from its base / the shipped default. A group shows it when
+				// anything inside it is, so it is seen while the group is collapsed
+				const dot = $.CreatePanel('Panel', setting, '', { class: 'hud-customizer-settings__diverged' });
+				setTooltip(dot, $.Localize('#Customizer_Base_DivergedMarker'));
+				dot.visible = this.isStyleDiverged(component, explicit, styleID);
+				this.divergenceDots.set(styleID, dot);
+			}
+
 			// Color profiles shared through a base are only removed by deleting them in the profile editor
 			if (
 				dynamicStyle.properties.type !== CustomizerPropertyType.NONE &&
@@ -1773,9 +1832,10 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 				});
 			}
 
-			return panel;
+			return setting;
 		};
 
+		this.createDivergedFieldsRow(explicit);
 		if (hasLayers) this.createLayerRow(component);
 
 		const childrenStyleIDs = new Set<StyleID>();
@@ -1866,10 +1926,41 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		return (Array.isArray(gamemode) ? gamemode : [gamemode]).includes(this.gamemodeInfo.gamemode);
 	}
 
+	/**
+	 * Adds a row naming what the preset changes on the component that has no setting to put a divergence dot next to:
+	 * its visibility, position and size
+	 */
+	createDivergedFieldsRow(explicit: LayerObject | undefined): void {
+		const wrapper = $.CreatePanel('Panel', this.panels.activeComponentSettingsList, '', {
+			class: 'hud-customizer-settings__setting hud-customizer-settings__setting--dot'
+		});
+		$.CreatePanel('Panel', wrapper, '').LoadLayoutSnippet('dynamic-none');
+		const dot = $.CreatePanel('Panel', wrapper, '', { class: 'hud-customizer-settings__diverged' });
+		setTooltip(dot, $.Localize('#Customizer_Base_DivergedMarker'));
+
+		this.divergedFieldsRow = wrapper;
+		this.updateDivergedFieldsRow(explicit);
+	}
+
+	updateDivergedFieldsRow(explicit: LayerObject | undefined): void {
+		const row = this.divergedFieldsRow;
+		if (!row?.IsValid()) return;
+
+		const isStored = (...fields: string[]) => fields.some((field) => explicit?.[field] !== undefined);
+		const names = [
+			isStored('enabled') && '#Customizer_Visibility',
+			isStored('offsetX', 'offsetY') && '#Customizer_Parts_Position',
+			isStored('width', 'height') && '#Customizer_Size'
+		].filter(Boolean);
+
+		row.visible = names.length > 0;
+		row.GetChild(0)!.SetDialogVariable('name', names.map((token) => $.Localize(token)).join(', '));
+	}
+
 	/** Adds the row of buttons moving the component through its layer stack to the top of its settings */
 	createLayerRow(component: Component): void {
 		const wrapper = $.CreatePanel('Panel', this.panels.activeComponentSettingsList, 'LayerWrapper', {
-			class: 'hud-customizer-settings__row-wrapper hud-customizer-settings__row-wrapper--hover'
+			class: 'hud-customizer-settings__row-wrapper hud-customizer-settings__row-wrapper--hover hud-customizer-settings__setting'
 		});
 		wrapper.LoadLayoutSnippet('layer');
 

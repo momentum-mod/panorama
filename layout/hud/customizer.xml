@@ -10,6 +10,7 @@
 	<snippets>
 		<snippet name="component">
 			<RadioButton class="hud-customizer-settings__component" group="ComponentList">
+				<Panel id="DivergenceDot" class="hud-customizer-settings__diverged hud-customizer-settings__diverged--component" />
 				<Label class="hud-customizer-settings__component__name" text="{s:name}" />
 				<Panel id="Right" class="hud-customizer-settings__component__right" />
 			</RadioButton>
