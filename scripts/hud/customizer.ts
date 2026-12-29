@@ -11,16 +11,15 @@ import {
 import * as LayoutUtil from 'common/layout';
 import * as Enum from 'util/enum';
 import { traverseChildren } from 'util/functions';
-import { GamemodeInfo, GamemodeInfoList, getGamemodeForFile, isDefaultLayoutName } from 'common/gamemode';
+import { GamemodeInfo, GamemodeInfoList } from 'common/gamemode';
 import { Gamemode } from 'common/web/enums/gamemode.enum';
 import { PanelHandler } from 'util/module-helpers';
-import { mergeDeep, compareDeepIgnoreNull, compareDeepAsymmetric } from 'util/functions';
 import { importLegacySpeedometers } from 'common/speedometer-legacy-import';
-import { resolveLayers } from 'common/hud-keyed-lists';
+import { HudCustomizerPresets } from 'hud/customizer-presets';
 import { CopyToOtherPresetsData } from 'modals/popups/hud-customizer-copy-to-other-presets';
 
 /** Structure of layout stored out to JSON */
-interface ComponentLayout {
+export interface ComponentLayout {
 	/** Whether the panel is visible, and its event handler logic runs (TODO: verify this. does HudPRocessInput and stuff fire when this is off?) */
 	enabled: boolean;
 
@@ -119,7 +118,7 @@ interface DynamicStyle {
 	value?: any;
 }
 
-type ActiveGamemodeInfo = {
+export type ActiveGamemodeInfo = {
 	gamemode: Gamemode;
 	id: string;
 	name: string; // Localized
@@ -158,18 +157,26 @@ class Component {
 	static referencedValueListeners: Record<string, Map<string, Set<string>>> = {};
 
 	/** @see registerHUDCustomizerComponent */
-	static register(panel: GenericPanel, properties: CustomizerComponentProperties): Component {
-		if (!HudCustomizerHandler.defaultLayout[panel.id]) return null;
-		return new Component(panel, properties);
+	static register(
+		panel: GenericPanel,
+		properties: CustomizerComponentProperties,
+		presets: HudCustomizerPresets
+	): Component {
+		if (!presets.defaultLayout[panel.id]) return null;
+		return new Component(panel, properties, presets);
 	}
 
-	private constructor(panel: GenericPanel, properties: CustomizerComponentProperties) {
+	private constructor(
+		panel: GenericPanel,
+		properties: CustomizerComponentProperties,
+		private readonly presets: HudCustomizerPresets
+	) {
 		this.panel = panel;
 		this.dragPanel = properties.dragPanel;
 		this.properties = properties;
 		this.id = panel.id;
 
-		const componentLayout = HudCustomizerHandler.presetLayout[this.id];
+		const componentLayout = this.presets.presetLayout[this.id];
 
 		if (!componentLayout)
 			throw new Error(`HudCustomizer: Could not load layout for HUD customizer component ${this.id}`);
@@ -366,7 +373,7 @@ class Component {
 
 	/** Reset a component to its original state. */
 	reset(options: ResetOptions): void {
-		const defaultComponentLayout = HudCustomizerHandler.defaultLayout[this.id];
+		const defaultComponentLayout = this.presets.defaultLayout[this.id];
 		if (!defaultComponentLayout)
 			throw new Error(`HudCustomizer: Could not load default layout for HUD customizer component ${this.id}`);
 
@@ -393,7 +400,7 @@ class Component {
 
 	/** Reset a single dynamic style to it's original state */
 	resetSingle(styleID: StyleID): void {
-		const defaultValue = HudCustomizerHandler.defaultLayout[this.id].dynamicStyles?.[styleID];
+		const defaultValue = this.presets.defaultLayout[this.id].dynamicStyles?.[styleID];
 		this.setDynamicStyle(styleID, defaultValue);
 	}
 
@@ -540,20 +547,24 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 	/** Each layer stack parent's children in their hud.xml order, from before any were reordered */
 	layerParentChildren = new Map<GenericPanel, GenericPanel[]>();
 
-	presetList: Set<string>;
-	unsavedPresets: Set<string> = new Set();
-
-	static presetLayout: HudLayout;
-	static defaultLayout: HudLayout;
-
+	readonly presets: HudCustomizerPresets;
 	gamemodeInfo: ActiveGamemodeInfo;
-
-	currentPreset: string;
 
 	//Used because of a font bug
 	private os: string;
 
 	constructor() {
+		this.presets = new HudCustomizerPresets({
+			customizer: this.panels.customizer,
+			settings: this.panels.settings,
+			presetSettingList: this.panels.presetSettingList,
+			customizerReady: () => this.customizerReady,
+			gamemodeInfo: () => this.gamemodeInfo,
+			getComponents: () => this.components,
+			reloadLayout: () => this.reloadLayout(),
+			defaultPresetStateOn: () => this.defaultPresetStateOn(),
+			defaultPresetStateOff: () => this.defaultPresetStateOff()
+		});
 		registerHUDCustomizerComponent(this.panels.settings, {
 			name: $.Localize('#Customizer_Customizer_Name'),
 			dragPanel: $('#CustomizerSettingsHeader')!,
@@ -687,7 +698,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		$.RegisterForUnhandledEvent('HudCustomizer_OpenedInternal', () => this.enableEditing());
 		$.RegisterForUnhandledEvent('HudCustomizer_Closed', () => {
 			this.disableEditing();
-			if (this.customizerReady) this.save();
+			if (this.customizerReady) this.presets.save();
 		});
 
 		$.RegisterForUnhandledEvent('MapCache_MapLoad' as any, () => {
@@ -703,13 +714,14 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 
 			// One-time import of the legacy speedometer files, may create presets and select them
 			if (importLegacySpeedometers(this.panels.customizer)) {
-				this.presetList = new Set(this.panels.customizer.listLayouts());
+				this.presets.refreshPresetList();
 			}
 
-			this.updatePresetSettings();
-			this.initializeLayouts();
+			this.presets.updatePresetSettings();
+			this.customizerPanelIDs = this.presets.initializeLayouts();
+			this.loadCustomComponents();
 
-			if (this.currentPreset === 'default') {
+			if (this.presets.currentPreset === 'default') {
 				this.defaultPresetStateOn();
 			} else {
 				this.defaultPresetStateOff();
@@ -771,231 +783,6 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 	}
 
 	/**
-	 * Recreates the preset setting list
-	 */
-	updatePresetSettings() {
-		const panel = this.panels.presetSettingList;
-		panel.RemoveAndDeleteChildren();
-
-		const gamemodeID = this.gamemodeInfo.id;
-
-		this.getLayoutNames(); // Fills presetList
-
-		const settingsHeader = $.Localize('#Customizer_PresetSettings_Header').replace(
-			'{gamemodeName}',
-			this.gamemodeInfo.name
-		);
-
-		this.panels.settings.SetDialogVariable('preset_name', settingsHeader);
-
-		const createDropdown = (parent: GenericPanel) => {
-			const panel = $.CreatePanel('Panel', parent, '');
-			panel.LoadLayoutSnippet('dynamic-dropdown');
-			panel.SetDialogVariable('name', $.Localize('#Customizer_PresetSettings_Label'));
-			const dropdown = panel.FindChildTraverse<DropDown>('DropDown')!;
-
-			// Filters presetList + this.unsavedPresets to only those that match gamemodeID_<name> pattern, then strips gamemodeID + _
-			// Custom defaults (default_<id>) are merged into default, so they aren't listed
-			// Sorts by name except for default which is always at the top
-			const presets = [...this.presetList, ...this.unsavedPresets]
-				.filter((name) => getGamemodeForFile(name) === gamemodeID)
-				.map((name) => name.slice(gamemodeID.length + 1))
-				.filter((name) => name === 'default' || !isDefaultLayoutName(name))
-				.sort((a, b) => {
-					if (a === 'default') return -1;
-					if (b === 'default') return 1;
-					return a.localeCompare(b);
-				});
-
-			for (const preset of presets) {
-				const optionPanel = $.CreatePanel('Label', dropdown, preset);
-				optionPanel.text = preset;
-				dropdown.AddOption(optionPanel);
-			}
-
-			dropdown.SetSelected(this.currentPreset ?? 'default');
-
-			dropdown.SetPanelEvent('oninputsubmit', () => {
-				//Attempt to save when changing presets
-				if (this.customizerReady) this.save();
-
-				const value = dropdown.GetSelected().id;
-				this.changePreset(value);
-			});
-		};
-
-		const createButtons = (parent: GenericPanel) => {
-			const panel = $.CreatePanel('Panel', parent, '');
-			panel.LoadLayoutSnippet('preset-buttons');
-
-			const isDefaultPreset = this.currentPreset === 'default';
-
-			const createPreset = panel.FindChild('PresetCreateNew');
-			const createPresetLabel = createPreset.GetFirstChild() as Label;
-			createPresetLabel.text = $.Localize('#Customizer_Preset_CreateNew');
-
-			createPreset.SetPanelEvent('onactivate', () => {
-				UiToolkitAPI.ShowCustomLayoutPopupParameters(
-					'CreateNewPreset',
-					'file://{resources}/layout/modals/popups/hud-customizer-layout-name.xml',
-					`title=${$.Localize('#Customizer_Preset_CreateNew_Header')}&input_label=${$.Localize('#Customizer_Preset_CreateNew_InputLabel')}&ok_btn_label=${$.Localize('#Customizer_Preset_CreateNew')}&callback=${UiToolkitAPI.RegisterJSCallback(
-						(name: string) => {
-							this.save();
-							this.createNewPreset(name);
-						}
-					)}`
-				);
-			});
-
-			const renamePreset = panel.FindChild('PresetRename');
-			const renamePresetLabel = renamePreset.GetFirstChild() as Label;
-			renamePresetLabel.text = $.Localize('#Customizer_Preset_Rename');
-
-			renamePreset.enabled = !isDefaultPreset;
-
-			const renamePresetInputLabel = $.Localize('#Customizer_Preset_Rename_InputLabel').replace(
-				'{currentPreset}',
-				this.currentPreset
-			);
-
-			renamePreset.SetPanelEvent('onactivate', () => {
-				UiToolkitAPI.ShowCustomLayoutPopupParameters(
-					'RenamePreset',
-					'file://{resources}/layout/modals/popups/hud-customizer-layout-name.xml',
-					`title=${$.Localize('#Customizer_Preset_Rename_Header')}&input_label=${renamePresetInputLabel}&ok_btn_label=${$.Localize('#Customizer_Preset_Rename')}&callback=${UiToolkitAPI.RegisterJSCallback(
-						(name: string) => this.renamePreset(this.currentPreset, name)
-					)}`
-				);
-			});
-
-			const deletePreset = panel.FindChild('PresetDelete');
-			const deletePresetLabel = deletePreset.GetFirstChild() as Label;
-			deletePresetLabel.text = $.Localize('#Common_Delete');
-
-			deletePreset.enabled = !isDefaultPreset;
-
-			let deletePresetPopupLabel = $.Localize('#Customizer_Preset_Delete_PopupLabel');
-			deletePresetPopupLabel = deletePresetPopupLabel.replace('{currentPreset}', this.currentPreset);
-
-			deletePreset.SetPanelEvent('onactivate', () => {
-				UiToolkitAPI.ShowGenericPopupYesNo(
-					`${$.Localize('#Customizer_Preset_Delete_Header')}`,
-					deletePresetPopupLabel,
-					'',
-					() => this.deletePreset(this.currentPreset),
-					() => UiToolkitAPI.CloseAllVisiblePopups()
-				);
-			});
-
-			const copyPresetData = () => {
-				return {
-					title: $.Localize('#Customizer_Preset_Copy_Header'),
-					gamemodes: GamemodeInfoList,
-					presetList: [...this.presetList, ...this.unsavedPresets],
-					onConfirm: (_, presetList: { gamemodeID: string; presetName: string }[]) =>
-						this.copyPreset(presetList)
-				} as CopyToOtherPresetsData;
-			};
-
-			const copyPreset = panel.FindChild('PresetCopy');
-			const copyPresetLabel = copyPreset.GetFirstChild() as Label;
-			copyPresetLabel.text = $.Localize('#Customizer_Preset_Copy');
-
-			copyPreset.enabled = !isDefaultPreset;
-			copyPreset.SetPanelEvent('onactivate', () =>
-				UiToolkitAPI.ShowCustomLayoutPopupParameters(
-					'CopyToOtherPresets',
-					'file://{resources}/layout/modals/popups/hud-customizer-copy-to-other-presets.xml',
-					`data=${UiToolkitAPI.RegisterJSCallback(() => copyPresetData())}`
-				)
-			);
-			copyPreset.SetPanelEvent('onmouseover', () =>
-				UiToolkitAPI.ShowTextTooltip(copyPreset.id, $.Localize('#Customizer_Preset_Copy_Tooltip'))
-			);
-			copyPreset.SetPanelEvent('onmouseout', () => UiToolkitAPI.HideTextTooltip());
-		};
-
-		const wrapper = $.CreatePanel('Panel', panel, 'ParentWrapper', {
-			class: 'hud-customizer-settings__row-wrapper'
-		});
-
-		createDropdown(wrapper);
-		createButtons(wrapper);
-	}
-
-	/**
-	 * Whether a preset name can be used in the current gamemode. Shows a toast if not.
-	 * Rejects names reserved for default layouts, and names whose filename would belong to another gamemode
-	 * (e.g. "hl_x" in bhop would be saved as bhop_hl_x.kv3, a bhop_hl preset).
-	 */
-	validatePresetName(name: string): boolean {
-		if (isDefaultLayoutName(name)) {
-			displayToast(
-				$.Localize('#Customizer_Toast_ReservedName_Header'),
-				$.Localize('#Customizer_Toast_ReservedName_Default')
-			);
-			return false;
-		}
-
-		const gamemodeID = this.gamemodeInfo.id;
-		if (getGamemodeForFile(`${gamemodeID}_${name}`) !== gamemodeID) {
-			displayToast(
-				$.Localize('#Customizer_Toast_ReservedName_Header'),
-				$.Localize('#Customizer_Toast_ReservedName_Gamemode').replace('{presetName}', name)
-			);
-			return false;
-		}
-
-		return true;
-	}
-
-	createNewPreset(newPreset: string): boolean {
-		if (!this.validatePresetName(newPreset)) return false;
-
-		const gamemodeID = this.gamemodeInfo.id;
-
-		const presets = [...this.getLayoutNames(), ...this.unsavedPresets];
-
-		if (presets.includes(`${gamemodeID}_${newPreset}`)) {
-			displayToast(
-				$.Localize('#Customizer_Toast_CreateFailed_Header'),
-				$.Localize('#Customizer_Toast_PresetExists').replace('{presetName}', newPreset)
-			);
-			return false;
-		}
-
-		this.unsavedPresets.add(`${gamemodeID}_${newPreset}`);
-		this.changePreset(newPreset);
-		this.updatePresetSettings();
-
-		return true;
-	}
-
-	/**
-	 * Changes the preset based on it's name. Updates the presetLayout, currentPreset and persistentStorage
-	 * @param name Name of the preset
-	 */
-	changePreset(name: string) {
-		const gamemodeID = this.gamemodeInfo.id;
-		const fullPresetName = `${gamemodeID}_${name}`;
-
-		if (this.presetList.has(fullPresetName)) {
-			const layout = this.getPresetLayout(name);
-			HudCustomizerHandler.presetLayout = layout ? layout : { ...HudCustomizerHandler.defaultLayout };
-		}
-
-		this.currentPreset = name;
-		$.persistentStorage.setItem(`hud-customizer.preset.${gamemodeID}`, name);
-		this.reloadLayout();
-
-		if (name === 'default') {
-			this.defaultPresetStateOn();
-		} else {
-			this.defaultPresetStateOff();
-		}
-	}
-
-	/**
 	 * Reloads the layout from preset layout.
 	 * Assumes the exact same list of components exists
 	 */
@@ -1009,135 +796,6 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 
 		//Panorama needs time to layout panels
 		this.setActiveComponent(this.activeComponent);
-	}
-
-	renamePreset(oldName: string, newName: string) {
-		if (oldName === 'default') {
-			displayToast(
-				$.Localize('#Customizer_Toast_ReservedName_Header'),
-				$.Localize('#Customizer_Toast_RenameDefault')
-			);
-			return;
-		}
-		if (!this.validatePresetName(newName)) return;
-
-		const gamemodeID = this.gamemodeInfo.id;
-
-		const fullOldName = `${gamemodeID}_${oldName}`;
-		const fullNewName = `${gamemodeID}_${newName}`;
-
-		this.panels.customizer.renameLayout(fullOldName, fullNewName);
-
-		this.presetList.delete(fullOldName);
-		this.presetList.add(fullNewName);
-
-		this.changePreset(newName);
-		this.updatePresetSettings();
-	}
-
-	deletePreset(name: string) {
-		if (name === 'default') {
-			displayToast(
-				$.Localize('#Customizer_Toast_DeleteFailed_Header'),
-				$.Localize('#Customizer_Toast_DeleteDefault')
-			);
-			return;
-		}
-
-		const gamemodeID = this.gamemodeInfo.id;
-		const fullPresetName = `${gamemodeID}_${name}`;
-
-		const deleteSuccessful = this.panels.customizer.deleteLayout(fullPresetName);
-
-		// Delete saved presets when file deletion is successful
-		// Always delete unsaved presets
-		const deletedSaved = deleteSuccessful ? this.presetList.delete(fullPresetName) : false;
-		const deletedUnsaved = this.unsavedPresets.delete(fullPresetName);
-
-		if (deletedSaved || deletedUnsaved) {
-			this.changePreset('default');
-			this.updatePresetSettings();
-		} else {
-			$.Warning(`Failed to delete /cfg/hud/${fullPresetName}.kv3`);
-		}
-	}
-
-	copyPreset(presetList: { gamemodeID: string; presetName: string }[]) {
-		const getAvailableGamemodes = (gamemodes: Gamemode | Gamemode[]) => {
-			if (gamemodes === undefined || gamemodes === null) {
-				return Object.values(Gamemode).filter((v) => typeof v === 'number') as Gamemode[];
-			}
-			return Array.isArray(gamemodes) ? gamemodes : [gamemodes];
-		};
-
-		for (const { gamemodeID, presetName } of presetList) {
-			const fullPresetName = `${gamemodeID}_${presetName}`;
-			const layout: HudLayout = this.panels.customizer.loadLayout(fullPresetName) ?? {};
-
-			// layers are positions in this gamemode's stack, so other gamemodes, whose stacks have different members,
-			// keep their own
-			const bSameGamemode = gamemodeID === this.gamemodeInfo.id;
-
-			for (const [componentID, component] of Object.entries(this.components)) {
-				const availableGamemodes = getAvailableGamemodes(component.properties.gamemode);
-
-				const componentAvailable = availableGamemodes.some(
-					(gamemode) => GamemodeInfo.get(gamemode)?.id === gamemodeID
-				);
-
-				if (!componentAvailable) continue;
-
-				if (bSameGamemode) {
-					layout[componentID] = component.getLayout();
-				} else {
-					const { layer: _layer, ...componentData } = component.getLayout();
-					const existingLayer = layout[componentID]?.layer;
-					layout[componentID] = {
-						...componentData,
-						...(existingLayer !== undefined && { layer: existingLayer })
-					};
-				}
-			}
-
-			const saveData = this.getLayoutDelta(layout, HudCustomizerHandler.defaultLayout);
-			const saveSuccessful = this.panels.customizer.saveLayout(fullPresetName, saveData);
-
-			if (saveSuccessful) {
-				$.persistentStorage.setItem(`hud-customizer.preset.${gamemodeID}`, presetName);
-				this.presetList.add(fullPresetName);
-				this.updatePresetSettings();
-			}
-		}
-	}
-
-	copyPanelToOtherPresets(componentID: string, presetList: { gamemodeID: string; presetName: string }[]) {
-		const componentLayout = this.components[componentID].getLayout();
-		const { layer: _layer, ...componentData } = componentLayout;
-
-		for (const { gamemodeID, presetName } of presetList) {
-			const fullPresetName = `${gamemodeID}_${presetName}`;
-
-			const existingLayout: HudLayout = this.panels.customizer.loadLayout(fullPresetName) ?? {};
-
-			// layers are positions in this gamemode's stack, so other gamemodes, whose stacks have different members,
-			// keep their own
-			const bSameGamemode = gamemodeID === this.gamemodeInfo.id;
-			const existingLayer = existingLayout[componentID]?.layer;
-			const updatedLayout: HudLayout = {
-				...existingLayout,
-				[componentID]: bSameGamemode
-					? componentLayout
-					: { ...componentData, ...(existingLayer !== undefined && { layer: existingLayer }) }
-			};
-
-			const saveSuccessful = this.panels.customizer.saveLayout(fullPresetName, updatedLayout);
-
-			if (saveSuccessful) {
-				$.persistentStorage.setItem(`hud-customizer.preset.${gamemodeID}`, presetName);
-				this.presetList.add(fullPresetName);
-				this.updatePresetSettings();
-			}
-		}
 	}
 
 	/**
@@ -1157,7 +815,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		}
 		panel.enabled = true;
 
-		const component = Component.register(panel, properties);
+		const component = Component.register(panel, properties, this.presets);
 
 		//Skip registering if the component is missing from the default layout file
 		if (!component) {
@@ -1187,44 +845,6 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		this.generateComponentList();
 	}
 
-	/** Serializes all component and saves cfg/hud.json. */
-	save(): void {
-		if (this.currentPreset === 'default') return;
-
-		const currentLayout = Object.fromEntries(
-			Object.entries(this.components).map(([id, component]) => [id, component.getLayout()])
-		);
-
-		// TODO: Check we don't potentially lose data if a component fails to register once, which would
-		// cause previous data to get wiped.
-		const saveData = this.getLayoutDelta(currentLayout, HudCustomizerHandler.defaultLayout);
-		const savedPreset = this.getLayoutDelta(HudCustomizerHandler.presetLayout, HudCustomizerHandler.defaultLayout);
-
-		//Check if remaining components are the same as current preset
-		//This is done to not save unnecessarily when switching between presets
-		if (compareDeepIgnoreNull(saveData, savedPreset)) return;
-
-		const gamemodeID = this.gamemodeInfo.id;
-		const fullPresetName = `${gamemodeID}_${this.currentPreset}`;
-		// Serialization done in C++.
-		const isSaved = this.panels.customizer.saveLayout(fullPresetName, saveData);
-
-		if (isSaved) {
-			this.unsavedPresets.delete(fullPresetName);
-			this.presetList.add(fullPresetName);
-			HudCustomizerHandler.presetLayout = this.getPresetLayout(this.currentPreset);
-			ToastAPI.CreateToast(
-				'',
-				$.Localize('#Customizer_Toast_Saved_Header'),
-				$.Localize('#Customizer_Toast_Saved').replace('{presetName}', this.currentPreset),
-				2,
-				5,
-				'',
-				'blue'
-			);
-		}
-	}
-
 	enableEditing(): void {
 		if (!this.customizerReady) return;
 
@@ -1238,10 +858,10 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		this.panels.overlay.style.visibility = 'visible';
 
 		this.setActiveComponent(this.activeComponent);
-		this.updatePresetSettings();
+		this.presets.updatePresetSettings();
 		this.waitForActiveComponentLayouting();
 
-		if (this.currentPreset !== undefined && this.currentPreset !== 'default') {
+		if (this.presets.currentPreset !== undefined && this.presets.currentPreset !== 'default') {
 			this.defaultPresetStateOff();
 		}
 	}
@@ -1304,7 +924,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 
 		if (this.customizerReady) {
 			const customizerSettings = this.components['CustomizerSettings'];
-			Component.register(customizerSettings.panel, customizerSettings.properties);
+			Component.register(customizerSettings.panel, customizerSettings.properties, this.presets);
 			this.panels.activeComponentSettings.style.visibility = 'visible';
 		}
 
@@ -1358,10 +978,10 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					return {
 						title: header,
 						gamemodes: getAvailableGamemodes(component.properties.gamemode),
-						presetList: [...this.presetList, ...this.unsavedPresets],
+						presetList: this.presets.getAllPresetNames(),
 						componentID: id,
 						onConfirm: (componentID: string, presetList: { gamemodeID: string; presetName: string }[]) =>
-							this.copyPanelToOtherPresets(componentID, presetList)
+							this.presets.copyPanelToOtherPresets(componentID, presetList)
 					} as CopyToOtherPresetsData;
 				};
 
@@ -1542,7 +1162,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 	updateActiveComponentSettings(): void {
 		this.panels.activeComponentSettingsList.RemoveAndDeleteChildren();
 		this.settingRefreshers = new Map();
-		if (this.currentPreset === 'default') return;
+		if (this.presets.currentPreset === 'default') return;
 
 		const resolveValue = (val: any) => {
 			if (typeof val === 'string' && val.startsWith('$')) {
@@ -2819,7 +2439,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 	}
 
 	createResizeKnobs(): void {
-		if (this.currentPreset === 'default') return;
+		if (this.presets.currentPreset === 'default') return;
 		this.resizeKnobs = {} as Record<any, any>;
 		this.panels.resizeKnobs.RemoveAndDeleteChildren();
 
@@ -2849,106 +2469,12 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 			});
 	}
 
-	getPresetLayout(preset: string) {
-		if (preset === 'default') {
-			return this.getDefaultLayout();
-		}
-		const gamemodeID = this.gamemodeInfo.id;
-		if (!gamemodeID) {
-			throw new Error(`Could not find gamemode id for gamemode: ${this.gamemodeInfo.name}`);
-		}
-
-		const defaultLayout = this.getDefaultLayout();
-		const presetLayout = $.GetContextPanel<HudCustomizer>().loadLayout(`${gamemodeID}_${preset}`);
-
-		if (!presetLayout) {
-			$.persistentStorage.setItem(`hud-customizer.preset.${gamemodeID}`, 'default');
-			$.Warning(`Could not load ${gamemodeID}_${preset}.kv3 from /cfg/hud`);
-			return null;
-		}
-
-		return mergeDeep(defaultLayout, presetLayout) as HudLayout;
-	}
-
-	getDefaultLayout() {
-		const gamemodeID = this.gamemodeInfo.id;
-		if (!gamemodeID) {
-			throw new Error(`Could not find gamemode id for gamemode: ${this.gamemodeInfo.name}`);
-		}
-
-		// Custom defaults (hud_default_<id>, <gamemode>_default_<id>) let unofficial HUDs override official values
-		// without replacing hud_default.kv3, so new official values still apply after updates.
-		// They're merged last so they can override anything.
-		const layoutNames = this.getLayoutNames();
-		const layoutsToMerge = [
-			'hud_default',
-			`${gamemodeID}_default`,
-			...layoutNames.filter((name) => name.startsWith('hud_default_')),
-			...layoutNames.filter((name) => name.startsWith(`${gamemodeID}_default_`))
-		];
-
-		const layers = layoutsToMerge.map((name) => {
-			const layout = $.GetContextPanel<HudCustomizer>().loadLayout(name);
-			if (!layout) {
-				throw new Error(`Could not load ${name}.kv3 from /cfg/hud`);
-			}
-			return layout;
-		});
-
-		// Layers may store list deltas on the lists below them (e.g. KZ adds the jump speedometer to hud_default's)
-		return resolveLayers<HudLayout>(layers);
-	}
-
-	/** Names of every layout file in /cfg/hud, without the extension */
-	getLayoutNames(): string[] {
-		this.presetList ??= new Set(this.panels.customizer.listLayouts());
-		return [...this.presetList];
-	}
-
-	/** Whether a layout file is an official or custom default layout, rather than a user preset */
-	isDefaultLayoutFile(name: string): boolean {
-		if (name === 'hud_default' || name.startsWith('hud_default_')) return true;
-		const gamemodeID = getGamemodeForFile(name);
-		return gamemodeID !== undefined && isDefaultLayoutName(name.slice(gamemodeID.length + 1));
-	}
-
-	getLayoutDelta(layoutA: HudLayout, layoutB: HudLayout) {
-		const delta: HudLayout = {};
-		for (const [id, componentLayout] of Object.entries(layoutA)) {
-			// default layouts have no layers, which compareDeepAsymmetric skips over
-			if (!compareDeepAsymmetric(componentLayout, layoutB[id]) || componentLayout.layer !== layoutB[id]?.layer) {
-				delta[id] = componentLayout;
-			}
-		}
-		return delta;
-	}
-
-	initializeLayouts() {
-		const gamemodeID = this.gamemodeInfo.id;
-		const preset = $.persistentStorage.getItem(`hud-customizer.preset.${gamemodeID}`) as string;
-
-		HudCustomizerHandler.defaultLayout = this.getDefaultLayout();
-
-		// Every default in every gamemode, custom ones included, so components only unofficial HUDs add don't split layer stacks
-		this.customizerPanelIDs = new Set(
-			this.getLayoutNames()
-				.filter((name) => this.isDefaultLayoutFile(name))
-				.flatMap((name) => Object.keys(this.panels.customizer.loadLayout(name) ?? {}))
-		);
-
-		const savedLayout = preset && this.getPresetLayout(preset);
-		this.currentPreset = savedLayout ? preset : 'default';
-		HudCustomizerHandler.presetLayout = savedLayout ? savedLayout : { ...HudCustomizerHandler.defaultLayout };
-
-		this.loadCustomComponents();
-	}
-
 	/**
 	 * Creates panels for components that only custom default layouts (hud_default_<id>, <gamemode>_default_<id>) define
 	 */
 	loadCustomComponents() {
 		const hud = this.panels.customizer.GetParent()!;
-		for (const id of Object.keys(HudCustomizerHandler.defaultLayout)) {
+		for (const id of Object.keys(this.presets.defaultLayout)) {
 			if (hud.FindChildTraverse(id)) continue;
 
 			const panel = $.CreatePanel('MomHudCustomComponent', hud, id);
@@ -3004,8 +2530,4 @@ function cssPanelLookup<T extends Panel>(panel: GenericPanel, selector: QuerySel
 			.filter((p) => p.paneltype === selector)
 			.toArray() as T[];
 	}
-}
-
-function displayToast(title: string, message: string) {
-	ToastAPI.CreateToast('', title, message, 2, 10, '', 'red');
 }
