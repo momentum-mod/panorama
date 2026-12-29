@@ -2,6 +2,9 @@
 @use '../abstract/mixin';
 @use 'sass:color';
 
+// Marks what belongs to a preset's base profile
+$base-profile-accent: $mid-blue;
+
 .hud-customizer {
 	width: 100%;
 	height: 100%;
@@ -200,6 +203,15 @@
 					opacity: 1;
 				}
 			}
+
+			// Reset base to default, next to the preset's own Reset
+			&--base Image {
+				wash-color: $base-profile-accent;
+			}
+
+			&:disabled Image {
+				opacity: 0.15;
+			}
 		}
 	}
 
@@ -289,6 +301,13 @@
 
 	&__setting-label:not(.specificity-hack-fuck-css) {
 		@include name;
+	}
+
+	// "Profile tek · base_tek · ..." under the preset buttons
+	&__profile-info {
+		@include name;
+		margin-top: 6px;
+		color: $gray-900;
 	}
 
 	// Body of CustomizerPropertyType.CUSTOM rows, the component fills it with its own rows

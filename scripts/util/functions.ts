@@ -9,27 +9,6 @@ export function readPopupData<T>(panel: GenericPanel, attr = 'data'): T | undefi
 	return handle === -1 ? undefined : (UiToolkitAPI.InvokeJSCallback(handle) as any);
 }
 
-/** Deep merge two Objects. */
-export function mergeDeep(target: Record<string, unknown>, source: Record<string, unknown>): object {
-	if (!(isObject(target) && isObject(source))) {
-		throw new Error('Both arguments must be objects.');
-	}
-
-	const output = Object.assign({}, target);
-	for (const key of Object.keys(source)) {
-		if (isObject(source[key])) {
-			if (!(key in target)) {
-				Object.assign(output, { [key]: source[key] });
-			} else if (isObject(target[key])) {
-				output[key] = mergeDeep(target[key], source[key]);
-			}
-		} else {
-			Object.assign(output, { [key]: source[key] });
-		}
-	}
-	return output;
-}
-
 /** Deep compare two Objects. */
 export function compareDeep(object1: Record<string, unknown>, object2: Record<string, unknown>): boolean {
 	const objKeys1 = Object.keys(object1);
@@ -45,23 +24,6 @@ export function compareDeep(object1: Record<string, unknown>, object2: Record<st
 		if ((isObjects && !compareDeep(value1, value2)) || (!isObjects && value1 !== value2)) return false;
 	}
 
-	return true;
-}
-
-/** Deep compare two Objects, ignore null values */
-export function compareDeepIgnoreNull(a: any, b: any): boolean {
-	if (a === b) return true;
-	if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
-	if (Array.isArray(a)) {
-		if (!Array.isArray(b) || a.length !== b.length) return false;
-		return a.every((val, index) => compareDeepIgnoreNull(val, b[index]));
-	}
-	const keysA = Object.keys(a).filter((k) => a[k] !== null && a[k] !== undefined);
-	const keysB = Object.keys(b).filter((k) => b[k] !== null && b[k] !== undefined);
-	if (keysA.length !== keysB.length) return false;
-	for (const key of keysA) {
-		if (!Object.hasOwn(b, key) || !compareDeepIgnoreNull(a[key], b[key])) return false;
-	}
 	return true;
 }
 
