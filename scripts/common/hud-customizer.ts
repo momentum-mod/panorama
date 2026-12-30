@@ -64,6 +64,21 @@ export interface CustomizerRenderApi<T = any> {
 
 	/** Stores the value, runs callbackFunc/onChanged, and refreshes the selection overlay. */
 	setValue(value: T): void;
+
+	/**
+	 * Base styles only (the color profiles): the base file whose profiles are being edited (base_<name>), or
+	 * undefined when the preset has no base and keeps its own.
+	 */
+	getBaseName?(): string | undefined;
+
+	/** Base styles only: records that an item was renamed, so presets that follow the base repoint their references. */
+	recordRename?(from: string, to: string): void;
+
+	/**
+	 * Keyed lists only (see hud-keyed-lists.ts): whether the current preset stores the item with this key itself
+	 * (added or changed here) rather than taking it from its base or the shipped default. Drives the divergence dot.
+	 */
+	isItemExplicit?(key: string): boolean;
 }
 
 interface DynamicStyleChild {

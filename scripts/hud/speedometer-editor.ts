@@ -58,6 +58,14 @@ function getSelectedID(dropdown: DropDown): string {
 	return dropdown.GetSelected()?.id ?? '';
 }
 
+/** The customizer's divergence dot in front of a dropdown option's text */
+function markDiverged(option: Label): void {
+	const text = option.text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+	option.html = true;
+	// Label HTML takes no classes, so this is $mid-blue (styles/config.scss) written out
+	option.text = `<font color="#57c8ff">●</font> ${text}`;
+}
+
 export function renderSpeedometerEditor(row: Panel, api: CustomizerRenderApi, ctx: SpeedometerEditorContext): void {
 	const ITEM_PREFIX = 'SpeedometerItem';
 	const ADD_ID = 'SpeedometerAdd';
@@ -111,7 +119,12 @@ export function renderSpeedometerEditor(row: Panel, api: CustomizerRenderApi, ct
 		const current: SpeedometerSettings | undefined = list[selected];
 
 		selector.RemoveAllOptions();
-		for (const [i, speedo] of list.entries()) addOption(selector, `${ITEM_PREFIX}${i}`, getLabel(speedo));
+		for (const [i, speedo] of list.entries()) {
+			const option = addOption(selector, `${ITEM_PREFIX}${i}`, getLabel(speedo));
+			// Divergence dot: this preset stores the speedometer itself, rather than taking it from its base or the
+			// shipped default
+			if (api.isItemExplicit?.(speedo.custom_label)) markDiverged(option);
+		}
 		if (!hasItems) addOption(selector, NONE_ID, $.Localize('#Customizer_Speedometer_None'));
 		addOption(selector, ADD_ID, $.Localize('#Settings_Speedometer_Add'));
 		selector.SetSelected(hasItems ? `${ITEM_PREFIX}${selected}` : NONE_ID);
@@ -264,6 +277,14 @@ export function renderColorProfileEditor(row: Panel, api: CustomizerRenderApi, c
 	let rangeRows: Panel[] = [];
 
 	const getList = () => normalizeColorProfiles(api.getValue());
+
+	// A preset that follows a base edits the base's profiles, which every preset of that name shares
+	const baseName = api.getBaseName?.();
+	if (baseName) {
+		addRow(row, 'dynamic-none', {
+			name: $.Localize('#Customizer_ColorProfile_BaseLine').replace('{base}', baseName)
+		});
+	}
 
 	const selectorRow = addRow(row, 'dynamic-dropdown', { name: $.Localize('#Settings_Speedometer_ColorRange_Title') });
 	const selector = selectorRow.FindChildTraverse<DropDown>('DropDown')!;
@@ -424,13 +445,14 @@ export function renderColorProfileEditor(row: Panel, api: CustomizerRenderApi, c
 		const profile = getList()[selected];
 		if (!profile) return;
 
-		// The speedometers of the list being edited follow the new name. Other presets that use the profile don't,
-		// they show it as no profile
+		// The speedometers of the list being edited follow the new name. With a base, so does every preset that follows
+		// it (the base records the rename). Other presets show the profile as no profile
 		openNamePopup($.Localize(profile.profile_name), $.Localize('#Common_Edit'), (name: string) => {
 			const list = getList();
 			if (!list[selected]) return;
 			const oldName = list[selected].profile_name;
 			list[selected].profile_name = name;
+			api.recordRename?.(oldName, name);
 			commit(list);
 			ctx.renameProfileReferences?.(oldName, name);
 		});

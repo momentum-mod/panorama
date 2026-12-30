@@ -10,6 +10,7 @@
 	<snippets>
 		<snippet name="component">
 			<RadioButton class="hud-customizer-settings__component" group="ComponentList">
+				<Panel id="DivergenceDot" class="hud-customizer-settings__diverged hud-customizer-settings__diverged--component" />
 				<Label class="hud-customizer-settings__component__name" text="{s:name}" />
 				<Panel id="Right" class="hud-customizer-settings__component__right" />
 			</RadioButton>
@@ -48,6 +49,24 @@
 					</Button>
 					<Button id="LayerBringToFront" class="hud-customizer-settings__layer__button">
 						<Image src="file://{images}/arrange-bring-to-front.svg" />
+					</Button>
+				</Panel>
+			</Panel>
+		</snippet>
+
+		<snippet name="preset-base-buttons">
+			<Panel class="hud-customizer-settings__row-wrapper mt-2">
+				<Label id="PresetProfileInfo" class="hud-customizer-settings__profile-info" text="" />
+				<Panel class="hud-customizer-settings__row mt-2 h-fit-children">
+					<Button id="PresetUseAsBase" class="button hud-customizer-settings__button px-2 py-1">
+						<Label text="#Customizer_Base_UsePreset" />
+					</Button>
+					<Panel class="hud-customizer-settings__spacer" />
+					<Button id="PresetExport" class="button hud-customizer-settings__button px-2 py-1 mr-2">
+						<Label text="#Customizer_Preset_Export" />
+					</Button>
+					<Button id="PresetImport" class="button hud-customizer-settings__button px-2 py-1">
+						<Label text="#Customizer_Preset_Import" />
 					</Button>
 				</Panel>
 			</Panel>
