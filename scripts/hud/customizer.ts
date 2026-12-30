@@ -350,14 +350,14 @@ class Component {
 			enabled: this.enabled,
 			offsetX: this.getDefaultOffsetX(),
 			offsetY: this.offsetY,
-			...(this.width !== null && { width: this.width }),
+			...(this.width !== undefined && { width: this.width }),
 			// a height that comes from a setting is stored as that setting
-			...(this.height !== null && !this.properties.heightStyle && { height: this.height }),
+			...(this.height !== undefined && !this.properties.heightStyle && { height: this.height }),
 			...(this.layer !== undefined && { layer: this.layer }),
 			...(this.dynamicStyles && {
 				dynamicStyles: Object.fromEntries(
 					Object.entries(this.dynamicStyles)
-						.filter(([_, dynamicStyle]) => dynamicStyle.value !== null)
+						.filter(([_, { value }]) => value !== null && value !== undefined)
 						.map(([styleID, dynamicStyle]) => [styleID, dynamicStyle.value])
 				)
 			})
@@ -1207,7 +1207,6 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		const gamemodeID = this.gamemodeInfo.id;
 		const fullPresetName = `${gamemodeID}_${this.currentPreset}`;
 		// Serialization done in C++.
-		//TODO: This is saving with null values even though they are wiped from saveData. No idea why, it doesn't affect anything negatively
 		const isSaved = this.panels.customizer.saveLayout(fullPresetName, saveData);
 
 		if (isSaved) {
