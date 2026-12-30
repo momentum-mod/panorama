@@ -39,7 +39,7 @@ class JumpStatsHandler {
 			name: $.Localize('#Customizer_Jump_Stats_Name'),
 			resizeX: false,
 			resizeY: false,
-			gamemode: Gamemode.BHOP,
+			gamemode: [Gamemode.BHOP, Gamemode.BHOP_STAMINA],
 			events: { event: 'OnJumpStarted', panel: this.panels.container, callbackFn: () => this.onJump() },
 			dynamicStyles: {
 				fontStyling: {

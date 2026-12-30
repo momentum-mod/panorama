@@ -333,8 +333,8 @@ declare namespace GameModeAPI {
 	 */
 	function GetGameModeCheckpointToken(gamemode: Gamemode): string;
 
-	/** Gets all valid run styles for the provided gamemode. */
-	function GetValidRunStyles(gamemode: Gamemode): number[];
+	/** Gets all leaderboard run styles for the provided gamemode. */
+	function GetLeaderboardRunStyles(gamemode: Gamemode): number[];
 
 	/** Gets the run style whose leaderboard is shown by default for the provided gamemode. */
 	function GetDefaultLeaderboardRunStyle(gamemode: Gamemode): import('common/web/enums/style.enum').Style;
