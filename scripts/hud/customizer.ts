@@ -1249,6 +1249,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 	disableEditing(): void {
 		if (this.dragStartHandle) {
 			$.UnregisterEventHandler('DragStart', this.panels.dragPanel, this.dragStartHandle);
+			this.dragStartHandle = undefined;
 		}
 
 		this.panels.overlay.style.visibility = 'collapse';
@@ -1443,10 +1444,12 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		// Set up drag handles
 		if (this.dragStartHandle) {
 			$.UnregisterEventHandler('DragStart', this.panels.dragPanel, this.dragStartHandle);
+			this.dragStartHandle = undefined;
 		}
 
 		if (this.dragEndHandle) {
 			$.UnregisterEventHandler('DragEnd', this.panels.dragPanel, this.dragEndHandle);
+			this.dragEndHandle = undefined;
 		}
 
 		// The settings are dragged by the drag panel over their header while they're the active component, so only
