@@ -1,5 +1,6 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 import { GamemodeInfoProperties, getGamemodeForFile, isDefaultLayoutName } from 'common/gamemode';
+import { readPopupData } from 'util/functions';
 
 export type CopyToOtherPresetsData = {
 	title: string;
@@ -21,12 +22,11 @@ class HudCustomizerCopyToOtherPresetsHandler implements OnPanelLoad {
 	data: CopyToOtherPresetsData;
 
 	onPanelLoad() {
-		const callbackHandle = this.panels.cp.GetAttributeInt('data', -1);
-		if (callbackHandle !== -1) {
-			this.data = UiToolkitAPI.InvokeJSCallback(callbackHandle) as any as CopyToOtherPresetsData;
-		} else {
+		const data = readPopupData<CopyToOtherPresetsData>(this.panels.cp);
+		if (!data) {
 			throw new Error('Missing callback for copy-to-other-presets data');
 		}
+		this.data = data;
 
 		this.panels.titleLabel.text = this.data.title;
 
@@ -98,7 +98,8 @@ class HudCustomizerCopyToOtherPresetsHandler implements OnPanelLoad {
 				return { gamemodeID: gamemodeID, presetName: option.id };
 			});
 
-		this.data.onConfirm(componentID, activeValues);
+		const onConfirm = this.data.onConfirm;
 		UiToolkitAPI.CloseAllVisiblePopups();
+		onConfirm(componentID, activeValues);
 	}
 }

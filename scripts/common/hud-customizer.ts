@@ -22,7 +22,13 @@ export enum CustomizerPropertyType {
 	COLOR_PICKER,
 	GRADIENT_PICKER,
 	FONT_PICKER,
-	NUMBER_LIST
+	NUMBER_LIST,
+
+	/**
+	 * The component draws its own editor in {@link DynamicStyleProperties.render}. The customizer still owns the
+	 * stored value, "Reset Style" and the selection overlay refresh. The value can be any serializable type.
+	 */
+	CUSTOM
 }
 
 interface PropertyTypeMap {
@@ -35,6 +41,7 @@ interface PropertyTypeMap {
 	[CustomizerPropertyType.GRADIENT_PICKER]: never;
 	[CustomizerPropertyType.FONT_PICKER]: never;
 	[CustomizerPropertyType.NUMBER_LIST]: NumberEntry;
+	[CustomizerPropertyType.CUSTOM]: never;
 }
 
 interface PropertyTypeToValueTypeMap {
@@ -47,6 +54,16 @@ interface PropertyTypeToValueTypeMap {
 	[CustomizerPropertyType.GRADIENT_PICKER]: [string, string];
 	[CustomizerPropertyType.FONT_PICKER]: string;
 	[CustomizerPropertyType.NUMBER_LIST]: number[];
+	[CustomizerPropertyType.CUSTOM]: any;
+}
+
+/** Handed to {@link DynamicStyleProperties.render} so a CUSTOM editor can read and write its stored value. */
+export interface CustomizerRenderApi<T = any> {
+	/** Deep clone of the current value. Safe to modify, then pass to setValue. */
+	getValue(): T;
+
+	/** Stores the value, runs callbackFunc/onChanged, and refreshes the selection overlay. */
+	setValue(value: T): void;
 }
 
 interface DynamicStyleChild {
@@ -107,8 +124,16 @@ export type DynamicStyleProperties<
 	 * When true, the style can be manually expanded to show it's children, otherwise children are only shown through showWhen property */
 	expandable?: boolean;
 
-	/** CustomizerPropertyType.NONE only: builds extra UI in the setting's row, such as a preview of other settings */
-	render?: (row: Panel) => void;
+	/**
+	 * Builds UI inside `row`.
+	 *
+	 * CustomizerPropertyType.NONE: extra UI in the setting's row, such as a preview of other settings. `api` isn't passed.
+	 *
+	 * CustomizerPropertyType.CUSTOM: the setting's editor. Called again whenever the style is reset, after the old contents
+	 * of `row` are deleted. Never modify a value you were given, use {@link CustomizerRenderApi.getValue} and build a new
+	 * value.
+	 */
+	render?: (row: Panel, api?: CustomizerRenderApi) => void;
 
 	/**
 	 * Selector or array of selectors.

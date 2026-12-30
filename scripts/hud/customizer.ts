@@ -1,6 +1,7 @@
 import {
 	CustomizerComponentProperties,
 	CustomizerPropertyType,
+	CustomizerRenderApi,
 	DynamicStyleProperties,
 	IHudCustomizerHandler,
 	QuerySelector,
@@ -14,6 +15,8 @@ import { GamemodeInfo, GamemodeInfoList, getGamemodeForFile, isDefaultLayoutName
 import { Gamemode } from 'common/web/enums/gamemode.enum';
 import { PanelHandler } from 'util/module-helpers';
 import { mergeDeep, compareDeepIgnoreNull, compareDeepAsymmetric } from 'util/functions';
+import { importLegacySpeedometers } from 'common/speedometer-legacy-import';
+import { resolveLayers } from 'common/hud-keyed-lists';
 import { CopyToOtherPresetsData } from 'modals/popups/hud-customizer-copy-to-other-presets';
 
 /** Structure of layout stored out to JSON */
@@ -347,14 +350,14 @@ class Component {
 			enabled: this.enabled,
 			offsetX: this.getDefaultOffsetX(),
 			offsetY: this.offsetY,
-			...(this.width !== null && { width: this.width }),
+			...(this.width !== undefined && { width: this.width }),
 			// a height that comes from a setting is stored as that setting
-			...(this.height !== null && !this.properties.heightStyle && { height: this.height }),
+			...(this.height !== undefined && !this.properties.heightStyle && { height: this.height }),
 			...(this.layer !== undefined && { layer: this.layer }),
 			...(this.dynamicStyles && {
 				dynamicStyles: Object.fromEntries(
 					Object.entries(this.dynamicStyles)
-						.filter(([_, dynamicStyle]) => dynamicStyle.value !== null)
+						.filter(([_, { value }]) => value !== null && value !== undefined)
 						.map(([styleID, dynamicStyle]) => [styleID, dynamicStyle.value])
 				)
 			})
@@ -697,6 +700,11 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 				id: info.id,
 				name: $.Localize(info.i18n)
 			};
+
+			// One-time import of the legacy speedometer files, may create presets and select them
+			if (importLegacySpeedometers(this.panels.customizer)) {
+				this.presetList = new Set(this.panels.customizer.listLayouts());
+			}
 
 			this.updatePresetSettings();
 			this.initializeLayouts();
@@ -1199,7 +1207,6 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		const gamemodeID = this.gamemodeInfo.id;
 		const fullPresetName = `${gamemodeID}_${this.currentPreset}`;
 		// Serialization done in C++.
-		//TODO: This is saving with null values even though they are wiped from saveData. No idea why, it doesn't affect anything negatively
 		const isSaved = this.panels.customizer.saveLayout(fullPresetName, saveData);
 
 		if (isSaved) {
@@ -1242,6 +1249,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 	disableEditing(): void {
 		if (this.dragStartHandle) {
 			$.UnregisterEventHandler('DragStart', this.panels.dragPanel, this.dragStartHandle);
+			this.dragStartHandle = undefined;
 		}
 
 		this.panels.overlay.style.visibility = 'collapse';
@@ -1436,10 +1444,12 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		// Set up drag handles
 		if (this.dragStartHandle) {
 			$.UnregisterEventHandler('DragStart', this.panels.dragPanel, this.dragStartHandle);
+			this.dragStartHandle = undefined;
 		}
 
 		if (this.dragEndHandle) {
 			$.UnregisterEventHandler('DragEnd', this.panels.dragPanel, this.dragEndHandle);
+			this.dragEndHandle = undefined;
 		}
 
 		// The settings are dragged by the drag panel over their header while they're the active component, so only
@@ -1593,7 +1603,10 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 				panel.SetPanelEvent('onmouseout', () => UiToolkitAPI.HideTextTooltip());
 			}
 
-			if (dynamicStyle.properties.type !== CustomizerPropertyType.NONE) {
+			if (
+				dynamicStyle.properties.type !== CustomizerPropertyType.NONE &&
+				dynamicStyle.properties.type !== CustomizerPropertyType.CUSTOM
+			) {
 				panel.AddClass('hud-customizer-settings__row-wrapper--hover');
 			}
 
@@ -2005,6 +2018,36 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					refreshMap.set(styleID, () => {
 						dropdown.SetSelected(resolveValue(component.dynamicStyles[styleID]?.value) as string);
 					});
+
+					break;
+				}
+
+				case CustomizerPropertyType.CUSTOM: {
+					panel.style.width = '100%';
+					panel.style.flowChildren = 'down';
+					const body = $.CreatePanel('Panel', panel, '', { class: 'hud-customizer-settings__custom' });
+
+					const api: CustomizerRenderApi = {
+						getValue: () => {
+							// Deep clone so editors can't touch the stored value. It is plain KV3 data, so JSON is enough
+							// eslint-disable-next-line unicorn/prefer-structured-clone
+							return JSON.parse(
+								JSON.stringify(resolveValue(component.dynamicStyles[styleID]?.value) ?? null)
+							);
+						},
+						setValue: (value) => {
+							component.setDynamicStyle(styleID, value);
+							$.Schedule(0.1, () => this.updateActiveComponentOverlayPosition());
+						}
+					};
+
+					const build = () => {
+						body.RemoveAndDeleteChildren();
+						dynamicStyle.properties.render?.(body, api);
+					};
+
+					build();
+					refreshMap.set(styleID, build);
 				}
 			}
 
@@ -2844,13 +2887,16 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 			...layoutNames.filter((name) => name.startsWith(`${gamemodeID}_default_`))
 		];
 
-		return layoutsToMerge.reduce((merged: HudLayout, name) => {
+		const layers = layoutsToMerge.map((name) => {
 			const layout = $.GetContextPanel<HudCustomizer>().loadLayout(name);
 			if (!layout) {
 				throw new Error(`Could not load ${name}.kv3 from /cfg/hud`);
 			}
-			return mergeDeep(merged, layout) as HudLayout;
-		}, {});
+			return layout;
+		});
+
+		// Layers may store list deltas on the lists below them (e.g. KZ adds the jump speedometer to hud_default's)
+		return resolveLayers<HudLayout>(layers);
 	}
 
 	/** Names of every layout file in /cfg/hud, without the extension */
