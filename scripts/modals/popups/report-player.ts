@@ -2,10 +2,14 @@ import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 
 import ReportCategory = MomentumAPI.ReportCategory;
 
+export interface ReportPlayerData {
+	steamID: steamID;
+}
+
 @PanelHandler()
 class ReportPlayerHandler implements OnPanelLoad {
 	readonly panels = {
-		cp: $.GetContextPanel<Panel>(),
+		cp: $.GetContextPanel<Panel & ReportPlayerData>(),
 		message: $<TextEntry>('#ReportMessage'),
 		submitButton: $<Button>('#SubmitButton')
 	};
@@ -13,7 +17,7 @@ class ReportPlayerHandler implements OnPanelLoad {
 	steamID: steamID = '';
 
 	onPanelLoad() {
-		this.steamID = this.panels.cp.GetAttributeString('steamid', '');
+		this.steamID = this.panels.cp.steamID;
 
 		// Replacement passed as a function so $-sequences in the player's name
 		// (e.g. 'cheap$$$skate') aren't interpreted as replace() pattern syntax.

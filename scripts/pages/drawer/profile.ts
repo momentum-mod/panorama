@@ -60,10 +60,9 @@ class ProfileHandler implements OnPanelLoad {
 	 * Show the levels explainer contextmenu
 	 */
 	showLevelExplainers() {
-		UiToolkitAPI.ShowCustomLayoutContextMenu(
-			this.panels.levelInfo.id,
-			'',
-			'file://{resources}/layout/modals/context-menus/levels-explainer.xml'
+		UiToolkitAPI.ShowContextMenu(
+			'file://{resources}/layout/modals/context-menus/levels-explainer.xml',
+			this.panels.levelInfo
 		);
 	}
 

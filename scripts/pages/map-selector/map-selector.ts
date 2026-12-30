@@ -174,7 +174,7 @@ class MapSelectorHandler implements OnPanelLoad {
 	 */
 	requestMapUpdate() {
 		this.panels.searchText.Submit();
-		UiToolkitAPI.ShowCustomLayoutTooltip('MapFilters', '', 'file://{resources}/layout/modals/tooltips/test.xml');
+		UiToolkitAPI.ShowTooltip('file://{resources}/layout/modals/tooltips/test.xml', this.panels.filtersPanel, '');
 	}
 
 	/**

@@ -1,9 +1,16 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 
+export interface HudCustomizerLayoutNameData {
+	title: string;
+	inputLabel: string;
+	okButtonText: string;
+	onSubmit: (name: string) => void;
+}
+
 @PanelHandler()
 class HudCustomizerLayoutNameHandler implements OnPanelLoad {
 	readonly panels = {
-		cp: $.GetContextPanel<Panel>(),
+		cp: $.GetContextPanel<Panel & HudCustomizerLayoutNameData>(),
 		title: $<Label>('#TitleLabel'),
 		input: $<Label>('#InputLabel'),
 		textEntry: $<TextEntry>('#TextEntry'),
@@ -12,9 +19,9 @@ class HudCustomizerLayoutNameHandler implements OnPanelLoad {
 	};
 
 	onPanelLoad() {
-		this.panels.title.text = this.panels.cp.GetAttributeString('title', 'Input');
-		this.panels.input.text = this.panels.cp.GetAttributeString('input_label', 'Input Value');
-		this.panels.okButtonLabel.text = this.panels.cp.GetAttributeString('ok_btn_label', $.Localize('#Common_OK'));
+		this.panels.title.text = this.panels.cp.title;
+		this.panels.input.text = this.panels.cp.inputLabel;
+		this.panels.okButtonLabel.text = this.panels.cp.okButtonText;
 
 		this.panels.invalidName.visible = false;
 	}
@@ -22,11 +29,7 @@ class HudCustomizerLayoutNameHandler implements OnPanelLoad {
 	onTextSubmitted() {
 		if (!this.validateTextEntry()) return;
 
-		const callbackHandle = this.panels.cp.GetAttributeInt('callback', -1);
-
-		if (callbackHandle !== -1) {
-			UiToolkitAPI.InvokeJSCallback(callbackHandle, this.panels.textEntry.text.toLowerCase());
-		}
+		this.panels.cp.onSubmit(this.panels.textEntry.text.toLowerCase());
 
 		UiToolkitAPI.CloseAllVisiblePopups();
 	}

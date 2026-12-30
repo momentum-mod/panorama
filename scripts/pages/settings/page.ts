@@ -2,6 +2,7 @@ import { PanelHandler } from 'util/module-helpers';
 import { isSettingsPanel } from 'common/settings';
 import { traverseChildren } from 'util/functions';
 import * as Colors from 'util/colors';
+import type { ImportExportSettingsData } from 'modals/popups/import-export-settings';
 
 @PanelHandler()
 export class SettingsPage {
@@ -193,13 +194,9 @@ export class SettingsPage {
 			.map((panel) => panel.convar)
 			.toArray();
 
-		let cvarParams = '';
-		for (const [i, cvar] of cvars.entries()) cvarParams += (i !== 0 ? '&' : '') + 'cvar' + (i + 1) + '=' + cvar;
-
-		UiToolkitAPI.ShowCustomLayoutPopupParameters(
-			'',
+		UiToolkitAPI.ShowPopup<ImportExportSettingsData>(
 			'file://{resources}/layout/modals/popups/import-export-settings.xml',
-			`${cvarParams}&name=${localeString}`
+			{ sectionName: localeString, cvars }
 		);
 	}
 

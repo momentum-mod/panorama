@@ -14,7 +14,9 @@ import { GamemodeInfo, GamemodeInfoList, getGamemodeForFile, isDefaultLayoutName
 import { Gamemode } from 'common/web/enums/gamemode.enum';
 import { PanelHandler } from 'util/module-helpers';
 import { mergeDeep, compareDeepIgnoreNull, compareDeepAsymmetric } from 'util/functions';
-import { CopyToOtherPresetsData } from 'modals/popups/hud-customizer-copy-to-other-presets';
+import type { CopyToOtherPresetsData } from 'modals/popups/hud-customizer-copy-to-other-presets';
+import type { HudCustomizerLayoutNameData } from 'modals/popups/hud-customizer-layout-name';
+import type { HudCustomizerResetData } from 'modals/popups/hud-customizer-reset';
 
 /** Structure of layout stored out to JSON */
 interface ComponentLayout {
@@ -827,15 +829,18 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 			createPresetLabel.text = $.Localize('#Customizer_Preset_CreateNew');
 
 			createPreset.SetPanelEvent('onactivate', () => {
-				UiToolkitAPI.ShowCustomLayoutPopupParameters(
-					'CreateNewPreset',
+				UiToolkitAPI.ShowPopup<HudCustomizerLayoutNameData>(
 					'file://{resources}/layout/modals/popups/hud-customizer-layout-name.xml',
-					`title=${$.Localize('#Customizer_Preset_CreateNew_Header')}&input_label=${$.Localize('#Customizer_Preset_CreateNew_InputLabel')}&ok_btn_label=${$.Localize('#Customizer_Preset_CreateNew')}&callback=${UiToolkitAPI.RegisterJSCallback(
-						(name: string) => {
+					{
+						title: $.Localize('#Customizer_Preset_CreateNew_Header'),
+						inputLabel: $.Localize('#Customizer_Preset_CreateNew_InputLabel'),
+						okButtonText: $.Localize('#Customizer_Preset_CreateNew'),
+						onSubmit: (name) => {
 							this.save();
 							this.createNewPreset(name);
 						}
-					)}`
+					},
+					'CreateNewPreset'
 				);
 			});
 
@@ -851,12 +856,15 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 			);
 
 			renamePreset.SetPanelEvent('onactivate', () => {
-				UiToolkitAPI.ShowCustomLayoutPopupParameters(
-					'RenamePreset',
+				UiToolkitAPI.ShowPopup<HudCustomizerLayoutNameData>(
 					'file://{resources}/layout/modals/popups/hud-customizer-layout-name.xml',
-					`title=${$.Localize('#Customizer_Preset_Rename_Header')}&input_label=${renamePresetInputLabel}&ok_btn_label=${$.Localize('#Customizer_Preset_Rename')}&callback=${UiToolkitAPI.RegisterJSCallback(
-						(name: string) => this.renamePreset(this.currentPreset, name)
-					)}`
+					{
+						title: $.Localize('#Customizer_Preset_Rename_Header'),
+						inputLabel: renamePresetInputLabel,
+						okButtonText: $.Localize('#Customizer_Preset_Rename'),
+						onSubmit: (name) => this.renamePreset(this.currentPreset, name)
+					},
+					'RenamePreset'
 				);
 			});
 
@@ -879,26 +887,21 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 				);
 			});
 
-			const copyPresetData = () => {
-				return {
-					title: $.Localize('#Customizer_Preset_Copy_Header'),
-					gamemodes: GamemodeInfoList,
-					presetList: [...this.presetList, ...this.unsavedPresets],
-					onConfirm: (_, presetList: { gamemodeID: string; presetName: string }[]) =>
-						this.copyPreset(presetList)
-				} as CopyToOtherPresetsData;
-			};
-
 			const copyPreset = panel.FindChild('PresetCopy');
 			const copyPresetLabel = copyPreset.GetFirstChild() as Label;
 			copyPresetLabel.text = $.Localize('#Customizer_Preset_Copy');
 
 			copyPreset.enabled = !isDefaultPreset;
 			copyPreset.SetPanelEvent('onactivate', () =>
-				UiToolkitAPI.ShowCustomLayoutPopupParameters(
-					'CopyToOtherPresets',
+				UiToolkitAPI.ShowPopup<CopyToOtherPresetsData>(
 					'file://{resources}/layout/modals/popups/hud-customizer-copy-to-other-presets.xml',
-					`data=${UiToolkitAPI.RegisterJSCallback(() => copyPresetData())}`
+					{
+						title: $.Localize('#Customizer_Preset_Copy_Header'),
+						gamemodes: GamemodeInfoList,
+						presetList: [...this.presetList, ...this.unsavedPresets],
+						onConfirm: (presetList) => this.copyPreset(presetList)
+					},
+					'CopyToOtherPresets'
 				)
 			);
 			copyPreset.SetPanelEvent('onmouseover', () =>
@@ -1346,22 +1349,16 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 					component.properties?.name
 				);
 
-				const copyButtonData = () => {
-					return {
-						title: header,
-						gamemodes: getAvailableGamemodes(component.properties.gamemode),
-						presetList: [...this.presetList, ...this.unsavedPresets],
-						componentID: id,
-						onConfirm: (componentID: string, presetList: { gamemodeID: string; presetName: string }[]) =>
-							this.copyPanelToOtherPresets(componentID, presetList)
-					} as CopyToOtherPresetsData;
-				};
-
 				copyButton.SetPanelEvent('onactivate', () =>
-					UiToolkitAPI.ShowCustomLayoutPopupParameters(
-						'CopyToOtherPresets',
+					UiToolkitAPI.ShowPopup<CopyToOtherPresetsData>(
 						'file://{resources}/layout/modals/popups/hud-customizer-copy-to-other-presets.xml',
-						`data=${UiToolkitAPI.RegisterJSCallback(() => copyButtonData())}`
+						{
+							title: header,
+							gamemodes: getAvailableGamemodes(component.properties.gamemode),
+							presetList: [...this.presetList, ...this.unsavedPresets],
+							onConfirm: (presetList) => this.copyPanelToOtherPresets(id, presetList)
+						},
+						'CopyToOtherPresets'
 					)
 				);
 			}
@@ -1373,10 +1370,14 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 			resetButton.SetPanelEvent('onmouseover', () => UiToolkitAPI.ShowTextTooltip(`${id}ResetButton`, 'Reset'));
 			resetButton.SetPanelEvent('onmouseout', () => UiToolkitAPI.HideTextTooltip());
 			resetButton.SetPanelEvent('onactivate', () =>
-				UiToolkitAPI.ShowCustomLayoutPopupParameters(
-					'ResetComponent',
+				UiToolkitAPI.ShowPopup<HudCustomizerResetData>(
 					'file://{resources}/layout/modals/popups/hud-customizer-reset.xml',
-					`resetTitle=Reset ${component.properties.name}&resetMessage=Are you sure you want to reset ${component.properties.name}?&callback=${UiToolkitAPI.RegisterJSCallback((options: ResetOptions) => this.resetComponent(component, options))}`
+					{
+						title: `Reset ${component.properties.name}`,
+						message: `Are you sure you want to reset ${component.properties.name}?`,
+						onSubmit: (options) => this.resetComponent(component, options)
+					},
+					'ResetComponent'
 				)
 			);
 
@@ -2816,7 +2817,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		}
 
 		const defaultLayout = this.getDefaultLayout();
-		const presetLayout = $.GetContextPanel<HudCustomizer>().loadLayout(`${gamemodeID}_${preset}`);
+		const presetLayout = this.panels.customizer.loadLayout(`${gamemodeID}_${preset}`);
 
 		if (!presetLayout) {
 			$.persistentStorage.setItem(`hud-customizer.preset.${gamemodeID}`, 'default');
@@ -2845,7 +2846,7 @@ class HudCustomizerHandler implements IHudCustomizerHandler {
 		];
 
 		return layoutsToMerge.reduce((merged: HudLayout, name) => {
-			const layout = $.GetContextPanel<HudCustomizer>().loadLayout(name);
+			const layout = this.panels.customizer.loadLayout(name);
 			if (!layout) {
 				throw new Error(`Could not load ${name}.kv3 from /cfg/hud`);
 			}

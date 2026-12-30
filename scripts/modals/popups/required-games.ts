@@ -1,12 +1,18 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 import { handleDosaCheckbox } from 'util/dont-show-again';
+import type { DosaData } from 'util/dont-show-again';
 import { SteamGame } from 'common/web/enums/steam-game.enum';
 import { SteamGamesNames } from 'common/web/maps/steam-games.map';
 
+export interface RequiredGamesData extends DosaData {
+	mapID: number;
+	games: SteamGame[];
+	gamemodeOverride: Gamemode | null;
+}
+
 @PanelHandler()
 class RequiredGamesPopupHandler implements OnPanelLoad {
-	mapID: number = null!;
-	gamemodeOverride: Gamemode | -1;
+	readonly cp = $.GetContextPanel<Panel & RequiredGamesData>();
 
 	icons = {
 		[SteamGame.CSS]: 'file://{images}/game-logos/css.png',
@@ -16,19 +22,10 @@ class RequiredGamesPopupHandler implements OnPanelLoad {
 	};
 
 	onPanelLoad() {
-		const cp = $.GetContextPanel();
-		this.mapID = cp.GetAttributeInt('mapID', -1);
-		if (this.mapID === -1) {
-			throw new Error('RequiredGamesHandler: mapID is not set');
-		}
-
-		this.gamemodeOverride = cp.GetAttributeInt('gamemodeOverride', -1);
-
 		const gameList = $('#Games');
-		const games = cp.GetAttributeString('games', '').split(',').map(Number);
 		const mounted = GameInterfaceAPI.GetMountedSteamApps();
 
-		games.forEach((game) => {
+		this.cp.games.forEach((game) => {
 			const gamePanel = $.CreatePanel('Panel', gameList, '');
 			gamePanel.LoadLayoutSnippet('game');
 			gamePanel.SetDialogVariable('game', SteamGamesNames.get(game));
@@ -53,10 +50,11 @@ class RequiredGamesPopupHandler implements OnPanelLoad {
 	submit() {
 		handleDosaCheckbox();
 
-		if (this.gamemodeOverride !== -1) {
-			$.DispatchEvent('MapSelector_TryPlayMap_GameModeOverride', this.mapID, this.gamemodeOverride);
+		const { mapID, gamemodeOverride } = this.cp;
+		if (gamemodeOverride !== null) {
+			$.DispatchEvent('MapSelector_TryPlayMap_GameModeOverride', mapID, gamemodeOverride);
 		} else {
-			$.DispatchEvent('MapSelector_TryPlayMap', this.mapID);
+			$.DispatchEvent('MapSelector_TryPlayMap', mapID);
 		}
 	}
 

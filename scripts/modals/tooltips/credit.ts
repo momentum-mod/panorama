@@ -2,6 +2,19 @@ import { PanelHandler } from 'util/module-helpers';
 
 const SECTIONS = ['project-lead', 'dept-head', 'team', 'emeritus'] as const;
 
+/** All required: the tooltip panel gets reused, so omitting a key would leave the last credit's value on it. */
+export interface CreditData {
+	username: string;
+	name: string;
+	section: string;
+	roles: string;
+	pronouns: string;
+	discord: string;
+	email: string;
+	github: string;
+	bio: string;
+}
+
 @PanelHandler()
 class CreditHandler {
 	readonly panels = {
@@ -18,26 +31,8 @@ class CreditHandler {
 	}
 
 	onShow() {
-		const cp = $.GetContextPanel();
-		const username = cp.GetAttributeString('username', '');
-		const name = cp.GetAttributeString('name', '');
-		const section = cp.GetAttributeString('section', '');
-		const roles = cp.GetAttributeString('roles', '');
-		const pronouns = cp.GetAttributeString('pronouns', '');
-		const steamID = cp.GetAttributeString('steamid', '');
-		const discord = cp.GetAttributeString('discord', '');
-		const email = cp.GetAttributeString('email', '');
-		const github = cp.GetAttributeString('github', '');
-
-		// Reconstruct full bio strings
-		let bio = '';
-		let i = 1;
-		let curBioSection;
-		do {
-			curBioSection = cp.GetAttributeString(`bio${i}`, '');
-			bio += curBioSection;
-			i++;
-		} while (curBioSection.length >= 255);
+		const cp = $.GetContextPanel<Panel & CreditData>();
+		const { username, name, section, roles, pronouns, discord, email, github, bio } = cp;
 
 		// If the name contains a comma, split around it, so "Blah,von Blah" becomes firstname "Blah",  lastname "von Blah"
 		cp.SetDialogVariable(

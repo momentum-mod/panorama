@@ -1,34 +1,25 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 import { GamemodeInfoProperties, getGamemodeForFile, isDefaultLayoutName } from 'common/gamemode';
 
-export type CopyToOtherPresetsData = {
+export interface CopyToOtherPresetsData {
 	title: string;
-	gamemodes: GamemodeInfoProperties[];
+	gamemodes: readonly GamemodeInfoProperties[];
 	presetList: string[];
-	componentID: string;
-	onConfirm: (componentID: string, presetList: { gamemodeID: string; presetName: string }[]) => void;
-};
+	onConfirm: (presetList: { gamemodeID: string; presetName: string }[]) => void;
+}
 
 @PanelHandler()
 class HudCustomizerCopyToOtherPresetsHandler implements OnPanelLoad {
 	readonly panels = {
-		cp: $.GetContextPanel<Panel>(),
+		cp: $.GetContextPanel<Panel & CopyToOtherPresetsData>(),
 		gamemodePresetContainer: $<Panel>('#GamemodePresetContainer'),
 		titleLabel: $<Label>('#TitleLabel')
 	};
 
 	buttonList: Map<ToggleButton, { dropDown: DropDown; gamemodeID: string }> = new Map();
-	data: CopyToOtherPresetsData;
 
 	onPanelLoad() {
-		const callbackHandle = this.panels.cp.GetAttributeInt('data', -1);
-		if (callbackHandle !== -1) {
-			this.data = UiToolkitAPI.InvokeJSCallback(callbackHandle) as any as CopyToOtherPresetsData;
-		} else {
-			throw new Error('Missing callback for copy-to-other-presets data');
-		}
-
-		this.panels.titleLabel.text = this.data.title;
+		this.panels.titleLabel.text = this.panels.cp.title;
 
 		const findFreeIndex = (gamemodeID: string, presetList: string[]) => {
 			const prefix = 'preset';
@@ -39,7 +30,7 @@ class HudCustomizerCopyToOtherPresetsHandler implements OnPanelLoad {
 			return `${prefix}_${i}`;
 		};
 
-		for (const { id: gamemodeID, name: gamemodeName } of this.data.gamemodes) {
+		for (const { id: gamemodeID, name: gamemodeName } of this.panels.cp.gamemodes) {
 			const panel = $.CreatePanel('Panel', this.panels.gamemodePresetContainer, '', {
 				class: 'mt-3',
 				style: 'min-width: 400px'
@@ -56,7 +47,7 @@ class HudCustomizerCopyToOtherPresetsHandler implements OnPanelLoad {
 			const toggleButtonLabel = panel.FindChildInLayoutFile<Label>('ToggleButtonLabel');
 			toggleButtonLabel.text = gamemodeName;
 
-			const presets = this.data.presetList
+			const presets = this.panels.cp.presetList
 				.filter((name) => getGamemodeForFile(name) === gamemodeID)
 				.map((name) => name.slice(gamemodeID.length + 1))
 				.filter((name) => !isDefaultLayoutName(name));
@@ -70,7 +61,7 @@ class HudCustomizerCopyToOtherPresetsHandler implements OnPanelLoad {
 			}
 
 			// Add 'Create New' option at the bottom of the preset list
-			const createNewOption = findFreeIndex(gamemodeID, this.data.presetList);
+			const createNewOption = findFreeIndex(gamemodeID, this.panels.cp.presetList);
 			const presetPanel = $.CreatePanel('Label', dropdown, createNewOption);
 			presetPanel.text = $.Localize('#Customizer_Preset_CreateNew');
 			dropdown.AddOption(presetPanel);
@@ -89,8 +80,6 @@ class HudCustomizerCopyToOtherPresetsHandler implements OnPanelLoad {
 	}
 
 	onOkButtonPressed() {
-		const componentID = this.data.componentID ?? null;
-
 		const activeValues = [...this.buttonList.entries()]
 			.filter(([toggleButton]) => toggleButton.checked)
 			.map(([, { dropDown, gamemodeID }]) => {
@@ -98,7 +87,7 @@ class HudCustomizerCopyToOtherPresetsHandler implements OnPanelLoad {
 				return { gamemodeID: gamemodeID, presetName: option.id };
 			});
 
-		this.data.onConfirm(componentID, activeValues);
+		this.panels.cp.onConfirm(activeValues);
 		UiToolkitAPI.CloseAllVisiblePopups();
 	}
 }

@@ -1,15 +1,21 @@
-import { PanelHandler } from 'util/module-helpers';
+import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 import { parseMapImageUrl } from 'util/functions';
 import { formatDate } from 'util/dates';
 import { MapCreditType } from 'common/web/enums/map-credit-type.enum';
 import { waitForLayoutHack } from 'common/layout';
 import * as Maps from 'common/maps';
+
+export interface GalleryData {
+	mapSelector: MomentumMapSelector;
+	staticData: MapCacheAPI.StaticData;
+}
+
 /**
  * Fullscreen gallery component.
  * Currently dependent on Map Selector functionality to work, could be generalized in future if needed.
  */
-@PanelHandler({ exposeToPanel: true })
-export class GalleryHandler {
+@PanelHandler()
+class GalleryHandler implements OnPanelLoad {
 	readonly panels = {
 		top: $<Panel>('#Top'),
 		mainImage: $<Image>('#MainImage'),
@@ -36,7 +42,8 @@ export class GalleryHandler {
 		placeholder: $.Localize('#MapSelector_Info_Placeholder')
 	};
 
-	init(mapSelector: MomentumMapSelector, staticData: MapCacheAPI.StaticData) {
+	onPanelLoad() {
+		const { mapSelector, staticData } = $.GetContextPanel<Panel & GalleryData>();
 		const imageIDs = staticData.images?.map(({ id }) => id) ?? [];
 
 		if (imageIDs.length === 0) {

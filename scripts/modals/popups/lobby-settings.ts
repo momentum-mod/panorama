@@ -1,10 +1,15 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 import { LobbyType } from 'common/online';
 
+export interface LobbySettingsData {
+	lobbyType: LobbyType;
+	maxPlayers: number;
+}
+
 @PanelHandler()
 class LobbySettingsHandler implements OnPanelLoad {
 	readonly panels = {
-		cp: $.GetContextPanel<Panel>(),
+		cp: $.GetContextPanel<Panel & LobbySettingsData>(),
 		warningRow: $<Panel>('#WarningRow'),
 		warningLabel: $<Label>('#WarningLabel'),
 		updateButton: $<Button>('#UpdateButton'),
@@ -18,8 +23,8 @@ class LobbySettingsHandler implements OnPanelLoad {
 	]);
 
 	onPanelLoad() {
-		this.lobbyButtons.get(this.panels.cp.GetAttributeString('type', LobbyType.PUBLIC) as LobbyType).checked = true;
-		this.panels.maxPlayers.text = $.GetContextPanel().GetAttributeString('maxplayers', '2');
+		this.lobbyButtons.get(this.panels.cp.lobbyType).checked = true;
+		this.panels.maxPlayers.text = this.panels.cp.maxPlayers.toString();
 		this.panels.updateButton.enabled = false;
 	}
 

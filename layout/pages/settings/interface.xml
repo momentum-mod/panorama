@@ -148,7 +148,7 @@
 				</SettingsEnumDropDown>
 
 				<Panel class="settings-group__combo">
-					<Button class="h-align-center button my-2" onactivate="UiToolkitAPI.ShowCustomLayoutPopup('', 'file://{resources}/layout/modals/popups/dont-show-again-settings.xml')">
+					<Button class="h-align-center button my-2" onactivate="UiToolkitAPI.ShowPopup('file://{resources}/layout/modals/popups/dont-show-again-settings.xml')">
 						<Label class="button__text" text="#Settings_Dosa_Title" />
 					</Button>
 				</Panel>

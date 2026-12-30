@@ -1,21 +1,25 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 
+export interface RangeColorProfileNameData {
+	profileNames: string[];
+	prefilledText: string;
+	okButtonText: string;
+	onSubmit: (name: string) => void;
+}
+
 @PanelHandler()
 class RangeColorProfileNamePopupHandler implements OnPanelLoad {
 	readonly panels = {
-		cp: $.GetContextPanel<Panel>(),
+		cp: $.GetContextPanel<Panel & RangeColorProfileNameData>(),
 		textEntry: $<TextEntry>('#RangeColorProfileName'),
 		invalidName: $<Label>('#InvalidNameLabel')
 	};
 
-	profileNames: string[] = [];
-
 	onPanelLoad() {
-		$.GetContextPanel().SetDialogVariable('OKBtnText', $.GetContextPanel().GetAttributeString('OKBtnText', ''));
+		this.panels.cp.SetDialogVariable('OKBtnText', this.panels.cp.okButtonText);
 
 		this.panels.invalidName.visible = false;
-		this.profileNames = $.GetContextPanel().GetAttributeString('profileNames', '').split(',');
-		this.panels.textEntry.text = $.GetContextPanel().GetAttributeString('prefilledText', '');
+		this.panels.textEntry.text = this.panels.cp.prefilledText;
 	}
 
 	onTextSubmitted() {
@@ -25,15 +29,12 @@ class RangeColorProfileNamePopupHandler implements OnPanelLoad {
 			return;
 		}
 
-		if (this.profileNames.some((profileName) => text.toUpperCase() === profileName.toUpperCase())) {
+		if (this.panels.cp.profileNames.some((profileName) => text.toUpperCase() === profileName.toUpperCase())) {
 			this.invalidNameSubmitted();
 			return;
 		}
 
-		const callbackHandle = $.GetContextPanel().GetAttributeInt('callback', -1);
-		if (callbackHandle !== -1) {
-			UiToolkitAPI.InvokeJSCallback(callbackHandle, text);
-		}
+		this.panels.cp.onSubmit(text);
 		UiToolkitAPI.CloseAllVisiblePopups();
 	}
 

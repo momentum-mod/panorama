@@ -1,5 +1,11 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
-import { ResetOptions } from 'hud/customizer';
+import type { ResetOptions } from 'hud/customizer';
+
+export interface HudCustomizerResetData {
+	title: string;
+	message: string;
+	onSubmit: (options: ResetOptions) => void;
+}
 
 type RadioOption = keyof typeof RadioButtonMap;
 
@@ -12,7 +18,7 @@ enum RadioButtonMap {
 @PanelHandler()
 class HudCustomizerResetHandler implements OnPanelLoad {
 	readonly panels = {
-		cp: $.GetContextPanel<Panel>(),
+		cp: $.GetContextPanel<Panel & HudCustomizerResetData>(),
 		title: $<Label>('#TitleLabel'),
 		message: $<Label>('#MessageLabel'),
 		resetPosition: $<RadioButton>('#ResetPositionButton'),
@@ -23,11 +29,8 @@ class HudCustomizerResetHandler implements OnPanelLoad {
 	resetOptions: ResetOptions = { position: false, styles: false };
 
 	onPanelLoad() {
-		this.panels.title.text = $.GetContextPanel().GetAttributeString('resetTitle', 'Reset');
-		this.panels.message.text = $.GetContextPanel().GetAttributeString(
-			'resetMessage',
-			'Are you sure you want to reset this component?'
-		);
+		this.panels.title.text = this.panels.cp.title;
+		this.panels.message.text = this.panels.cp.message;
 
 		this.panels.resetBoth.checked = true;
 		this.setResetOptions('both');
@@ -42,11 +45,7 @@ class HudCustomizerResetHandler implements OnPanelLoad {
 	}
 
 	onResetSelectedPressed() {
-		const callbackHandle = $.GetContextPanel().GetAttributeInt('callback', -1);
-
-		if (callbackHandle !== -1) {
-			UiToolkitAPI.InvokeJSCallback(callbackHandle, this.resetOptions);
-		}
+		this.panels.cp.onSubmit(this.resetOptions);
 
 		UiToolkitAPI.CloseAllVisiblePopups();
 	}

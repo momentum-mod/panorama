@@ -3,6 +3,8 @@ import { rgbaStringToTuple, RgbaTuple, tupleToRgbaString } from 'util/colors';
 import { SpeedometerColorType, SpeedometerDispNames, SpeedometerType } from 'common/speedometer';
 import { GamemodeInfo } from 'common/gamemode';
 import { Gamemode } from 'common/web/enums/gamemode.enum';
+import type { SpeedometerSelectData } from 'modals/popups/speedometer-select';
+import type { RangeColorProfileNameData } from 'modals/popups/range-color-profile-name';
 
 const DEFAULT_GAMEMODE = Gamemode.SURF;
 
@@ -214,12 +216,12 @@ class Speedometers {
 	}
 
 	static addSpeedometer() {
-		UiToolkitAPI.ShowCustomLayoutPopupParameters(
-			'',
+		UiToolkitAPI.ShowPopup<SpeedometerSelectData>(
 			'file://{resources}/layout/modals/popups/speedometer-select.xml',
-			`speedometerNames=${this.details?.map((x) => x.name).join(',')}&callback=${UiToolkitAPI.RegisterJSCallback(
-				(type, name) => this.addSpeedometerByType(type, name)
-			)}`
+			{
+				speedometerNames: this.details?.map(({ name }) => name) ?? [],
+				onSubmit: (type, name) => this.addSpeedometerByType(type, name)
+			}
 		);
 	}
 
@@ -715,14 +717,14 @@ class RangeColorProfileHandler {
 	}
 
 	static makeColorProfileNamePopup(prefilledText: string, OKBtnText: string, callback: (name: string) => void) {
-		UiToolkitAPI.ShowCustomLayoutPopupParameters(
-			'',
+		UiToolkitAPI.ShowPopup<RangeColorProfileNameData>(
 			'file://{resources}/layout/modals/popups/range-color-profile-name.xml',
-			`profileNames=${[
-				this.profiles?.keys().toArray().join(',')
-			]}&prefilledText=${prefilledText}&OKBtnText=${OKBtnText}&callback=${UiToolkitAPI.RegisterJSCallback(
-				callback
-			)}`
+			{
+				profileNames: [...(this.profiles?.keys() ?? [])],
+				prefilledText,
+				okButtonText: OKBtnText,
+				onSubmit: callback
+			}
 		);
 	}
 }
