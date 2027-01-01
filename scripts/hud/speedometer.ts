@@ -1,9 +1,10 @@
 import { PanelHandler } from 'util/module-helpers';
 import { tupleToRgbaString } from 'util/colors';
 import { SpeedometerColorType, SpeedometerType } from 'common/speedometer';
-
+import * as Timer from 'common/timer';
 import { CustomizerPropertyType, registerHUDCustomizerComponent } from 'common/hud-customizer';
 import { getTextShadowFast } from 'common/hud-customizer';
+import type { Vector } from 'common/web/types/utils/vector.type';
 
 // arbitrary value to determine how much speed needs to change to be considered an increase/decrease
 // adjusted by speedometer update delta time
@@ -87,8 +88,8 @@ class Speedometer {
 @PanelHandler()
 class SpeedometerHandler {
 	container = $<Panel>('#SpeedometersContainer');
-	lastZone = 0;
 	correctedColorizeDeadzone = 0;
+	comparison: Timer.RunMetadata | null = RunComparisonsAPI.GetComparisonRun();
 
 	speedometers: Map<SpeedometerType, Array<Speedometer>> = new Map();
 
@@ -108,6 +109,17 @@ class SpeedometerHandler {
 		$.RegisterEventHandler('OnSpeedometerUpdate', this.container, (deltaTime: float) =>
 			this.onSpeedometerUpdate(deltaTime)
 		);
+
+		$.RegisterForUnhandledEvent('OnObservedTimerStateChange', () => {
+			if (MomentumTimerAPI.GetObservedTimerStatus().state === Timer.TimerState.PRIMED) {
+				this.resetSpeedometerFadeouts();
+			}
+		});
+		$.RegisterForUnhandledEvent('OnObservedTimerSegmentEffectiveStart', () => this.onSegmentEffectiveStart());
+		$.RegisterForUnhandledEvent('OnObservedTimerCheckpointProgressed', () => this.onCheckpointProgressed());
+		$.RegisterForUnhandledEvent('ComparisonRunUpdated', () => {
+			this.comparison = RunComparisonsAPI.GetComparisonRun();
+		});
 
 		// color profiles load before speedo settings, so listening to just the speedo settings load event should be enough
 		$.RegisterForUnhandledEvent('OnSpeedometerSettingsLoaded', (succ: boolean) => this.onSettingsUpdate(succ));
@@ -316,42 +328,44 @@ class SpeedometerHandler {
 		this.updateSpeedometersOfType(SpeedometerType.ENERGY, MomentumPlayerAPI.GetEnergy());
 	}
 
-	/* TODO: replace with updates based on new timer events
-	onZoneChange(enter: boolean, linear: boolean, curZone: int32, _curTrack: int32, timerState: TimerState_OLD) {
-		const startZone = curZone === 1;
-		if (enter && startZone) {
-			this.lastZone = 0;
-			this.resetSpeedometerFadeouts();
-			return;
-		}
+	onSegmentEffectiveStart() {
+		const status = MomentumTimerAPI.GetObservedTimerStatus();
+		const comparisonSegment = this.getComparisonSplits(status)?.segments[status.majorNum - 1];
 
-		if (timerState === 0) return; // timer isn't running
-
-		// return on current or previous zone, on a linear map
-		if (curZone <= this.lastZone && linear) return;
-
-		// show only on zone enter for linear maps, zone exits on staged maps,
-		// and start zone exits on linear maps
-		const exitStartOnLinear = linear && !enter && startZone;
-		if (linear === !enter && !exitStartOnLinear) return;
-
-		this.lastZone = curZone;
-		const actualSpeedAbs = ZonesAPI.GetZoneSpeed(curZone, false);
-		const actualSpeedHoriz = ZonesAPI.GetZoneSpeed(curZone, true);
-		const comparisonLoaded = RunComparisonsAPI.IsComparisonLoaded();
-
-		if (comparisonLoaded) {
-			const comparisonSpeedAbs = RunComparisonsAPI.GetLoadedComparisonSpeed(curZone, false);
-			const comparisonSpeedHoriz = RunComparisonsAPI.GetLoadedComparisonSpeed(curZone, true);
-			const diffAbs = actualSpeedAbs - comparisonSpeedAbs;
-			const diffHoriz = actualSpeedHoriz - comparisonSpeedHoriz;
-
-			this.updateZoneSpeedometers(actualSpeedAbs, actualSpeedHoriz, true, diffAbs, diffHoriz);
-		} else {
-			this.updateZoneSpeedometers(actualSpeedAbs, actualSpeedHoriz, false);
-		}
+		this.updateZoneSpeedometers(comparisonSegment?.effectiveStartVelocity);
 	}
-	*/
+
+	onCheckpointProgressed() {
+		const status = MomentumTimerAPI.GetObservedTimerStatus();
+		const { majorNum, minorNum } = status;
+
+		// Speed entering a segment's start zone isn't useful, we show the speed when leaving it instead
+		if (minorNum === 1) return;
+
+		const splits = MomentumTimerAPI.GetObservedTimerRunSplits();
+		const comparisonSplits = this.getComparisonSplits(status);
+
+		// Splits can be newer than the status during an event, so may have already been cleared
+		const comparisonSubsegment =
+			comparisonSplits && splits.segments[majorNum - 1]
+				? Timer.findSubsegmentComparison(splits, comparisonSplits, majorNum, minorNum)[1]
+				: null;
+
+		this.updateZoneSpeedometers(comparisonSubsegment?.velocityWhenReached);
+	}
+
+	getComparisonSplits({ trackId }: Timer.TimerStatus): Timer.RunSplits | null {
+		if (
+			!this.comparison ||
+			this.comparison.trackId.type !== trackId.type ||
+			this.comparison.trackId.number !== trackId.number ||
+			this.comparison.tempId === MomentumTimerAPI.GetObservedRunMetadata()?.tempId
+		) {
+			return null;
+		}
+
+		return this.comparison.runSplits;
+	}
 
 	resetSpeedometerFadeouts() {
 		for (const [type, speedometers] of this.speedometers) {
@@ -389,28 +403,29 @@ class SpeedometerHandler {
 		}
 	}
 
-	updateZoneSpeedometers(
-		absSpeed: float,
-		horizSpeed: float,
-		hasComparison = true,
-		absCustomdiff?: number,
-		horizCustomdiff?: number
-	) {
+	updateZoneSpeedometers(comparisonVelocity?: Vector) {
 		const speedometers = this.speedometers.get(SpeedometerType.ZONE_VELOCITY);
 		if (!speedometers) return;
 
-		for (const speedometer of speedometers) {
-			// HACK: current runstats system only has abs and horiz speed, not the velocity vector
-			const enabledAxes = speedometer.settings.enabled_axes;
-			const isHoriz = enabledAxes[0] && enabledAxes[1] && !enabledAxes[2];
+		// The observed timer's splits don't include velocities, so use the player's current one
+		const velocity = MomentumPlayerAPI.GetVelocity();
 
-			this.updateSpeedometer(
-				SpeedometerType.ZONE_VELOCITY,
-				speedometer,
-				isHoriz ? horizSpeed : absSpeed,
-				hasComparison,
-				isHoriz ? absCustomdiff : horizCustomdiff
-			);
+		for (const speedometer of speedometers) {
+			const speed = this.getSpeedFromVelocity(velocity, speedometer.settings);
+
+			if (comparisonVelocity) {
+				const [x, y, z] = comparisonVelocity;
+				const comparisonSpeed = this.getSpeedFromVelocity({ x, y, z }, speedometer.settings);
+				this.updateSpeedometer(
+					SpeedometerType.ZONE_VELOCITY,
+					speedometer,
+					speed,
+					true,
+					speed - comparisonSpeed
+				);
+			} else {
+				this.updateSpeedometer(SpeedometerType.ZONE_VELOCITY, speedometer, speed, false);
+			}
 		}
 	}
 
@@ -479,6 +494,8 @@ class SpeedometerHandler {
 
 			speedometer.prevVal = speed;
 		} else {
+			if (separateComparison) speedometer.comparisonLabel.text = '';
+
 			speedometer.speedometerLabel.style.color = Colors.AXIS_FLAT;
 			speedometer.speedometerLabel.style.textShadowFast = getTextShadowFast(Colors.AXIS_FLAT as rgbaColor, 0.9);
 
