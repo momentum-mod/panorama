@@ -79,6 +79,9 @@ interface GlobalEventNameMap {
 
 	OnCookUpdate: (time: float, percentage: float) => void; // Conc thing!
 
+	/** Crouch slide state: time left in seconds, CrouchSlideFlags_t */
+	OnCrouchSlideUpdate: (timeLeft: float, flags: int32) => void;
+
 	OnConcEntityPanelThink: () => void;
 
 	OnAimOverGhostChange: (panel: MomHudGhostEntityPanel, aimOver: boolean) => void;
