@@ -1,5 +1,6 @@
 import { getTrack } from './leaderboard';
 import { checkDosa } from 'util/dont-show-again';
+import type { RequiredGamesData } from 'modals/popups/required-games';
 import type { MMap, MapCompletion } from './web/types/models/models';
 import { MapStatuses } from './web/enums/map-status.enum';
 import { MapCreditType } from './web/enums/map-credit-type.enum';
@@ -55,15 +56,16 @@ export function handlePlayMap(mapData: MapCacheAPI.MapData, gamemodeOverride: Ga
 	const missingGames = requiredGames?.filter((game) => !mountedGames.includes(game));
 
 	if (missingGames?.length > 0 && !checkDosa('requiredGames')) {
-		let params = `mapID=${mapData.staticData.id}&games=${requiredGames.join(',')}&dosaKey=requiredGames&dosaNameToken=Dosa_RequiredGames`;
-		if (gamemodeOverride !== null) {
-			params += `&gamemodeOverride=${gamemodeOverride}`;
-		}
-
-		UiToolkitAPI.ShowCustomLayoutPopupParameters(
-			'RequiredGames',
+		UiToolkitAPI.ShowPopup<RequiredGamesData>(
 			'file://{resources}/layout/modals/popups/required-games.xml',
-			params
+			{
+				mapID: mapData.staticData.id,
+				games: requiredGames,
+				gamemodeOverride,
+				dosaKey: 'requiredGames',
+				dosaNameToken: 'Dosa_RequiredGames'
+			},
+			'RequiredGames'
 		);
 	} else {
 		if (gamemodeOverride !== null) {

@@ -1,4 +1,5 @@
 import { PanelHandler } from 'util/module-helpers';
+import type { ReportPlayerData } from 'modals/popups/report-player';
 
 @PanelHandler()
 class PlayerListPlayerHandler {
@@ -57,10 +58,9 @@ class PlayerListPlayerHandler {
 					icon: 'file://{images}/alert-octagon.svg',
 					style: 'icon-color-red',
 					jsCallback: () =>
-						UiToolkitAPI.ShowCustomLayoutPopupParameters(
-							'',
+						UiToolkitAPI.ShowPopup<ReportPlayerData>(
 							'file://{resources}/layout/modals/popups/report-player.xml',
-							`steamid=${player.steamId}`
+							{ steamID: player.steamId.toString() }
 						)
 				}
 			);

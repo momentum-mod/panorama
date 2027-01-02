@@ -335,10 +335,9 @@ class ReplayControlsHandler {
 	}
 
 	showGoToTickDialog() {
-		UiToolkitAPI.ShowCustomLayoutContextMenu(
-			'GoToTickButton',
-			'',
-			'file://{resources}/layout/modals/context-menus/replay-goto-tick.xml'
+		UiToolkitAPI.ShowContextMenu(
+			'file://{resources}/layout/modals/context-menus/replay-goto-tick.xml',
+			'GoToTickButton'
 		);
 	}
 }

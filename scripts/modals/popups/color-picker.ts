@@ -1,5 +1,9 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 
+export interface ColorPickerPopupData {
+	color: color;
+}
+
 @PanelHandler()
 class ColorPickerPopup implements OnPanelLoad {
 	constructor() {
@@ -8,7 +12,7 @@ class ColorPickerPopup implements OnPanelLoad {
 	}
 
 	onPanelLoad() {
-		const color = $.GetContextPanel().GetAttributeString('color', 'rgba(0, 0, 0, 1)') as color;
+		const { color } = $.GetContextPanel<Panel & ColorPickerPopupData>();
 		const colorPicker = $<ColorPicker>('#ColorPicker');
 		colorPicker.prevColor = color;
 		colorPicker.currColor = color;

@@ -2,6 +2,12 @@ import { PanelHandler } from './module-helpers';
 
 const PS_OBJECT_KEY = 'dosa';
 
+/** Data for popups containing a DontShowAgainCheckbox */
+export interface DosaData {
+	dosaKey: string;
+	dosaNameToken: string;
+}
+
 /** Store a DOSA. Name token is a localization token used in the reset settings. */
 export function addDosa(key: string, nameToken: string): void {
 	const dosas = getPSObject();
@@ -42,7 +48,7 @@ export function getNameToken(key: string): string | undefined {
 
 /**
  * Traverse a panel to find a nested DontShowAgainCheckbox, and add DoSA if it's checked.
- * If no key or token are given, attempts to use the panel's attributes.
+ * If no key or token are given, attempts to use the panel's dosaKey and dosaNameToken properties, see DosaData.
  * @returns Whether a DoSA was added
  */
 export function handleDosaCheckbox<Panel extends GenericPanel = GenericPanel>(
@@ -50,8 +56,8 @@ export function handleDosaCheckbox<Panel extends GenericPanel = GenericPanel>(
 	key?: string,
 	nameToken?: string
 ): boolean {
-	key ??= panel.GetAttributeString('dosaKey', '');
-	nameToken ??= panel.GetAttributeString('dosaNameToken', '');
+	key ??= (panel as Partial<DosaData>).dosaKey;
+	nameToken ??= (panel as Partial<DosaData>).dosaNameToken;
 
 	if (!key || !nameToken) throw new Error(`Missing key or nameToken values for DosaHandler: ${{ key, nameToken }}`);
 
@@ -75,8 +81,8 @@ function setPSObject(obj: Record<string, string>) {
 class DosaPopupHandler {
 	/**
 	 * Traverses the popup for a DontShowAgainCheckbox ToggleButton and adds a DOSA if checked.
-	 * The arguments may be omitted and instead passed to the popup as params to
-	 * ShowCustomLayoutPopupParameters, and they'll be read from the popup's contextpanel's attributes.
+	 * The arguments may be omitted and instead passed to the popup as data (see DosaData) to
+	 * UiToolkitAPI.ShowPopup, and they'll be read from the popup's context panel.
 	 */
 	onSubmit(dosaKey?: string, dosaNameToken?: string): void {
 		handleDosaCheckbox($.GetContextPanel(), dosaKey, dosaNameToken);

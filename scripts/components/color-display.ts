@@ -1,4 +1,5 @@
 import { PanelHandler } from 'util/module-helpers';
+import type { ColorPickerPopupData } from 'modals/popups/color-picker';
 
 @PanelHandler()
 class ColorDisplayHandler {
@@ -12,10 +13,9 @@ class ColorDisplayHandler {
 
 	showPopup() {
 		const color = $.GetContextPanel<ColorDisplay>().color;
-		const popup = UiToolkitAPI.ShowCustomLayoutPopupParameters(
-			'',
+		const popup = UiToolkitAPI.ShowPopup<ColorPickerPopupData>(
 			'file://{resources}/layout/modals/popups/color-picker.xml',
-			'color=' + color
+			{ color }
 		);
 		$.RegisterEventHandler('ColorPickerSave', popup, (color) => this.saveColor(color));
 	}

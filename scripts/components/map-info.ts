@@ -1,6 +1,7 @@
 import { PanelHandler } from 'util/module-helpers';
 import { SteamGame } from 'common/web/enums/steam-game.enum';
 import { SteamGamesNames } from 'common/web/maps/steam-games.map';
+import type { GalleryData } from 'components/gallery';
 import * as Maps from 'common/maps';
 import * as Leaderboards from 'common/leaderboard';
 
@@ -125,11 +126,13 @@ export class MapInfoHandler {
 			return;
 		}
 
-		const gallery = UiToolkitAPI.ShowCustomLayoutPopup<Gallery>(
-			'MapSelectorGallery',
-			'file://{resources}/layout/components/gallery.xml'
+		UiToolkitAPI.ShowPopup<GalleryData>(
+			'file://{resources}/layout/components/gallery.xml',
+			{
+				mapSelector: this.mapSelector,
+				staticData: mapData.staticData
+			},
+			'MapSelectorGallery'
 		);
-
-		gallery.handler.init(this.mapSelector, mapData.staticData);
 	}
 }

@@ -1,5 +1,11 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 
+export interface ImportExportSettingsData {
+	/** Localization token for the name of the settings section */
+	sectionName: string;
+	cvars: string[];
+}
+
 @PanelHandler()
 class ImportExportSettingsHandler implements OnPanelLoad {
 	readonly panels = {
@@ -12,27 +18,19 @@ class ImportExportSettingsHandler implements OnPanelLoad {
 	};
 
 	base64Mode: boolean = $.persistentStorage.getItem('settings.base64ExportMode');
-	cvars: Record<string, string> = {};
+	cvars: string[] = [];
 	exportString: string;
 
 	onPanelLoad() {
-		const cp = $.GetContextPanel();
-
-		const sectionName = cp.GetAttributeString('name', '');
+		const cp = $.GetContextPanel<Panel & ImportExportSettingsData>();
 
 		cp.SetDialogVariable(
 			'title',
-			$.Localize('#Settings_ImportExport_Title').replace('%thing%', $.Localize(sectionName))
+			$.Localize('#Settings_ImportExport_Title').replace('%thing%', $.Localize(cp.sectionName))
 		);
 		cp.SetDialogVariable('import_warning', '');
 
-		this.cvars = {};
-		let cvar: string;
-		let i = 0;
-		while ((cvar = cp.GetAttributeString(`cvar${i + 1}`, '')) !== '') {
-			this.cvars[i] = cvar;
-			i++;
-		}
+		this.cvars = cp.cvars;
 
 		if (this.base64Mode) {
 			$.DispatchEvent('Activated', this.panels.modeButton, PanelEventSource.MOUSE);
@@ -42,7 +40,7 @@ class ImportExportSettingsHandler implements OnPanelLoad {
 	}
 
 	exportSettings() {
-		this.exportString = Object.values(this.cvars)
+		this.exportString = this.cvars
 			.map((cvar) =>
 				this.base64Mode
 					? GameInterfaceAPI.GetSettingString(cvar)
@@ -70,7 +68,7 @@ class ImportExportSettingsHandler implements OnPanelLoad {
 				throw '#Settings_ImportExport_Error_NoSettings';
 
 			if (this.base64Mode) {
-				if (Object.keys(this.cvars).length !== cvars.length) throw '#Settings_ImportExport_Error_Outdated';
+				if (this.cvars.length !== cvars.length) throw '#Settings_ImportExport_Error_Outdated';
 
 				for (const [index, cvarValue] of cvars.entries())
 					GameInterfaceAPI.SetSettingString(this.cvars[index], cvarValue);
@@ -80,7 +78,7 @@ class ImportExportSettingsHandler implements OnPanelLoad {
 				for (const cvar of cvars) {
 					const cvarArray = cvar.split(' ');
 
-					if (!Object.values(this.cvars).includes(cvarArray[0])) {
+					if (!this.cvars.includes(cvarArray[0])) {
 						foundInvalidInput = true;
 						if (!cvar.startsWith('['))
 							this.panels.import.text = this.panels.import.text.replace(

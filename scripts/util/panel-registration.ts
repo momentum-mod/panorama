@@ -34,7 +34,6 @@ declare interface PanelTagNameMap {
 	EndOfRun: EndOfRun;
 	ToastContainer: ToastContainer;
 	ToastGeneric: ToastGeneric;
-	Gallery: Gallery;
 	GroupPill: GroupPill;
 }
 
@@ -56,11 +55,6 @@ declare interface LineGraph extends AbstractPanel<'LineGraph'> {
 	handler: import('components/graphs/line-graph').LineGraphHandler;
 }
 UiToolkitAPI.RegisterPanel2d('LineGraph', 'file://{resources}/layout/components/graphs/line-graph.xml');
-
-// Loaded using ShowCustomLayoutPopup
-declare interface Gallery extends AbstractPanel<'Gallery'> {
-	handler: import('components/gallery').GalleryHandler;
-}
 
 declare interface GroupPill extends AbstractPanel<'GroupPill'> {
 	handler: import('components/group-pill').GroupPillHandler;

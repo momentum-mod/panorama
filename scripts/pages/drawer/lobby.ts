@@ -8,6 +8,8 @@ import {
 	MemberData,
 	LobbyType
 } from 'common/online';
+import type { LobbyCreateData } from 'modals/popups/lobby-create';
+import type { LobbySettingsData } from 'modals/popups/lobby-settings';
 
 type LobbyListItem = LobbyMember & { panel?: Panel };
 
@@ -101,22 +103,21 @@ class LobbyHandler {
 
 	/** Show the lobby creation popup */
 	create() {
-		UiToolkitAPI.ShowCustomLayoutPopupParameters(
-			'',
-			'file://{resources}/layout/modals/popups/lobby-create.xml',
-			'isinlobby=' + +this.isInLobby() + '&islobbyowner=' + +this.isLobbyOwner() // Cast to int to pass as attribute
-		);
+		UiToolkitAPI.ShowPopup<LobbyCreateData>('file://{resources}/layout/modals/popups/lobby-create.xml', {
+			isInLobby: this.isInLobby(),
+			isLobbyOwner: this.isLobbyOwner()
+		});
 	}
 
 	/** Show the lobby settings popup */
 	showLobbySettings() {
 		const lobbyData = Object.values(this.lobbyCurrentData)[0];
 
-		UiToolkitAPI.ShowCustomLayoutPopupParameters(
-			'',
-			'file://{resources}/layout/modals/popups/lobby-settings.xml',
-			'type=' + lobbyData['type'] + '&maxplayers=' + lobbyData['members_limit']
-		);
+		UiToolkitAPI.ShowPopup<LobbySettingsData>('file://{resources}/layout/modals/popups/lobby-settings.xml', {
+			// LobbyType is a string enum, make sure we don't pass a number
+			lobbyType: String(lobbyData.type) as LobbyType,
+			maxPlayers: lobbyData.members_limit
+		});
 	}
 
 	/** Switch to the lobby details panel */

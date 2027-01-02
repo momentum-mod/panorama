@@ -222,7 +222,7 @@ class MainMenuHandler implements OnPanelLoad {
 	 */
 	showPlaytestWelcomePopup() {
 		if (!$.persistentStorage.getItem('mainMenu.playtestWelcomeShown')) {
-			UiToolkitAPI.ShowCustomLayoutPopup('', 'file://{resources}/layout/modals/popups/playtest-welcome.xml');
+			UiToolkitAPI.ShowPopup('file://{resources}/layout/modals/popups/playtest-welcome.xml');
 		}
 	}
 

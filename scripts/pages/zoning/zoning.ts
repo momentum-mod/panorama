@@ -1487,11 +1487,10 @@ class ZoneMenuHandler {
 
 		this.editorDefragModifiers = this.selectedZone.track.defragModifiers;
 
-		const flagEditMenu = UiToolkitAPI.ShowCustomLayoutContextMenuParametersDismissEvent<Panel>(
-			this.panels.defragModifiers.id,
-			'',
+		const flagEditMenu = UiToolkitAPI.ShowContextMenu(
 			'file://{resources}/layout/modals/context-menus/zoning-df-flags.xml',
-			'',
+			this.panels.defragModifiers,
+			{},
 			() => {
 				if (this.editorDefragModifiers === 0) {
 					UiToolkitAPI.ShowGenericPopupOk(

@@ -1,10 +1,15 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
 import { LobbyType } from 'common/online';
 
+export interface LobbyCreateData {
+	isInLobby: boolean;
+	isLobbyOwner: boolean;
+}
+
 @PanelHandler()
 class LobbyCreateHandler implements OnPanelLoad {
 	readonly panels = {
-		cp: $.GetContextPanel<Panel>(),
+		cp: $.GetContextPanel<Panel & LobbyCreateData>(),
 		warningRow: $<Panel>('#WarningRow'),
 		warningLabel: $<Label>('#WarningLabel'),
 		updateButton: $<Button>('#UpdateButton'),
@@ -12,10 +17,10 @@ class LobbyCreateHandler implements OnPanelLoad {
 	};
 
 	onPanelLoad() {
-		if (this.panels.cp.GetAttributeInt('islobbyowner', 0)) {
+		if (this.panels.cp.isLobbyOwner) {
 			this.panels.warningRow.visible = true;
 			this.panels.cp.SetDialogVariable('warning', $.Localize('#Lobby_Create_TransferWarning'));
-		} else if (this.panels.cp.GetAttributeInt('isinlobby', 0)) {
+		} else if (this.panels.cp.isInLobby) {
 			this.panels.warningRow.visible = true;
 			this.panels.cp.SetDialogVariable('warning', $.Localize('#Lobby_Create_LeaveWarning'));
 		} else {
