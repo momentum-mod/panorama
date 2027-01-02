@@ -42,6 +42,9 @@ class HudTabMenuHandler {
 		$.RegisterForUnhandledEvent('ActiveZoneDefsChanged', () => this.onActiveZoneDefsChanged());
 		$.RegisterForUnhandledEvent('MapCache_MapLoad', (mapName) => this.onMapLoad(mapName));
 		$.RegisterForUnhandledEvent('HudTabMenu_Opened', () => this.onOpened());
+		$.RegisterForUnhandledEvent('OnPlayerStyleSelected', (style) =>
+			this.components.styleSelector.handler.followPlayerStyle(style)
+		);
 		$.RegisterForUnhandledEvent('MapCache_CompletionsUpdate', (completions) =>
 			this.onCompletionsUpdate(completions)
 		);
@@ -94,7 +97,7 @@ class HudTabMenuHandler {
 		this.components.trackSelector.handler.connectStyleSelector(this.components.styleSelector);
 
 		// Styles are per-gamemode, so the selector rebuilds (and resets to the mode's default style)
-		// whenever the mode changes. Otherwise it keeps whatever the user last picked.
+		// whenever the mode changes. Otherwise it keeps whatever the user last picked in the dropdown.
 		this.components.styleSelector.handler.setGamemode(GameModeAPI.GetCurrentGameMode());
 		this.panels.leaderboards.handler.setStyle(this.components.styleSelector.handler.style);
 

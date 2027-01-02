@@ -314,6 +314,9 @@ interface GlobalEventNameMap {
 	/** Fired when the primary timer of the UI entity changes style. */
 	OnObservedTimerStyleChanged: () => void;
 
+	/** Fired when the local player selects a different run style. */
+	OnPlayerStyleSelected: (style: import('common/web/enums/style.enum').Style) => void;
+
 	/**
 	 * Fired when the primary timer of the observed entity changes arbitrarily, such as
 	 * when changing spectate targets or seeking during replay playback
