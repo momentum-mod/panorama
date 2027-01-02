@@ -167,7 +167,7 @@
 						<!-- Static image background -->
 						<Image id="MainMenuBackground" class="mainmenu__background MainMenuModeOnly" />
 						<!-- Backbuffer blur: used to blur the backbuffer in the pause menu -->
-						<BaseBlurTarget id="PauseMenuMainMenuBlur" class="mainmenu__pause-blur" blurrects="PauseMenuMainMenuContent">
+						<BaseBlurTarget id="PauseMenuMainMenuBlur" class="mainmenu__pause-blur PauseMenuModeOnly" blurrects="PauseMenuMainMenuContent">
 							<!-- Backbuffer background -->
 							<BackbufferImagePanel class="mainmenu__background PauseMenuModeOnly" />
 						</BaseBlurTarget>
@@ -175,7 +175,7 @@
 					<!-- /Backgrounds -->
 
 					<Panel class="mainmenu__content">
-						<Panel id="PauseMenuMainMenuContent" class="mainmenu__pause-content-blur" />
+						<Panel id="PauseMenuMainMenuContent" class="mainmenu__pause-content-blur PauseMenuModeOnly" />
 						<Panel id="HomeContent" class="mainmenu__home-container home MainMenuModeOnly">
 							<Panel class="home__wrapper">
 								<Frame id="NewsPanel" class="home__newspanel" src="file://{resources}/layout/pages/main-menu/news.xml" />

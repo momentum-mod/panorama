@@ -41,7 +41,8 @@ class HudSpecInfoHandler implements OnPanelLoad {
 	constructor() {
 		$.RegisterForUnhandledEvent('ObserverTargetChanged', () => this.onSpectatorChanged());
 		$.RegisterForUnhandledEvent('MomentumSpectatorUpdate', () => this.onSpectatorChanged());
-		$.RegisterForUnhandledEvent('LevelInitPostEntity', () => this.onSpectatorChanged());
+		$.RegisterForUnhandledEvent('LevelInitPostEntity', () => this.clearSpectators());
+		$.RegisterForUnhandledEvent('SteamLobby_Exit', () => this.clearSpectators());
 
 		$.RegisterForUnhandledEvent('HudCustomizer_Opened', () => {
 			this.dummySpectatorsEnabled = true;
@@ -138,11 +139,7 @@ class HudSpecInfoHandler implements OnPanelLoad {
 
 		this.panels.container.visible = true;
 
-		if (this.specConfig.labelOptions === 'list') {
-			this.panels.numSpecLabel.visible = false;
-		} else {
-			this.panels.numSpecLabel.visible = true;
-		}
+		this.panels.numSpecLabel.visible = this.specConfig.labelOptions !== 'list';
 
 		if (this.specConfig.labelOptions === 'number') return;
 
@@ -158,6 +155,14 @@ class HudSpecInfoHandler implements OnPanelLoad {
 		this.panels.container.visible = false;
 	}
 
+	clearSpectators() {
+		if (this.dummySpectatorsEnabled) return;
+
+		this.panels.cp.SetDialogVariableInt('numspec', 0);
+		this.panels.container.visible = false;
+		this.panels.namesContainer.RemoveAndDeleteChildren();
+	}
+
 	onSpectatorChanged() {
 		if (this.dummySpectatorsEnabled) return;
 
@@ -166,14 +171,12 @@ class HudSpecInfoHandler implements OnPanelLoad {
 		const specCount = specList.length;
 		if (specCount > 0) {
 			this.panels.container.visible = true;
-			$.GetContextPanel().SetDialogVariableInt('numspec', specCount);
+			this.panels.cp.SetDialogVariableInt('numspec', specCount);
+			this.panels.numSpecLabel.text =
+				specCount > 1 ? $.Localize('#Spectate_Count_Plural') : $.Localize('#Spectate_Count_Singular');
 		} else this.panels.container.visible = false;
 
-		if (this.specConfig.labelOptions === 'list') {
-			this.panels.numSpecLabel.visible = false;
-		} else {
-			this.panels.numSpecLabel.visible = true;
-		}
+		this.panels.numSpecLabel.visible = this.specConfig.labelOptions !== 'list';
 
 		if (this.specConfig.labelOptions === 'number') return;
 		// 0 max names means there is no max

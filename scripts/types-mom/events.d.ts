@@ -129,11 +129,11 @@ interface GlobalEventNameMap {
 
 	DFJumpMaxDelayChanged: (newDelay: float) => void;
 
-	/** Called when the player changes a jump timing setting (mom_hud_jump_timing_range, mom_mv_perfect_jump_window, or mom_mv_autohop_mode). */
+	/** Called when the player changes a movement setting the jump timing HUD shows (mom_mv_buffered_jump_perf_window, mom_mv_buffered_jump_near_perf_window, or mom_mv_autohop_mode). */
 	JumpTimingSettingChanged: () => void;
 
 	/** Jump timing has been updated */
-	JumpTimingDataUpdate: (jumpTiming: number) => void;
+	JumpTimingDataUpdate: (jumpTiming: int32, perfPercent: float) => void;
 
 	OnJumpStatsCFGChange: () => void;
 
@@ -254,11 +254,11 @@ interface GlobalEventNameMap {
 
 	OnChargeUpdate: (chargeEnabled: boolean, speedInUps: float, percentageCharge: float) => void;
 
-	OnStickyPanelStateChanged: (
-		panel: Panel,
-		state: import('hud/sticky-count').StickyState,
-		prevState: import('hud/sticky-count').StickyState
-	) => void;
+	/**
+	 * Fired when the state of any sticky or the sticky limit changes.
+	 * Contains one state per sticky allowed by the limit.
+	 */
+	OnStickyStatesChanged: (states: Array<import('hud/sticky-count').StickyState>) => void;
 
 	SteamLobby_Enter: (lobbyID: steamID) => void;
 

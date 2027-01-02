@@ -1,5 +1,5 @@
 import { OnPanelLoad, PanelHandler } from 'util/module-helpers';
-import { GamemodeInfoProperties } from 'common/gamemode';
+import { GamemodeInfoProperties, getGamemodeForFile, isDefaultLayoutName } from 'common/gamemode';
 
 export type CopyToOtherPresetsData = {
 	title: string;
@@ -30,9 +30,6 @@ class HudCustomizerCopyToOtherPresetsHandler implements OnPanelLoad {
 
 		this.panels.titleLabel.text = this.data.title;
 
-		const getGamemodeForFile = (name: string) =>
-			this.data.gamemodes.find((info) => name.startsWith(info.id + '_'))?.id;
-
 		const findFreeIndex = (gamemodeID: string, presetList: string[]) => {
 			const prefix = 'preset';
 			let i = 1;
@@ -62,7 +59,7 @@ class HudCustomizerCopyToOtherPresetsHandler implements OnPanelLoad {
 			const presets = this.data.presetList
 				.filter((name) => getGamemodeForFile(name) === gamemodeID)
 				.map((name) => name.slice(gamemodeID.length + 1))
-				.filter((name) => name !== 'default');
+				.filter((name) => !isDefaultLayoutName(name));
 
 			const userPreset = $.persistentStorage.getItem(`hud-customizer.preset.${gamemodeID}`) as string;
 

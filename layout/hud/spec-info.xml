@@ -2,7 +2,7 @@
 	<styles>
 		<include src="file://{resources}/styles/main.scss" />
 	</styles>
-	
+
 	<scripts>
 		<include type="module" src="file://{scripts}/hud/spec-info.ts" />
 	</scripts>
@@ -18,11 +18,10 @@
 	<MomHudSpecInfo>
 		<!-- So we can toggle visibility for the whole panel -->
 		<Panel id="SpecInfoContainer" class="hudspecinfo">
-			<Panel class="hudspecinfo__container flow-down">
-				<Label id="NumSpecLabel" class="hudspecinfo__count" text="{d:numspec} Spectator(s)" />
-				<!-- Filled with specinfo-list-entry snippets -->
-				<Panel id="NamesContainer" class="flow-down hudspecinfo__names-container"/>
-			</Panel>
+			<Label id="NumSpecLabel" class="hudspecinfo__count" />
+
+			<!-- Filled with specinfo-list-entry snippets -->
+			<Panel id="NamesContainer" class="flow-down hudspecinfo__names-container" />
 		</Panel>
 	</MomHudSpecInfo>
 </root>

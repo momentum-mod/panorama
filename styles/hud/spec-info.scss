@@ -5,6 +5,8 @@
 
 	&__count {
 		text-overflow: ellipsis;
+		font-weight: semi-bold;
+		margin-bottom: 4px;
 	}
 
 	&__container {
@@ -17,9 +19,8 @@
 }
 
 .specinfo-list-entry {
-	margin: 2px 15px 0 0;
+	margin-bottom: 2px;
 	flow-children: down;
-	width: fill-parent-flow(1);
 	height: fit-children;
 
 	&__name {

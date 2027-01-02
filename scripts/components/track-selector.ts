@@ -114,6 +114,8 @@ export class TrackSelectorHandler {
 	updateTrackData(completions: MapUserCompletions, loading = false) {
 		if (!this.leaderboards || !completions) return;
 
+		const gamemodeChanged = this.leaderboards.handler.state.gamemode !== completions.gamemode;
+
 		this.leaderboards.handler.setMapID(completions.mapID);
 		this.leaderboards.handler.setGamemode(completions.gamemode);
 		this.leaderboards.handler.setLocalOnly(false);
@@ -124,18 +126,15 @@ export class TrackSelectorHandler {
 		const tracks = completions.tracks ?? [];
 
 		this.setWaitingForTracks(loading && tracks.length === 0);
-		this.renderTracks(tracks);
-
-		// No track gets selected, so nothing would replace the previous map's records
-		if (tracks.length === 0) {
-			this.leaderboards.handler.clearRecords(
-				loading
-					? LeaderboardStatusType.TIMES_LOADING
-					: completions.fetchFailed
-						? LeaderboardStatusType.SERVER_ERROR
-						: LeaderboardStatusType.NO_TIMES_RETURNED
-			);
-		}
+		this.renderTracks(
+			tracks,
+			gamemodeChanged,
+			loading
+				? LeaderboardStatusType.TIMES_LOADING
+				: completions.fetchFailed
+					? LeaderboardStatusType.SERVER_ERROR
+					: LeaderboardStatusType.NO_TIMES_RETURNED
+		);
 	}
 
 	private setWaitingForTracks(waiting: boolean) {
@@ -215,7 +214,15 @@ export class TrackSelectorHandler {
 		this.selectedTrackKey = null;
 	}
 
-	private renderTracks(tracks: TrackEntry[]) {
+	/**
+	 * `refetchRecords`: the leaderboard's query changed, so a kept selection still has to reload its records.
+	 * `emptyStatus`: the leaderboard status shown when no track can be selected.
+	 */
+	private renderTracks(
+		tracks: TrackEntry[],
+		refetchRecords = false,
+		emptyStatus = LeaderboardStatusType.NO_TIMES_RETURNED
+	) {
 		const signature = tracks.map((t) => TrackSelectorHandler.trackKey(t)).join('|');
 
 		// Reuse existing panels when the track set is unchanged (i.e. a style switch), so only the
@@ -326,17 +333,23 @@ export class TrackSelectorHandler {
 		const groups = this.panels.container.Children();
 		groups.forEach((group, index) => group.SetHasClass('tracks-container--last', index === groups.length - 1));
 
+		// Only tracks that got a panel can be selected (hidden tracks are skipped on the map selector).
+		const selectable = tracks.filter((t) => this.trackPanels.has(TrackSelectorHandler.trackKey(t)));
+
 		// Keep the user's track selection across re-renders instead of snapping back to main.
-		const remembered = tracks.find((t) => TrackSelectorHandler.trackKey(t) === this.selectedTrackKey);
-		if (reuse && remembered) {
+		const remembered = selectable.find((t) => TrackSelectorHandler.trackKey(t) === this.selectedTrackKey);
+		if (reuse && remembered && refetchRecords) {
+			this.applyTrackSelection(remembered);
+		} else if (reuse && remembered) {
 			// The selected panel stays selected through an in-place update, so don't reselect (that
 			// would reset the leaderboard's page) -- just refresh its rank/total for the current style.
 			// The records themselves are refetched by the caller's setStyle on a style switch.
 			this.refreshSelectedTrackStats(remembered);
 		} else {
 			// Rebuilt panels start unselected: select the remembered track, or main if it's gone.
+			// If Main doesn't exist select the first track that does.
 			// SetSelected fires onselect, which loads that track's leaderboard.
-			const target = remembered ?? tracks.find((t) => t.trackType === TrackType.MAIN) ?? tracks[0];
+			const target = remembered ?? selectable.find((t) => t.trackType === TrackType.MAIN) ?? selectable[0];
 			if (target) {
 				this.selectedTrackKey = TrackSelectorHandler.trackKey(target);
 				this.trackPanels.get(this.selectedTrackKey)?.SetSelected(true);
@@ -344,6 +357,12 @@ export class TrackSelectorHandler {
 				if (reuse) {
 					this.applyTrackSelection(target);
 				}
+			} else {
+				// No track to select (all hidden), clear leaderboards
+				this.selectedTrackKey = null;
+				this.leaderboards?.handler.setCurrentUserRank(undefined);
+				this.leaderboards?.handler.setTotalCompletions(undefined);
+				this.leaderboards?.handler.clearRecords(emptyStatus);
 			}
 		}
 	}
