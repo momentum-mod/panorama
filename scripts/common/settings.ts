@@ -34,6 +34,7 @@ export const SettingsTabs = {
 			ReplaySubSection: 'ReplayRadio',
 			GhostSubSection: 'GhostRadio',
 			OnlineGhostSubSection: 'OnlineGhostRadio',
+			RunAnnouncementsSubSection: 'RunAnnouncementsRadio',
 			RichPresenceSubSection: 'RichPresenceRadio'
 		}
 	},
