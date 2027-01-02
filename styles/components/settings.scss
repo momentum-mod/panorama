@@ -182,6 +182,16 @@
 		background-color: rgba(255, 255, 255, 0.025);
 	}
 
+	// Bound differently from the binds for all gamemodes
+	&--overridden {
+		border: 1px solid rgba($orange, 0.5);
+		background-color: rgba($orange, 0.06);
+
+		&:hover {
+			background-color: rgba($orange, 0.1);
+		}
+	}
+
 	&__container {
 		min-width: 32px;
 		height: 32px;

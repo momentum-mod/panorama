@@ -405,6 +405,11 @@ $page-width: 1920px - $rightnav-width;
 		margin-top: 12px;
 	}
 
+	&__header-dropdown {
+		height: 32px;
+		vertical-align: center;
+	}
+
 	&__combo {
 		flow-children: down;
 

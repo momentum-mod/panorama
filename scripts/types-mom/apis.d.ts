@@ -645,3 +645,11 @@ declare namespace ToastAPI {
 
 	function ClearToasts(): void;
 }
+
+declare namespace OptionsMenuAPI {
+	/** Whether cfg/<gamemode>_binds.cfg has binds overriding the binds for all gamemodes */
+	function HasGameModeBindOverrides(gamemode: number): boolean;
+
+	/** Removes the binds from cfg/<gamemode>_binds.cfg */
+	function RevertGameModeBindOverrides(gamemode: number): void;
+}

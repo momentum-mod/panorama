@@ -6,6 +6,7 @@
 	<scripts>
 		<include type="module" src="file://{scripts}/pages/settings/page.ts" />
 		<include type="module" src="file://{scripts}/pages/settings/mouse-sensitivity.ts" />
+		<include type="module" src="file://{scripts}/pages/settings/keybinds.ts" />
 	</scripts>
 
 	<Panel class="settings-page">
@@ -80,12 +81,16 @@
 			<Panel id="KeybindSubSection" class="settings-group">
 				<Panel class="settings-group__header">
 					<Label class="settings-group__title" text="#Settings_Keybinds_Title" tags="keyboard,keybind,controls,input" />
-					<TooltipPanel class="settings-group__reset" tooltip="#Settings_General_Reset">
-						<Button class="button" onactivate="SettingsPage.resetControls('KeybindSubSection');">
-							<Image class="button__icon" src="file://{images}/reset.svg" />
-						</Button>
-					</TooltipPanel>
-
+					<Panel class="flow-right h-align-right">
+						<DropDown id="KeybindGamemodeDropDown" class="dropdown settings-group__header-dropdown mr-3" menuclass="dropdown-menu" oninputsubmit="KeybindSettingsHandler.onGamemodeChanged()">
+							<!-- Populated via JS -->
+						</DropDown>
+						<Panel class="settings-group__reset" onmouseover="KeybindSettingsHandler.showResetTooltip()" onmouseout="UiToolkitAPI.HideTextTooltip()">
+							<Button id="KeybindResetButton" class="button" onactivate="KeybindSettingsHandler.reset()">
+								<Image class="button__icon" src="file://{images}/reset.svg" />
+							</Button>
+						</Panel>
+					</Panel>
 				</Panel>
 
 				<Label class="settings-group__subtitle" text="#Settings_Keybinds_Movement" />
