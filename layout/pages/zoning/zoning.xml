@@ -20,6 +20,21 @@
 			</Panel>
 		</snippet>
 
+		<snippet name="startstate-field">
+			<Panel class="zoning__startstate-field">
+				<Label id="Name" class="zoning__startstate-field-name" />
+				<Label id="Map" class="zoning__startstate-field-map" />
+				<Label id="Zone" class="zoning__startstate-field-zone" />
+				<TextEntry id="Entry" class="textentry zoning__startstate-field-entry" maxchars="255" />
+			</Panel>
+		</snippet>
+
+		<snippet name="startstate-line">
+			<Button class="zoning__startstate-line">
+				<Label id="Text" class="zoning__startstate-line-text" />
+			</Button>
+		</snippet>
+
 	</snippets>
 
 	<ZoneMenu class="zoning" acceptsinput="true" acceptsfocus="true" tabindex="0">
@@ -233,6 +248,56 @@
 										<Button class="button button--gray zoning__property-button" onactivate="ZoneMenuHandler.previewTeleDest()">
 											<Label class="button__text" text="#Zoning_PreviewDestination" />
 										</Button>
+									</Panel>
+								</Panel>
+							</Panel>
+							<Panel id="RegionStartStateSection" class="w-full col">
+								<Panel class="zoning__property">
+									<Label id="RegionStartStateLabel" class="zoning__property-label" text="#Zoning_StartState" onmouseover="UiToolkitAPI.ShowTextTooltip('RegionStartStateLabel', '#Zoning_StartState_Tooltip');" onmouseout="UiToolkitAPI.HideTextTooltip();" />
+									<Panel class="zoning__region-property-container connected-radiobuttons">
+										<RadioButton id="RegionStartState_Default" class="button radiobutton radiobutton--blue" group="RegionStartState" selected="true" onactivate="ZoneMenuHandler.setStartStateType(0)">
+											<Label class="button__text" text="#Zoning_StartState_MapDefault" />
+										</RadioButton>
+										<RadioButton id="RegionStartState_Detected" class="button radiobutton radiobutton--blue" group="RegionStartState" onactivate="ZoneMenuHandler.setStartStateType(1)">
+											<Label class="button__text" text="#Zoning_StartState_Detected" />
+										</RadioButton>
+										<RadioButton id="RegionStartState_Custom" class="button radiobutton radiobutton--blue" group="RegionStartState" onactivate="ZoneMenuHandler.setStartStateType(2)">
+											<Label class="button__text" text="#Zoning_Custom" />
+										</RadioButton>
+									</Panel>
+								</Panel>
+								<Panel class="zoning__property-inset w-full col">
+									<Label id="RegionStartState_Status" class="zoning__startstate-status" />
+									<Label id="RegionStartState_Warning" class="zoning__startstate-warning" text="#Zoning_StartState_WaysDiffer" />
+									<Panel id="RegionStartState_Arrivals" class="w-full col">
+										<!-- Populated in js -->
+									</Panel>
+									<Panel id="RegionStartState_Fields" class="w-full col">
+										<!-- Populated in js -->
+									</Panel>
+									<Label id="RegionStartState_InputsHeader" class="zoning__startstate-header" text="#Zoning_StartState_Inputs" />
+									<Panel id="RegionStartState_Inputs" class="w-full col">
+										<!-- Populated in js -->
+									</Panel>
+									<Panel class="zoning__property">
+										<Panel class="zoning__region-property-container">
+											<Button id="RegionStartState_DetectButton" class="button button--gray" onactivate="ZoneMenuHandler.detectStartState()">
+												<Label class="button__text" text="#Zoning_StartState_Detect" />
+											</Button>
+											<Button id="RegionStartState_DetectAllButton" class="button button--gray zoning__startstate-button" onactivate="ZoneMenuHandler.detectAllStartStates()">
+												<Label class="button__text" text="#Zoning_StartState_DetectAll" />
+											</Button>
+											<Button id="RegionStartState_RecordButton" class="button button--gray zoning__startstate-button" onactivate="ZoneMenuHandler.recordStartState()" onmouseover="UiToolkitAPI.ShowTextTooltip('RegionStartState_RecordButton', '#Zoning_StartState_Record_Tooltip');" onmouseout="UiToolkitAPI.HideTextTooltip();">
+												<Label class="button__text" text="#Zoning_StartState_Record" />
+											</Button>
+											<Button id="RegionStartState_StopButton" class="button button--red zoning__startstate-button" onactivate="ZoneMenuHandler.stopStartStateDetection()">
+												<Label class="button__text" text="#Zoning_StartState_Stop" />
+											</Button>
+										</Panel>
+									</Panel>
+									<Label id="RegionStartState_Summary" class="zoning__startstate-summary" text="#Zoning_StartState_Summary" />
+									<Panel id="RegionStartState_Problems" class="w-full col">
+										<!-- Populated in js -->
 									</Panel>
 								</Panel>
 							</Panel>

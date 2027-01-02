@@ -302,6 +302,11 @@ interface GlobalEventNameMap {
 
 	OnRegionEditCanceled: () => void;
 
+	OnStartStateDetected: (detection: import('pages/zoning/start-state').StartStateDetection) => void;
+
+	/** Fired when a start state detection or recording ends, stopped or not */
+	OnStartStateDetectFinished: () => void;
+
 	/** Fired when the primary timer of the UI entity transitions to a different state */
 	OnObservedTimerStateChange: () => void;
 

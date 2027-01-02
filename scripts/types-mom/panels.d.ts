@@ -249,6 +249,16 @@ interface ZoneMenu extends AbstractPanel<'ZoneMenu'> {
 	createDefaultTeleDest(
 		region: import('common/web/types/models/models').Region
 	): import('common/web/types/models/models').Region;
+
+	/** Sends the player into a start region the ways the map does and reports what state they arrive with */
+	detectStartState(id: import('pages/zoning/start-state').StartRegionId): void;
+
+	detectAllStartStates(): void;
+
+	/** Reports the state the player has once they have played into a start region */
+	recordStartState(): void;
+
+	stopStartStateDetection(): void;
 }
 
 /**
